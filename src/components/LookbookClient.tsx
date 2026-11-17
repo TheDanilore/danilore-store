@@ -7,14 +7,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  MessageCircle,
   Pause,
   Play,
   Plus,
-  Search,
-  ShoppingBag,
   X,
 } from "lucide-react";
+import { Navbar } from "@/components/Navbar";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
@@ -249,21 +247,15 @@ export function LookbookClient({
     if (result.added) {
       setJustAddedId(product.id);
       setStatusNotice(
-        `${product.name}${variant ? ` (${variant.label})` : ""} añadido a tu bolsa.`
+        `${product.name}${variant ? ` (${variant.label})` : ""} añadido a tu bolsa.`,
       );
       window.setTimeout(() => {
         setJustAddedId((curr) => (curr === product.id ? null : curr));
       }, 1300);
-      window.setTimeout(() => {
-        setStatusNotice(null);
-      }, 2400);
     } else if (result.atLimit) {
       setStatusNotice(
-        `Ya tienes el máximo disponible en stock para ${product.name}.`
+        `Ya tienes el máximo disponible en stock para ${product.name}.`,
       );
-      window.setTimeout(() => {
-        setStatusNotice(null);
-      }, 3000);
     }
   };
 
@@ -280,21 +272,19 @@ export function LookbookClient({
     const result = addBundle(bundleProducts, chosenMap);
     if (result.addedCount === 0) {
       setStatusNotice(
-        "Todas las piezas disponibles de este look ya están en tu bolsa."
+        "Todas las piezas disponibles de este look ya están en tu bolsa.",
       );
-      window.setTimeout(() => setStatusNotice(null), 3000);
       return;
     }
     if (result.skippedCount > 0) {
       setStatusNotice(
-        `Se añadieron ${result.addedCount} piezas. ${result.skippedCount} alcanzó el límite de stock.`
+        `Se añadieron ${result.addedCount} piezas. ${result.skippedCount} alcanzó el límite de stock.`,
       );
     } else {
       setStatusNotice(
-        `Look completo añadido con ${activeLook?.bundle_discount_percent ?? 10}% de descuento.`
+        `Look completo añadido con ${activeLook?.bundle_discount_percent ?? 10}% de descuento.`,
       );
     }
-    window.setTimeout(() => setStatusNotice(null), 3000);
     openDrawer();
   };
 
@@ -302,105 +292,27 @@ export function LookbookClient({
 
   const isMobile = viewportSize.width < 1024;
   const slideHeight = isMobile
-    ? Math.min(Math.round(viewportSize.height * 0.72), 620)
-    : Math.min(Math.round(viewportSize.height * 0.88), 900);
+    ? Math.min(Math.round(viewportSize.height * 0.52), 480)
+    : Math.min(Math.round(viewportSize.height * 0.78), 720);
   const slideWidth = isMobile
-    ? Math.round(slideHeight * 0.42)
-    : Math.round(slideHeight * 0.4);
-  const stepPx = isMobile ? slideWidth * 1.3 : Math.max(slideWidth * 1.45, 420);
+    ? Math.min(Math.round(viewportSize.width * 0.68), 320)
+    : Math.min(Math.round(viewportSize.width * 0.3), 340);
+  const stepPx = isMobile ? slideWidth * 1.05 : slideWidth * 1.08;
   const totalLooks = heroLooks.length;
   const half = Math.floor(totalLooks / 2);
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#F5F5F7] text-[#111111] selection:bg-[#111111] selection:text-white">
-      {/* Top Floating Navigation matching Danilore Store signature style (media_1794876344569_509dcf97.jpg) */}
-      <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-4 sm:px-8 sm:pt-5">
-        {/* Left Studio Pill */}
-        <nav
-          aria-label="Navegación principal"
-          className="studio-pill flex items-center gap-3.5 sm:gap-5 rounded-full border border-white/12 px-4 py-2 sm:px-5 sm:py-2.5 text-[#F5F3EE] shadow-[0_12px_32px_rgba(0,0,0,0.22)]"
-        >
-          <Link
-            href="/"
-            className="whitespace-nowrap shrink-0 font-display text-sm sm:text-base font-bold tracking-tight text-[#F5F3EE] hover:opacity-85 transition-opacity"
-          >
-            Danilore Store
-          </Link>
+    <div className="relative h-dvh w-full overflow-hidden bg-[#F5F5F7] text-[#111111]">
+      <Navbar />
 
-          <div className="hidden sm:flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-            <Link
-              href="/"
-              className="text-[#C7C2B9] hover:text-[#F5F3EE] transition-colors"
-            >
-              Inicio
-            </Link>
-            <Link
-              href="/lookbook"
-              aria-current="page"
-              className="font-semibold text-[#E3A77D]"
-            >
-              Lookbook
-            </Link>
-            <Link
-              href="/vitrina"
-              className="text-[#C7C2B9] hover:text-[#F5F3EE] transition-colors"
-            >
-              Vitrina
-            </Link>
-            <Link
-              href="/#catalogo"
-              className="text-[#C7C2B9] hover:text-[#F5F3EE] transition-colors"
-            >
-              Catálogo
-            </Link>
-          </div>
-        </nav>
-
-        {/* Right Actions: Direct WhatsApp + Search + Cart matching media_1794876344569_509dcf97.jpg */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <a
-            href="https://wa.me/51936081881?text=Hola%20Danilore%20Store%2C%20quiero%20hacer%20una%20consulta"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp y pedidos: +51 936 081 881"
-            className="hidden min-[520px]:inline-flex items-center gap-1.5 rounded-full border border-[#DCDCE0] bg-white/95 px-3 py-1.5 font-mono text-[11px] font-medium text-[#111111] shadow-xs backdrop-blur-xs transition-colors hover:border-[#111111]"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-            <span className="hidden md:inline">WhatsApp:</span>
-            <span className="font-semibold">+51 936 081 881</span>
-          </a>
-
-          <Link
-            href="/#catalogo"
-            aria-label="Buscar piezas en el catálogo"
-            className="grid h-10 w-10 cursor-pointer place-items-center rounded-full studio-pill border border-white/12 text-white shadow-md transition-colors hover:border-white/30"
-          >
-            <Search className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={openDrawer}
-            aria-label={`Abrir bolsa de compras (${items.length} productos)`}
-            className="studio-light-pill flex items-center gap-2 rounded-full border border-[#141413]/12 bg-white/95 px-4 py-2 text-xs sm:text-sm font-medium text-[#141413] shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:border-[#141413]/30 transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-            <span>Bolsa</span>
-            <span className="grid h-4.5 min-w-[18px] place-items-center rounded-full bg-[#111111] px-1 font-mono text-[11px] font-semibold text-white">
-              {items.length}
-            </span>
-          </button>
-        </div>
-      </header>
-
-      {/* Top-Left Runway Title matching media_1794876344569_509dcf97.jpg */}
+      {/* Top-Left Runway Title (cross-fades to LOOK XX + Title in Shop mode) */}
       <div
         className={`fixed left-4 top-24 z-20 max-w-md transition-opacity duration-500 sm:left-9 ${
           isFocused ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[#111111] sm:text-5xl leading-tight">
-          Mira el look.
+        <h1 className="font-display text-3xl font-normal tracking-[-0.02em] text-[#111111] sm:text-5xl leading-none">
+          Try the Look.
         </h1>
         <p className="mt-2.5 max-w-[340px] text-xs leading-relaxed text-[#6B6B70]">
           Seis looks estilizados de pies a cabeza. Toca un look o marcador para
@@ -408,7 +320,7 @@ export function LookbookClient({
         </p>
       </div>
 
-      {/* Focused Look Editorial Title in Shop mode (clean, no extra subcopy clutter) */}
+      {/* Focused Look Editorial Title + Narrative Context + Back Link */}
       <div
         className={`fixed left-4 top-24 z-20 max-w-sm transition-opacity duration-500 sm:left-9 ${
           isFocused
@@ -432,9 +344,19 @@ export function LookbookClient({
             ← Volver
           </button>
         </div>
-        <h2 className="mt-1 font-display text-4xl font-extrabold leading-[0.95] tracking-[-0.04em] text-[#111111] sm:text-5xl lg:text-6xl">
+        <h2 className="mt-1 font-display text-3xl font-extrabold leading-[0.95] tracking-[-0.04em] text-[#111111] sm:text-4xl lg:text-5xl">
           {activeLook.title}
         </h2>
+        {activeLook.headline && (
+          <p className="mt-2.5 hidden text-xs font-semibold text-[#111111] lg:block">
+            {activeLook.headline}
+          </p>
+        )}
+        {activeLook.subcopy && (
+          <p className="mt-1 hidden max-w-xs text-xs leading-relaxed text-[#6B6B70] lg:block">
+            {activeLook.subcopy}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -590,7 +512,7 @@ export function LookbookClient({
                               ? `${0.25 + pinIdx * 0.12}s`
                               : "0s",
                           }}
-                          className={`group absolute z-20 -ml-4 -mt-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full font-mono text-[11px] font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] before:absolute before:-inset-2 before:content-[''] ${
+                          className={`group absolute z-20 -ml-4 -mt-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full font-mono text-[11px] font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] before:absolute before:-inset-2 before:content-[''] ${
                             isFocused ? "scale-100" : "pointer-events-none scale-0"
                           } ${
                             isHighlighted
@@ -598,24 +520,16 @@ export function LookbookClient({
                               : "bg-white/95 text-[#111111] shadow-[0_0_0_6px_rgba(255,255,255,0.45),0_2px_10px_rgba(0,0,0,0.2)]"
                           }`}
                         >
-                          {/* Living Radar Ring Pulse matching Image 1 */}
+                          {/* Living Radar Ring Pulse */}
                           {!prefersReducedMotion && isFocused && (
-                            <>
-                              <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute -inset-2.5 rounded-full border transition-all duration-300 ${
-                                  isHighlighted
-                                    ? "border-[#111111]/80 scale-100 opacity-100"
-                                    : "border-[#111111]/25 opacity-0 group-hover:opacity-100"
-                                }`}
-                              />
-                              {isHighlighted && (
-                                <span
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute -inset-4 rounded-full border border-white/70 bg-white/10 animate-ping opacity-60"
-                                />
-                              )}
-                            </>
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute -inset-2 rounded-full border transition-opacity duration-300 ${
+                                isHighlighted
+                                  ? "border-[#C87A4B] animate-ping opacity-75"
+                                  : "border-[#111111]/30 opacity-0 group-hover:opacity-100"
+                              }`}
+                            />
                           )}
                           <span className="relative z-10">{pin.number}</span>
                         </button>
@@ -654,7 +568,7 @@ export function LookbookClient({
       </button>
 
       <p
-        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-[11px] uppercase tracking-[0.16em] text-[#6B6B70] transition-opacity duration-300 lg:block ${
+        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6B70] transition-opacity duration-300 lg:block ${
           isFocused ? "opacity-100 delay-300" : "pointer-events-none opacity-0"
         }`}
       >
@@ -667,15 +581,8 @@ export function LookbookClient({
           isFocused ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
-        <div className="flex min-w-0 flex-1 items-end gap-2.5 sm:gap-3">
-          <div
-            aria-hidden="true"
-            className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-full bg-[#111111] text-white font-display text-xs font-bold shadow-xs select-none"
-          >
-            D
-          </div>
-          <div className="flex min-w-0 flex-1 items-end gap-1.5 sm:gap-2">
-            {heroLooks.map((look, idx) => {
+        <div className="flex min-w-0 flex-1 items-end gap-1.5 sm:gap-2">
+          {heroLooks.map((look, idx) => {
             const isActive = idx === lookIndex;
             return (
               <button
@@ -684,7 +591,7 @@ export function LookbookClient({
                 onClick={() => goToLook(idx)}
                 aria-current={isActive ? "step" : undefined}
                 aria-label={`Ver Look ${look.index_label}: ${look.title}`}
-                className={`flex-none cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap pt-2.5 text-left font-mono text-[11px] uppercase tracking-[0.06em] transition-[width,color,border-color] duration-300 relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
+                className={`flex-none cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap pt-2.5 text-left font-mono text-[10px] uppercase tracking-[0.06em] transition-[width,color,border-color] duration-300 relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
                   isActive
                     ? "w-28 border-t-2 border-[#111111] font-semibold text-[#111111] sm:w-44"
                     : "w-6 border-t border-[#C4C4C9] text-[#6B6B70] hover:border-[#111111] hover:text-[#111111] sm:w-9"
@@ -694,7 +601,6 @@ export function LookbookClient({
               </button>
             );
           })}
-          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -767,7 +673,7 @@ export function LookbookClient({
         </div>
 
         {/* Pieces List with Inline Size Pills + Pin Highlight Sync */}
-        <ul className="flex-1 divide-y divide-[#DCDCE0] overflow-y-auto px-6 lg:px-7 [scrollbar-width:thin] [scrollbar-color:#DCDCE0_transparent]">
+        <ul className="flex-1 divide-y divide-[#DCDCE0] overflow-y-auto px-6 lg:px-7">
           {lookPieces.map(({ pin, product }, idx) => {
             const chosenVariant = getChosenVariant(product);
             const inBagQty = getBagQtyForVariant(product.id, chosenVariant?.id);
@@ -803,7 +709,7 @@ export function LookbookClient({
                     quality={85}
                     className="object-cover object-center"
                   />
-                  <span className="absolute right-1.5 top-1 font-mono text-[11px] font-semibold text-[#111111]">
+                  <span className="absolute right-1.5 top-1 font-mono text-[10px] font-semibold text-[#111111]">
                     {pin.number}
                   </span>
                 </Link>
@@ -814,7 +720,7 @@ export function LookbookClient({
                   </p>
                   <Link
                     href={`/producto/${product.slug}`}
-                    className="mt-0.5 block truncate font-display text-sm font-semibold tracking-tight text-[#111111] hover:underline"
+                    className="mt-0.5 block truncate font-display text-[15px] font-semibold tracking-tight text-[#111111] hover:underline"
                   >
                     {product.name}
                   </Link>
@@ -866,7 +772,7 @@ export function LookbookClient({
                 </div>
 
                 <div className="flex flex-col items-end gap-3.5">
-                  <span className="whitespace-nowrap font-mono text-xs font-semibold text-[#111111] tabular-nums">
+                  <span className="whitespace-nowrap font-mono text-[13px] font-semibold text-[#111111] tabular-nums">
                     {formatPEN(product.price_cents)}
                   </span>
                   <button
@@ -899,11 +805,21 @@ export function LookbookClient({
 
         {/* Complete the Look Footer CTA matching Runway (1).html lines 72-78 */}
         <div className="border-t border-[#DCDCE0] bg-[#F5F5F7] px-6 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:px-7 lg:py-5">
+          {statusNotice && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="mb-3 rounded bg-white border border-[#DCDCE0] px-3 py-1.5 text-xs text-[#111111] shadow-sm"
+            >
+              {statusNotice}
+            </p>
+          )}
+
           <div>
-            <h4 className="text-sm font-bold text-[#111111]">
+            <h4 className="text-[15px] font-bold text-[#111111]">
               Completa el look
             </h4>
-            <p className="text-xs text-[#6B6B70] mt-0.5 mb-3.5">
+            <p className="text-[13px] text-[#6B6B70] mt-0.5 mb-3.5">
               Lleva las {lookPieces.length} piezas y ahorra{" "}
               {activeLook.bundle_discount_percent}%
             </p>
@@ -925,46 +841,11 @@ export function LookbookClient({
           >
             <span>Agregar look completo →</span>
           </button>
-
-          <a
-            href={`https://wa.me/51936081881?text=${encodeURIComponent(
-              `Hola Danilore Store, deseo coordinar el pedido del look completo "${activeLook.title}" (${lookPieces.length} piezas con ${activeLook.bundle_discount_percent}% desc.) por ${formatPEN(bundleTotals.discountedTotal)}.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] border border-[#111111] bg-white px-4 py-2.5 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"
-          >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            <span>Pedir por WhatsApp (+51 936 081 881)</span>
-          </a>
-
           <p className="mt-2.5 text-center font-mono text-[11px] text-[#6B6B70]">
-            Lima 24–48 h · WhatsApp:{" "}
-            <a
-              href="https://wa.me/51936081881"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#111111] underline underline-offset-2 hover:text-[#C87A4B]"
-            >
-              +51 936 081 881
-            </a>{" "}
-            · 7 días para cambios
+            Lima 24–48 h · 7 días para cambios y devoluciones
           </p>
         </div>
       </aside>
-
-      {/* Floating Center Toast matching Runway (1).html line 79 */}
-      <div
-        role="status"
-        aria-live="polite"
-        className={`fixed left-1/2 bottom-20 -translate-x-1/2 z-50 rounded-full bg-[#111111] text-white px-5 py-2.5 font-mono text-xs font-medium shadow-2xl transition-all duration-300 pointer-events-none ${
-          statusNotice
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-3 pointer-events-none"
-        }`}
-      >
-        {statusNotice}
-      </div>
     </div>
   );
 }
