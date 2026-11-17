@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cyclorama: #f3f1ed;
+  --color-limestone: #e9e6df;
+  --color-obsidian: #111113;
+  --color-ink: #141413;
+  --color-ink-muted: #5c5852;
+  --color-amber-studio: #c87a4b;
+  --color-amber-soft: #e3a77d;
+}
+
+:root {
+  color-scheme: light;
+  --surface-cyclorama: #f3f1ed;
+  --surface-limestone: #e9e6df;
+  --surface-obsidian: #111113;
+  --ink-primary: #141413;
+  --accent-amber: #c87a4b;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--surface-cyclorama);
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--surface-cyclorama);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  caret-color: var(--accent-amber);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Browser surfaces themed to Estudio Monolito */
+::selection {
+  background-color: #c87a4b;
+  color: #111113;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e9e6df;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b5afa4;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7c756b;
+}
+
+a {
+  text-underline-offset: 4px;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #c87a4b;
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch-safe surface pills: skip costly backdrop-blur on touchscreens */
+.studio-pill {
+  background-color: rgba(17, 17, 19, 0.92);
+}
+
+.studio-light-pill {
+  background-color: rgba(243, 241, 237, 0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-pill {
+    background-color: rgba(17, 17, 19, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .studio-light-pill {
+    background-color: rgba(243, 241, 237, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}

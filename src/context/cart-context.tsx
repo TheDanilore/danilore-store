@@ -1,0 +1,438 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import type {
+  CartItem,
+  HeroLook,
+  ProductVariantRow,
+  ProductWithDetails,
+} from "@/types/database";
+
+const CART_STORAGE_KEY = "danilore-store-cart-v1";
+
+interface StoredCart {
+  items: CartItem[];
+}
+
+const EMPTY_CART: StoredCart = { items: [] };
+const listeners = new Set<() => void>();
+let cachedRaw: string | null = null;
+let cachedSnapshot: StoredCart = EMPTY_CART;
+
+function readCartSnapshot(): StoredCart {
+  if (typeof window === "undefined") return EMPTY_CART;
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (raw === cachedRaw) return cachedSnapshot;
+    cachedRaw = raw;
+    if (!raw) {
+      cachedSnapshot = EMPTY_CART;
+      return cachedSnapshot;
+    }
+    const parsed = JSON.parse(raw) as Partial<StoredCart>;
+    cachedSnapshot = {
+      items: Array.isArray(parsed.items)
+        ? parsed.items.filter(
+            (i) => i?.product?.id && i?.variant?.id && i.quantity > 0
+          )
+        : [],
+    };
+    return cachedSnapshot;
+  } catch {
+    return EMPTY_CART;
+  }
+}
+
+function writeCartSnapshot(updater: (prev: StoredCart) => StoredCart) {
+  const prev = readCartSnapshot();
+  const next = updater(prev);
+  try {
+    const raw = JSON.stringify(next);
+    cachedRaw = raw;
+    cachedSnapshot = next;
+    window.localStorage.setItem(CART_STORAGE_KEY, raw);
+  } catch {
+    cachedSnapshot = next;
+  }
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribeCart(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === CART_STORAGE_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export interface AddItemResult {
+  added: boolean;
+  atLimit: boolean;
+}
+
+export interface AddBundleResult {
+  addedCount: number;
+  skippedCount: number;
+}
+
+interface CartContextValue {
+  items: CartItem[];
+  totalCount: number;
+  subtotalCents: number;
+  bundleDiscountCents: number;
+  finalTotalCents: number;
+  appliedBundleLabels: string[];
+  isDrawerOpen: boolean;
+  lastAddedId: string | null;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  toggleDrawer: () => void;
+  addItem: (
+    product: ProductWithDetails,
+    variant?: ProductVariantRow,
+    openBag?: boolean
+  ) => AddItemResult;
+  addBundle: (
+    products: ProductWithDetails[],
+    selectedVariantsByProductId?: Record<string, ProductVariantRow>
+  ) => AddBundleResult;
+  changeVariant: (
+    oldVariantId: string,
+    newVariant: ProductVariantRow
+  ) => { clamped: boolean };
+  updateQuantity: (variantId: string, delta: number) => void;
+  removeItem: (variantId: string) => void;
+  clearCart: () => void;
+}
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+export function resolveDefaultVariant(
+  product: ProductWithDetails
+): ProductVariantRow | undefined {
+  return (
+    product.variants.find((v) => v.is_default && v.stock > 0) ??
+    product.variants.find((v) => v.stock > 0) ??
+    product.variants[0]
+  );
+}
+
+export function CartProvider({
+  children,
+  heroLooks = [],
+}: {
+  children: ReactNode;
+  heroLooks?: HeroLook[];
+}) {
+  const { items } = useSyncExternalStore(
+    subscribeCart,
+    readCartSnapshot,
+    () => EMPTY_CART
+  );
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+
+  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
+  const toggleDrawer = useCallback(
+    () => setIsDrawerOpen((prev) => !prev),
+    []
+  );
+
+  const addItem = useCallback(
+    (
+      product: ProductWithDetails,
+      variant?: ProductVariantRow,
+      openBag = false
+    ): AddItemResult => {
+      const targetVariant = variant ?? resolveDefaultVariant(product);
+      if (!targetVariant || targetVariant.stock <= 0) {
+        return { added: false, atLimit: true };
+      }
+
+      const maxStock = Math.max(0, targetVariant.stock);
+      const currentQty =
+        readCartSnapshot().items.find((i) => i.variant.id === targetVariant.id)
+          ?.quantity ?? 0;
+
+      if (currentQty >= maxStock) {
+        return { added: false, atLimit: true };
+      }
+
+      writeCartSnapshot((prev) => {
+        const idx = prev.items.findIndex(
+          (i) => i.variant.id === targetVariant.id
+        );
+        if (idx >= 0) {
+          const nextItems = [...prev.items];
+          const existing = nextItems[idx];
+          nextItems[idx] = {
+            ...existing,
+            quantity: Math.min(existing.quantity + 1, maxStock),
+          };
+          return { items: nextItems };
+        }
+        return {
+          items: [
+            ...prev.items,
+            { product, variant: targetVariant, quantity: 1 },
+          ],
+        };
+      });
+
+      setLastAddedId(product.id);
+      if (openBag) {
+        setIsDrawerOpen(true);
+      }
+      return { added: true, atLimit: currentQty + 1 >= maxStock };
+    },
+    []
+  );
+
+  const addBundle = useCallback(
+    (
+      products: ProductWithDetails[],
+      selectedVariantsByProductId?: Record<string, ProductVariantRow>
+    ): AddBundleResult => {
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      writeCartSnapshot((prev) => {
+        const nextItems = [...prev.items];
+
+        for (const product of products) {
+          const targetVariant =
+            selectedVariantsByProductId?.[product.id] ??
+            resolveDefaultVariant(product);
+          if (!targetVariant || targetVariant.stock <= 0) {
+            skippedCount += 1;
+            continue;
+          }
+
+          const maxStock = Math.max(0, targetVariant.stock);
+          const idx = nextItems.findIndex(
+            (i) => i.variant.id === targetVariant.id
+          );
+          if (idx >= 0) {
+            if (nextItems[idx].quantity >= maxStock) {
+              skippedCount += 1;
+              continue;
+            }
+            nextItems[idx] = {
+              ...nextItems[idx],
+              quantity: Math.min(nextItems[idx].quantity + 1, maxStock),
+            };
+            addedCount += 1;
+          } else {
+            nextItems.push({ product, variant: targetVariant, quantity: 1 });
+            addedCount += 1;
+          }
+        }
+
+        return { items: nextItems };
+      });
+
+      if (addedCount > 0) {
+        setIsDrawerOpen(true);
+      }
+      return { addedCount, skippedCount };
+    },
+    []
+  );
+
+  const changeVariant = useCallback(
+    (
+      oldVariantId: string,
+      newVariant: ProductVariantRow
+    ): { clamped: boolean } => {
+      if (oldVariantId === newVariant.id || newVariant.stock <= 0) {
+        return { clamped: false };
+      }
+
+      let clamped = false;
+      writeCartSnapshot((prev) => {
+        const oldItem = prev.items.find((i) => i.variant.id === oldVariantId);
+        if (!oldItem) return prev;
+
+        const maxStock = Math.max(0, newVariant.stock);
+        const existingTarget = prev.items.find(
+          (i) => i.variant.id === newVariant.id
+        );
+
+        const nextItems = existingTarget
+          ? prev.items
+              .filter((i) => i.variant.id !== oldVariantId)
+              .map((i) => {
+                if (i.variant.id !== newVariant.id) return i;
+                const combined = i.quantity + oldItem.quantity;
+                if (combined > maxStock) clamped = true;
+                return {
+                  ...i,
+                  quantity: Math.min(combined, maxStock),
+                };
+              })
+          : prev.items.map((i) => {
+              if (i.variant.id !== oldVariantId) return i;
+              if (i.quantity > maxStock) clamped = true;
+              return {
+                ...i,
+                variant: newVariant,
+                quantity: Math.min(i.quantity, maxStock),
+              };
+            });
+
+        return { items: nextItems };
+      });
+
+      return { clamped };
+    },
+    []
+  );
+
+  const updateQuantity = useCallback((variantId: string, delta: number) => {
+    writeCartSnapshot((prev) => ({
+      items: prev.items
+        .map((item) => {
+          if (item.variant.id !== variantId) return item;
+          const maxStock = Math.max(0, item.variant.stock);
+          const nextQty = item.quantity + delta;
+          if (nextQty <= 0 || maxStock <= 0) return null;
+          return {
+            ...item,
+            quantity: Math.min(nextQty, maxStock),
+          };
+        })
+        .filter((item): item is CartItem => item !== null),
+    }));
+  }, []);
+
+  const removeItem = useCallback((variantId: string) => {
+    writeCartSnapshot((prev) => ({
+      items: prev.items.filter((item) => item.variant.id !== variantId),
+    }));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    writeCartSnapshot(() => EMPTY_CART);
+  }, []);
+
+  const totalCount = useMemo(
+    () => items.reduce((sum, item) => sum + item.quantity, 0),
+    [items]
+  );
+
+  const subtotalCents = useMemo(
+    () =>
+      items.reduce(
+        (sum, item) => sum + item.product.price_cents * item.quantity,
+        0
+      ),
+    [items]
+  );
+
+  // Automatic bundle discount whenever all pieces of a curated Stand/Look are in the bag.
+  // Each product unit is only discounted once across overlapping stands.
+  const { bundleDiscountCents, appliedBundleLabels } = useMemo(() => {
+    if (items.length === 0 || heroLooks.length === 0) {
+      return { bundleDiscountCents: 0, appliedBundleLabels: [] };
+    }
+
+    const cartProductIds = new Set(items.map((i) => i.product.id));
+    const discountedProductIds = new Set<string>();
+    let discountTotal = 0;
+    const labels: string[] = [];
+
+    for (const look of heroLooks) {
+      if (look.bundle_discount_percent <= 0 || look.pins.length === 0) continue;
+      const productIds = look.pins.map((p) => p.product_id);
+      const hasAll = productIds.every((id) => cartProductIds.has(id));
+      if (!hasAll) continue;
+
+      const eligibleIds = productIds.filter(
+        (id) => !discountedProductIds.has(id)
+      );
+      if (eligibleIds.length === 0) continue;
+
+      const base = eligibleIds.reduce((sum, id) => {
+        discountedProductIds.add(id);
+        const match = items.find((i) => i.product.id === id);
+        return sum + (match ? match.product.price_cents : 0);
+      }, 0);
+
+      discountTotal += Math.round(base * (look.bundle_discount_percent / 100));
+      labels.push(`${look.title} (-${look.bundle_discount_percent}%)`);
+    }
+
+    return {
+      bundleDiscountCents: discountTotal,
+      appliedBundleLabels: labels,
+    };
+  }, [items, heroLooks]);
+
+  const finalTotalCents = Math.max(0, subtotalCents - bundleDiscountCents);
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items,
+      totalCount,
+      subtotalCents,
+      bundleDiscountCents,
+      finalTotalCents,
+      appliedBundleLabels,
+      isDrawerOpen,
+      lastAddedId,
+      openDrawer,
+      closeDrawer,
+      toggleDrawer,
+      addItem,
+      addBundle,
+      changeVariant,
+      updateQuantity,
+      removeItem,
+      clearCart,
+    }),
+    [
+      items,
+      totalCount,
+      subtotalCents,
+      bundleDiscountCents,
+      finalTotalCents,
+      appliedBundleLabels,
+      isDrawerOpen,
+      lastAddedId,
+      openDrawer,
+      closeDrawer,
+      toggleDrawer,
+      addItem,
+      addBundle,
+      changeVariant,
+      updateQuantity,
+      removeItem,
+      clearCart,
+    ]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart(): CartContextValue {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
+  return ctx;
+}

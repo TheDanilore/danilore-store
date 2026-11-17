@@ -1,0 +1,332 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CategoryBar,
+  type CategoryFilter,
+  type SortOption,
+} from "@/components/CategoryBar";
+import { HeroStage } from "@/components/HeroStage";
+import { Navbar } from "@/components/Navbar";
+import { ProductGrid } from "@/components/ProductGrid";
+import { ProductSpotlightModal } from "@/components/ProductSpotlightModal";
+import { SiteFooter } from "@/components/SiteFooter";
+import type {
+  ProductVariantRow,
+  ProductWithDetails,
+  StorefrontBootstrap,
+} from "@/types/database";
+
+export interface StorefrontInitialFilters {
+  categoria?: string;
+  q?: string;
+  orden?: string;
+  stand?: string;
+}
+
+interface StorefrontClientProps {
+  initialData: StorefrontBootstrap;
+  initialFilters?: StorefrontInitialFilters;
+}
+
+const VALID_SORTS: SortOption[] = ["featured", "price-asc", "price-desc"];
+
+export function StorefrontClient({
+  initialData,
+  initialFilters,
+}: StorefrontClientProps) {
+  const { categories, products, heroLooks } = initialData;
+
+  const validCategorySlugs = useMemo(
+    () => new Set<string>(categories.map((c) => c.slug)),
+    [categories]
+  );
+
+  const resolveCategory = (raw?: string): CategoryFilter =>
+    raw && validCategorySlugs.has(raw) ? (raw as CategoryFilter) : "all";
+
+  const resolveSort = (raw?: string): SortOption =>
+    raw && VALID_SORTS.includes(raw as SortOption)
+      ? (raw as SortOption)
+      : "featured";
+
+  const validStandIds = useMemo(
+    () => new Set<string>(heroLooks.map((l) => l.id)),
+    [heroLooks]
+  );
+
+  const resolveStand = (raw?: string): string =>
+    raw && validStandIds.has(raw) ? raw : heroLooks[0]?.id ?? "";
+
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(() =>
+    resolveCategory(initialFilters?.categoria)
+  );
+  const [sortBy, setSortBy] = useState<SortOption>(() =>
+    resolveSort(initialFilters?.orden)
+  );
+  const [searchQuery, setSearchQuery] = useState(() => initialFilters?.q ?? "");
+  const [isSearchOpen, setIsSearchOpen] = useState(() =>
+    Boolean(initialFilters?.q?.trim())
+  );
+  const [activeStandId, setActiveStandId] = useState(() =>
+    resolveStand(initialFilters?.stand)
+  );
+  const [inspected, setInspected] = useState<{
+    product: ProductWithDetails;
+    variant: ProductVariantRow | null;
+    fromCard: boolean;
+  } | null>(null);
+
+  const isPopStateRef = useRef(false);
+  const hasMountedRef = useRef(false);
+  const prevSearchRef = useRef(searchQuery);
+
+  // Sync URL query params: pushState for category/sort/stand so Back works, replaceState while typing search
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (activeCategory !== "all") params.set("categoria", activeCategory);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (sortBy !== "featured") params.set("orden", sortBy);
+    if (activeStandId && activeStandId !== heroLooks[0]?.id) {
+      params.set("stand", activeStandId);
+    }
+
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${
+      nextSearch ? `?${nextSearch}` : ""
+    }${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const searchChanged = prevSearchRef.current !== searchQuery;
+    prevSearchRef.current = searchQuery;
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+
+    if (nextUrl !== currentUrl) {
+      if (searchChanged) {
+        window.history.replaceState(null, "", nextUrl);
+      } else {
+        window.history.pushState(null, "", nextUrl);
+      }
+    }
+  }, [activeCategory, searchQuery, sortBy, activeStandId, heroLooks]);
+
+  // Support browser Back/Forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      isPopStateRef.current = true;
+      const params = new URLSearchParams(window.location.search);
+      const cat = params.get("categoria");
+      const q = params.get("q") ?? "";
+      const ord = params.get("orden");
+      const stRaw = params.get("stand");
+      const st =
+        stRaw && validStandIds.has(stRaw) ? stRaw : heroLooks[0]?.id ?? "";
+
+      setActiveCategory(
+        cat && validCategorySlugs.has(cat) ? (cat as CategoryFilter) : "all"
+      );
+      setSearchQuery(q);
+      setIsSearchOpen(Boolean(q.trim()));
+      setSortBy(
+        ord && VALID_SORTS.includes(ord as SortOption)
+          ? (ord as SortOption)
+          : "featured"
+      );
+      setActiveStandId(st);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [validCategorySlugs, validStandIds, heroLooks]);
+
+  const countsBySlug = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const searchMatched = normalizedQuery
+      ? products.filter(
+          (p) =>
+            p.name.toLowerCase().includes(normalizedQuery) ||
+            p.subtitle.toLowerCase().includes(normalizedQuery) ||
+            p.material.toLowerCase().includes(normalizedQuery) ||
+            p.category.name.toLowerCase().includes(normalizedQuery)
+        )
+      : products;
+
+    const counts: Record<string, number> = { all: searchMatched.length };
+    for (const c of categories) {
+      counts[c.slug] = 0;
+    }
+    for (const p of searchMatched) {
+      counts[p.category.slug] = (counts[p.category.slug] ?? 0) + 1;
+    }
+    return counts as Record<CategoryFilter, number>;
+  }, [categories, products, searchQuery]);
+
+  const filteredProducts = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const list = products.filter((p) => {
+      if (activeCategory !== "all" && p.category.slug !== activeCategory) {
+        return false;
+      }
+      if (!normalizedQuery) return true;
+      return (
+        p.name.toLowerCase().includes(normalizedQuery) ||
+        p.subtitle.toLowerCase().includes(normalizedQuery) ||
+        p.material.toLowerCase().includes(normalizedQuery) ||
+        p.category.name.toLowerCase().includes(normalizedQuery)
+      );
+    });
+
+    if (sortBy === "price-asc") {
+      list.sort((a, b) => a.price_cents - b.price_cents);
+    } else if (sortBy === "price-desc") {
+      list.sort((a, b) => b.price_cents - a.price_cents);
+    } else {
+      list.sort((a, b) => a.sort_order - b.sort_order);
+    }
+    return list;
+  }, [products, activeCategory, sortBy, searchQuery]);
+
+  const categoryTitle = useMemo(() => {
+    if (activeCategory === "all") return "Repisas del catálogo";
+    const match = categories.find((c) => c.slug === activeCategory);
+    return match ? match.name : "Repisas del catálogo";
+  }, [activeCategory, categories]);
+
+  const jumpToCatalog = () => {
+    const el = document.getElementById("catalogo");
+    el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const isModalOpen = Boolean(inspected);
+
+  return (
+    <div className="min-h-dvh bg-[#F3F1ED] text-[#141413]">
+      {!isModalOpen ? (
+        <div aria-live="polite" className="sr-only">
+          {searchQuery.trim()
+            ? `${filteredProducts.length} ${
+                filteredProducts.length === 1 ? "pieza" : "piezas"
+              } encontradas.`
+            : ""}
+        </div>
+      ) : null}
+
+      <Navbar
+        searchQuery={searchQuery}
+        onChangeSearch={setSearchQuery}
+        onJumpToCatalog={jumpToCatalog}
+        isSearchOpen={isSearchOpen}
+        onToggleSearch={setIsSearchOpen}
+      />
+
+      <main>
+        <HeroStage
+          looks={heroLooks}
+          products={products}
+          activeStandId={activeStandId}
+          onChangeStand={setActiveStandId}
+          onExploreCatalog={jumpToCatalog}
+          onInspectProduct={(product) =>
+            setInspected({ product, variant: null, fromCard: false })
+          }
+        />
+
+        <CategoryBar
+          categories={categories}
+          activeCategory={activeCategory}
+          onSelectCategory={setActiveCategory}
+          countsBySlug={countsBySlug}
+          visibleCount={filteredProducts.length}
+          isSearching={Boolean(searchQuery.trim())}
+          sortBy={sortBy}
+          onChangeSort={setSortBy}
+        />
+
+        <ProductGrid
+          products={filteredProducts}
+          categoryTitle={categoryTitle}
+          activeCategorySlug={activeCategory}
+          searchQuery={searchQuery}
+          onInspectProduct={(product, variant, fromCard) =>
+            setInspected({ product, variant, fromCard })
+          }
+          onClearCategoryOnly={() => setActiveCategory("all")}
+          onResetFilter={() => {
+            setActiveCategory("all");
+            setSearchQuery("");
+            setIsSearchOpen(false);
+          }}
+        />
+
+        {/* Monolith Closing Dispatch & Studio Guarantees Band */}
+        <section
+          id="envios"
+          className="scroll-mt-24 bg-[#111113] py-14 text-[#F5F3EE] sm:py-20"
+        >
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-6">
+              <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[#F5F3EE] sm:text-5xl">
+                Despacho real desde Lima.
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#B8B3AA] sm:text-base">
+                Cada prenda, par o pieza de estudio sale en tiraje corto con
+                empaque protector rígido y talla verificada antes del envío.
+              </p>
+              <button
+                type="button"
+                onClick={jumpToCatalog}
+                className="mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#C87A4B] px-5 py-3 text-xs font-semibold text-[#111113] transition-transform duration-150 hover:scale-[1.02]"
+              >
+                Volver al catálogo
+              </button>
+            </div>
+
+            <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">
+              <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
+                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                  Lima Metropolitana
+                </dt>
+                <dd className="font-display text-base font-semibold text-[#F5F3EE] tabular-nums min-[380px]:text-right">
+                  Entrega 24–48 h
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
+                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                  Todo el Perú
+                </dt>
+                <dd className="font-display text-base font-semibold text-[#F5F3EE] tabular-nums min-[380px]:text-right">
+                  Embalaje rígido · 2–4 días
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
+                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                  Cambios y tallas
+                </dt>
+                <dd className="font-display text-base font-semibold text-[#E3A77D] tabular-nums min-[380px]:text-right">
+                  7 días sin fricción
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
+
+      <ProductSpotlightModal
+        product={inspected?.product ?? null}
+        initialVariant={inspected?.variant ?? null}
+        useSharedLayout={inspected?.fromCard ?? false}
+        onClose={() => setInspected(null)}
+      />
+    </div>
+  );
+}
