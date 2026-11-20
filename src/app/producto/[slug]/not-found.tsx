@@ -13,7 +13,7 @@ export default function ProductNotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <Navbar />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center px-4 pt-36 pb-20 sm:px-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center px-4 pt-24 pb-20 sm:px-8 md:pt-28">
         <p className="text-xs font-semibold tracking-wider text-[var(--text-accent-accessible)] uppercase">
           Pieza no disponible · 404
         </p>

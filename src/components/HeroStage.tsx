@@ -214,7 +214,7 @@ export function HeroStage({
     <section
       id="vitrina"
       data-surface="obsidian"
-      className="relative overflow-hidden bg-[#111113] pt-36 pb-12 text-[#F5F3EE] md:pt-28 sm:pb-16"
+      className="relative overflow-hidden bg-[var(--surface-obsidian)] pt-24 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
     >
       {/* Subtle static studio radial warmth */}
       <div
@@ -365,10 +365,10 @@ export function HeroStage({
                         delay: pinIdx * 0.05,
                         ease: EASE_OUT_EXPO,
                       }}
-                      className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation rounded-full border text-xs font-bold tabular-nums shadow-[0_8px_22px_rgba(0,0,0,0.5)] before:absolute before:top-1/2 before:left-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] ${
+                      className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation rounded-full border text-xs font-bold tabular-nums shadow-[0_8px_22px_rgba(0,0,0,0.5)] before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-12 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] ${
                         isPinActive
-                          ? "h-9 w-9 border-[#111113] bg-[#C87A4B] text-[#111113]"
-                          : "h-8 w-8 border-white/75 bg-[#F5F3EE] text-[#111113] ring-1 ring-black/25"
+                          ? "h-8 w-8 border-[#111113] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                          : "h-7 w-7 border-white/75 bg-[#F5F3EE] text-[#111113] ring-1 ring-black/25 sm:h-8 sm:w-8"
                       }`}
                     >
                       {isPinActive && !prefersReducedMotion ? (
@@ -652,7 +652,7 @@ export function HeroStage({
                         }}
                         aria-expanded={isLookDrawerOpen}
                         onClick={() => setIsLookDrawerOpen(true)}
-                        className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none sm:px-3.5 lg:min-h-11"
+                        className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none lg:min-h-11"
                       >
                         <Sparkles
                           className="h-3.5 w-3.5 text-[#E3A77D]"

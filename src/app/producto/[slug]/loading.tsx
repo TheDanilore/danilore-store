@@ -1,7 +1,7 @@
 export default function ProductDetailLoading() {
   return (
     <div className="min-h-screen bg-[var(--surface-page)]">
-      <section className="bg-[var(--surface-obsidian)] pt-36 pb-16 md:pt-28">
+      <section className="bg-[var(--surface-obsidian)] pt-24 pb-16 md:pt-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-8 flex items-center justify-between gap-4">
             <div className="h-5 w-60 rounded-full bg-white/10" />

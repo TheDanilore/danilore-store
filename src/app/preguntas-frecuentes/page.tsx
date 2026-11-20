@@ -36,7 +36,7 @@ export default function FaqPage() {
       <main className="flex-1">
         <section
           data-surface="obsidian"
-          className="bg-[#111113] pt-36 pb-14 text-[#F5F3EE] md:pt-32 sm:pb-16"
+          className="bg-[#111113] pt-24 pb-14 text-[#F5F3EE] sm:pb-16 md:pt-32"
         >
           <div className="mx-auto max-w-4xl px-4 sm:px-8">
             <h1 className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] sm:text-6xl">

@@ -4,7 +4,12 @@ import type { ReactNode } from "react";
 import { LazyCartDrawer } from "@/components/LazyCartDrawer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { CartProvider } from "@/context/cart-context";
-import { getAllBundleLooks } from "@/lib/supabase/queries";
+import { CatalogProvider } from "@/context/catalog-context";
+import {
+  getAllBundleLooks,
+  getAllCatalogProducts,
+  getCategories,
+} from "@/lib/supabase/queries";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -53,16 +58,22 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const heroLooks = await getAllBundleLooks();
+  const [heroLooks, categories, catalogProducts] = await Promise.all([
+    getAllBundleLooks(),
+    getCategories(),
+    getAllCatalogProducts(),
+  ]);
 
   return (
     <html lang="es" className={`${bricolage.variable} ${instrument.variable}`}>
       <body className="min-h-dvh antialiased">
         <MotionProvider>
-          <CartProvider heroLooks={heroLooks}>
-            {children}
-            <LazyCartDrawer />
-          </CartProvider>
+          <CatalogProvider categories={categories} products={catalogProducts}>
+            <CartProvider heroLooks={heroLooks}>
+              {children}
+              <LazyCartDrawer />
+            </CartProvider>
+          </CatalogProvider>
         </MotionProvider>
       </body>
     </html>

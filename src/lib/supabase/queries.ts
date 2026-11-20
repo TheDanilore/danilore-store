@@ -79,6 +79,10 @@ export async function getFeaturedProducts(): Promise<ProductWithDetails[]> {
     .sort((a, b) => a.sort_order - b.sort_order);
 }
 
+export async function getAllCatalogProducts(): Promise<ProductWithDetails[]> {
+  return hydrateProducts().sort((a, b) => a.sort_order - b.sort_order);
+}
+
 export async function getAllProductSlugs(): Promise<string[]> {
   return MOCK_PRODUCTS.map((p) => p.slug);
 }

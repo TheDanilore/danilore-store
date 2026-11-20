@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F3F1ED] text-[#141413]">
       <Navbar />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center px-4 pt-36 pb-20 sm:px-8 md:pt-28">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center px-4 pt-24 pb-20 sm:px-8 md:pt-28">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           No encontramos esa página.
         </h1>

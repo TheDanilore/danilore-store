@@ -186,7 +186,7 @@ export function ProductDetailClient({
         {/* Top Obsidian Showcase Band */}
         <section
           data-surface="obsidian"
-          className="bg-[var(--surface-obsidian)] pt-36 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
+          className="bg-[var(--surface-obsidian)] pt-24 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             {/* Breadcrumb */}
