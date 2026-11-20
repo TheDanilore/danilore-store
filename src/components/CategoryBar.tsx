@@ -42,7 +42,7 @@ export function CategoryBar({
   return (
     <div
       id="catalogo"
-      className="scroll-mt-24 border-b border-[#141413]/10 bg-[#F3F1ED] py-5 sm:py-6"
+      className="scroll-mt-32 border-b border-[#141413]/10 bg-[#F3F1ED] py-5 sm:py-6 md:scroll-mt-24"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:px-8 md:flex-row md:items-center md:justify-between">
         {/* Category Filter Pills with subtle horizontal scroll cue on mobile */}
@@ -62,7 +62,7 @@ export function CategoryBar({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onSelectCategory(item.slug)}
-                  className={`relative min-h-11 shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                  className={`relative min-h-11 shrink-0 cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? "text-[#F3F1ED]"
                       : "border border-[#141413]/12 bg-[#E9E6DF]/70 text-[#141413] hover:border-[#141413]/30"
@@ -72,7 +72,7 @@ export function CategoryBar({
                     <motion.span
                       layoutId="category-active-pill"
                       transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-                      className="absolute inset-0 rounded-full bg-[#141413]"
+                      className="absolute inset-0 rounded-xl bg-[#141413]"
                     />
                   ) : null}
                   <span className="relative z-10 inline-flex items-center gap-2">

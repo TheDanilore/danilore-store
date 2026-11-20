@@ -39,9 +39,20 @@ export interface ProductRow {
   created_at: string;
 }
 
+export interface ProductImageRow {
+  id: string;
+  product_id: string;
+  variant_id: string | null;
+  image_url: string;
+  image_alt: string;
+  caption?: string | null;
+  sort_order: number;
+}
+
 export interface ProductWithDetails extends ProductRow {
   category: CategoryRow;
   variants: ProductVariantRow[];
+  gallery: ProductImageRow[];
 }
 
 export interface HeroLookPin {

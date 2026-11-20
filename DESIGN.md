@@ -94,7 +94,7 @@ La profundidad se construye por contraste tonal (`#111113` vs `#f3f1ed` vs `#e9e
 
 ## Shapes
 
-Tarimas de producto con radio `16px` (`rounded-2xl`), escenario principal `24px` (`rounded-3xl`) y controles interactivos en formato píldora (`9999px`).
+Tarimas de producto con radio `16px` (`rounded-2xl`), escenario principal `24px` (`rounded-3xl`), botones primarios en píldora (`9999px`), filtros y selectores de variante en chips suaves (`8px–12px`) y etiquetas de estado en `6px` (`rounded-md`).
 
 ## Components
 

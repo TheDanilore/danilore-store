@@ -169,7 +169,10 @@ export function VitrinaShowcaseClient({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#121214] text-[#F5F3EE]">
+    <div
+      data-surface="obsidian"
+      className="relative min-h-screen bg-[#121214] text-[#F5F3EE]"
+    >
       {/* Subtle studio overhead radial spill */}
       <div
         aria-hidden="true"
@@ -183,7 +186,7 @@ export function VitrinaShowcaseClient({
       <Navbar />
 
       <LayoutGroup>
-        <main className="relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+        <main className="relative mx-auto max-w-[1440px] px-4 pb-16 pt-36 sm:px-6 md:pt-24 lg:px-8">
           {/* Compact Architectural Header so all 2x5 illuminated shelves fit in 1 desktop viewport */}
           <header className="mb-6 flex flex-col gap-3 border-b border-white/10 pb-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">

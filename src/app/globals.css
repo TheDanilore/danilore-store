@@ -11,6 +11,7 @@
   --color-ink-muted: #5c5852;
   --color-amber-studio: #c87a4b;
   --color-amber-soft: #e3a77d;
+  --color-amber-text: #9a552c;
 }
 
 :root {
@@ -25,6 +26,7 @@
 html {
   /* Reserve the scrollbar lane on every route so the fixed header never shifts sideways */
   scrollbar-gutter: stable;
+  overscroll-behavior-y: none;
   scroll-behavior: smooth;
   background-color: var(--surface-cyclorama);
   color: var(--ink-primary);

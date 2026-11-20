@@ -202,6 +202,9 @@ export function CartDrawer() {
                   <AnimatePresence initial={false}>
                     {items.map((item) => {
                       const atStockMax = item.quantity >= item.variant.stock;
+                      const variantImg = item.product.gallery?.find(
+                        (img) => img.variant_id === item.variant.id
+                      );
                       return (
                         <motion.li
                           key={item.variant.id}
@@ -220,8 +223,8 @@ export function CartDrawer() {
                               className="relative block h-full w-full"
                             >
                               <Image
-                                src={item.product.image_url}
-                                alt={item.product.image_alt}
+                                src={variantImg?.image_url ?? item.product.image_url}
+                                alt={variantImg?.image_alt ?? item.product.image_alt}
                                 fill
                                 sizes="80px"
                                 className="object-cover"
@@ -413,7 +416,11 @@ export function CartDrawer() {
                     className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#C87A4B] py-3 text-xs font-semibold text-[#111113] transition-colors hover:bg-[#E3A77D]"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>Enviar pedido por WhatsApp (+51 936 081 881)</span>
+                    <span>
+                      {whatsappNumber
+                        ? "Enviar pedido por WhatsApp (+51 936 081 881)"
+                        : "Enviar pedido por WhatsApp"}
+                    </span>
                   </a>
 
                   <div className="flex gap-2">

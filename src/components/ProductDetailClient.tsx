@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { ProductGallery } from "@/components/ProductGallery";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
@@ -135,7 +136,10 @@ export function ProductDetailClient({
 
       <main className="pb-16">
         {/* Top Obsidian Showcase Band */}
-        <section className="-mt-28 bg-[#111113] pt-36 pb-12 text-[#F5F3EE] md:-mt-16 md:pt-28 sm:pb-16">
+        <section
+          data-surface="obsidian"
+          className="bg-[#111113] pt-36 pb-12 text-[#F5F3EE] md:pt-28 sm:pb-16"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             {/* Breadcrumb */}
             <nav
@@ -181,27 +185,12 @@ export function ProductDetailClient({
             </nav>
 
             {/* Product Pedestal + Specs */}
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
               <div className="lg:col-span-6">
-                <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-[#E9E6DF] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
-                  <Image
-                    src={product.image_url}
-                    alt={product.image_alt}
-                    fill
-                    priority
-                    quality={90}
-                    sizes="(max-width: 1024px) 100vw, 560px"
-                    className="object-cover"
-                  />
-                  {product.badge ? (
-                    <span className="pointer-events-none absolute top-4 left-4 rounded-full bg-[#141413] px-3.5 py-1.5 text-xs font-medium text-[#F3F1ED]">
-                      {product.badge}
-                    </span>
-                  ) : null}
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="mx-10 mt-2 h-0.5 rounded-full bg-[#C87A4B]/80"
+                <ProductGallery
+                  gallery={product.gallery}
+                  selectedVariantId={selectedVariant?.id ?? null}
+                  badge={product.badge}
                 />
               </div>
 

@@ -44,23 +44,26 @@ export function Navbar({
         setHeaderTone("top");
         return;
       }
-      if (pathname === "/vitrina") {
-        setHeaderTone("dark");
-        return;
-      }
-      if (pathname === "/") {
-        const catalogEl = document.getElementById("catalogo");
-        const pastHero = catalogEl
-          ? catalogEl.getBoundingClientRect().top <= 104
-          : window.scrollY > 720;
-        setHeaderTone(pastHero ? "light" : "dark");
-        return;
+      const probeY = window.innerWidth >= 768 ? 40 : 64;
+      const darkSurfaces = document.querySelectorAll<HTMLElement>(
+        '[data-surface="obsidian"]'
+      );
+      for (const el of darkSurfaces) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          setHeaderTone("dark");
+          return;
+        }
       }
       setHeaderTone("light");
     };
     updateTone();
     window.addEventListener("scroll", updateTone, { passive: true });
-    return () => window.removeEventListener("scroll", updateTone);
+    window.addEventListener("resize", updateTone, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateTone);
+      window.removeEventListener("resize", updateTone);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -134,7 +137,7 @@ export function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b px-4 pt-3.5 pb-3 transition-colors duration-200 sm:px-8 sm:pt-4 ${
+      className={`fixed inset-x-0 top-0 z-40 border-b px-4 pt-3.5 pb-3 transition-colors duration-200 sm:px-8 sm:pt-4 ${
         headerTone === "light"
           ? "border-[#141413]/10 bg-[#F3F1ED]/92 backdrop-blur-md"
           : headerTone === "dark"
@@ -283,7 +286,7 @@ export function Navbar({
         {/* Compact Mobile Mode Bar (visible < md so Lookbook & Vitrina are always 1 tap away) */}
         <nav
           aria-label="Modos de exhibición móvil"
-          className="pointer-events-auto flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto overflow-y-hidden self-start py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          className="pointer-events-auto flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto overflow-y-hidden self-start py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
         >
           {navItems.map((item) => (
             <Link
@@ -334,7 +337,7 @@ export function Navbar({
                 }}
                 placeholder="Buscar pieza o material..."
                 aria-label="Buscar productos en Danilore Store"
-                className="w-full bg-transparent text-sm font-medium text-[#141413] placeholder:text-[#5C5852] focus:outline-none"
+                className="w-full bg-transparent text-base font-medium text-[#141413] placeholder:text-[#5C5852] focus:outline-none sm:text-sm"
               />
               {effectiveQuery ? (
                 <button

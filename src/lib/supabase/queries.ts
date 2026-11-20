@@ -1,6 +1,7 @@
 import {
   MOCK_CATEGORIES,
   MOCK_HERO_LOOKS,
+  MOCK_PRODUCT_IMAGES,
   MOCK_PRODUCTS,
   MOCK_RUNWAY_LOOKS,
   MOCK_VARIANTS,
@@ -8,6 +9,7 @@ import {
 import type {
   CategoryRow,
   HeroLook,
+  ProductImageRow,
   ProductWithDetails,
   StorefrontBootstrap,
 } from "@/types/database";
@@ -15,11 +17,18 @@ import type {
 function hydrateProducts(): ProductWithDetails[] {
   const categoryById = new Map(MOCK_CATEGORIES.map((c) => [c.id, c]));
   const variantsByProduct = new Map<string, typeof MOCK_VARIANTS>();
+  const imagesByProduct = new Map<string, ProductImageRow[]>();
 
   for (const variant of MOCK_VARIANTS) {
     const list = variantsByProduct.get(variant.product_id) ?? [];
     list.push(variant);
     variantsByProduct.set(variant.product_id, list);
+  }
+
+  for (const img of MOCK_PRODUCT_IMAGES) {
+    const list = imagesByProduct.get(img.product_id) ?? [];
+    list.push(img);
+    imagesByProduct.set(img.product_id, list);
   }
 
   return MOCK_PRODUCTS.map((product) => {
@@ -29,10 +38,30 @@ function hydrateProducts(): ProductWithDetails[] {
         `Missing category ${product.category_id} for ${product.id}`
       );
     }
+
+    const rawGallery = [...(imagesByProduct.get(product.id) ?? [])].sort(
+      (a, b) => a.sort_order - b.sort_order
+    );
+    const gallery: ProductImageRow[] =
+      rawGallery.length > 0
+        ? rawGallery
+        : [
+            {
+              id: `img-base-${product.id}`,
+              product_id: product.id,
+              variant_id: null,
+              image_url: product.image_url,
+              image_alt: product.image_alt,
+              caption: null,
+              sort_order: 1,
+            },
+          ];
+
     return {
       ...product,
       category,
       variants: variantsByProduct.get(product.id) ?? [],
+      gallery,
     };
   });
 }

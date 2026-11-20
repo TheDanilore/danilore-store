@@ -11,12 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ProductGallery } from "@/components/ProductGallery";
 import { useCart } from "@/context/cart-context";
 import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
-import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
@@ -43,7 +42,6 @@ function SpotlightSheet({
   onClose,
 }: SpotlightSheetProps) {
   const { items, totalCount, addItem, openDrawer } = useCart();
-  const { prefersReducedMotion } = usePointerCapabilities();
   const sheetRef = useRef<HTMLDivElement>(null);
   const addTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -59,6 +57,7 @@ function SpotlightSheet({
     );
   const [added, setAdded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [liveStatus, setLiveStatus] = useState("");
 
   useDialogAccessibility(true, onClose, sheetRef);
@@ -111,12 +110,17 @@ function SpotlightSheet({
     try {
       const shareUrl = `${window.location.origin}${detailHref}`;
       await navigator.clipboard.writeText(shareUrl);
+      setCopyError(false);
       setCopiedLink(true);
       setLiveStatus("Enlace del producto copiado para compartir.");
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedLink(false), 1800);
     } catch {
+      setCopiedLink(false);
+      setCopyError(true);
       setLiveStatus("No se pudo copiar el enlace; abre la ficha completa.");
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopyError(false), 2400);
     }
   };
 
@@ -132,7 +136,7 @@ function SpotlightSheet({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-      className="relative z-10 flex h-dvh w-full flex-col justify-between overflow-y-auto overscroll-contain bg-[#111113] text-[#F5F3EE]"
+      className="relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-[#111113] text-[#F5F3EE]"
     >
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
@@ -148,9 +152,9 @@ function SpotlightSheet({
         }}
       />
 
-      {/* Sticky Top Controls Bar so close/share remain accessible while scrolling on mobile */}
-      <div className="sticky top-0 z-20 w-full border-b border-white/10 bg-[#111113]/95">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3.5 sm:px-8 sm:py-5">
+      {/* Non-scrolling opaque top bar so modal content never slides under or bleeds behind it */}
+      <div className="relative z-20 w-full shrink-0 border-b border-white/10 bg-[#111113]">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-8 sm:py-3.5">
         <button
           type="button"
           onClick={onClose}
@@ -171,6 +175,8 @@ function SpotlightSheet({
                 <Check className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
                 <span>Enlace copiado</span>
               </>
+            ) : copyError ? (
+              <span className="text-[#E3A77D]">No se pudo copiar</span>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -192,10 +198,11 @@ function SpotlightSheet({
         </div>
       </div>
 
-      {/* Main Immersive Stage */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 px-4 py-6 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:py-8">
+      {/* Main Immersive Stage inside its own scroll container below the top bar */}
+      <div className="relative z-10 flex flex-1 overflow-y-auto overscroll-contain">
+      <div className="mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 px-4 py-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-6">
         {/* Left Monumental Title + Center Product Pedestal */}
-        <div className="flex flex-col gap-6 lg:col-span-7">
+        <div className="flex flex-col gap-5 lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -209,7 +216,7 @@ function SpotlightSheet({
                 <button
                   type="button"
                   onClick={handleGoToBag}
-                  className="relative inline-flex cursor-pointer items-center rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:opacity-90"
+                  className="relative inline-flex cursor-pointer items-center rounded-md bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:opacity-90"
                 >
                   En tu bolsa · {inBagForVariant}
                 </button>
@@ -218,36 +225,18 @@ function SpotlightSheet({
 
             <h2
               id="spotlight-title"
-              className="mt-2.5 font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-[#F5F3EE] sm:text-6xl"
+              className="mt-2 font-display text-3xl leading-[0.96] font-bold tracking-[-0.04em] text-[#F5F3EE] sm:text-5xl"
             >
               {product.name}
             </h2>
           </motion.div>
 
-          {/* Pedestal Image Frame */}
-          <div className="mx-auto w-full max-w-xl">
-            <motion.div
-              layoutId={
-                useSharedLayout && !prefersReducedMotion
-                  ? `card-frame-${product.id}`
-                  : undefined
-              }
-              transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
-              className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-[#E9E6DF] shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
-            >
-              <Image
-                src={product.image_url}
-                alt={product.image_alt}
-                fill
-                priority
-                quality={90}
-                sizes="(max-width: 1024px) 100vw, 560px"
-                className="object-cover"
-              />
-            </motion.div>
-            <div
-              aria-hidden="true"
-              className="mx-10 mt-2 h-0.5 rounded-full bg-[#C87A4B]/80"
+          {/* Pedestal Image Gallery */}
+          <div className="mx-auto w-full max-w-[440px] xl:max-w-[480px]">
+            <ProductGallery
+              gallery={product.gallery}
+              selectedVariantId={selectedVariant?.id ?? null}
+              layoutId={useSharedLayout ? `card-frame-${product.id}` : undefined}
             />
           </div>
         </div>
@@ -329,7 +318,7 @@ function SpotlightSheet({
                       aria-label={`${variant.label} (${variant.color_name})${
                         soldOut ? " — Agotado" : ""
                       }`}
-                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-150 ${
+                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium transition-colors duration-150 ${
                         soldOut
                           ? "border-white/15 bg-white/5 text-[#A8A39A] line-through"
                           : active
@@ -411,6 +400,7 @@ function SpotlightSheet({
             </div>
           </div>
         </motion.div>
+      </div>
       </div>
     </motion.div>
   );

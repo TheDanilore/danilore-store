@@ -77,9 +77,11 @@ export function StorefrontClient({
     fromCard: boolean;
   } | null>(null);
 
-  const isPopStateRef = useRef(false);
+  const suppressedPopKeyRef = useRef<string | null>(null);
   const hasMountedRef = useRef(false);
-  const prevSearchRef = useRef(searchQuery);
+  const prevNonSearchKeyRef = useRef(
+    `${activeCategory}\0${sortBy}\0${activeStandId}`
+  );
 
   // Sync URL query params: pushState for category/sort/stand so Back works, replaceState while typing search
   useEffect(() => {
@@ -96,24 +98,28 @@ export function StorefrontClient({
       nextSearch ? `?${nextSearch}` : ""
     }${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const searchChanged = prevSearchRef.current !== searchQuery;
-    prevSearchRef.current = searchQuery;
+
+    const stateKey = `${activeCategory}\0${searchQuery}\0${sortBy}\0${activeStandId}`;
+    const nonSearchKey = `${activeCategory}\0${sortBy}\0${activeStandId}`;
+    const nonSearchChanged = prevNonSearchKeyRef.current !== nonSearchKey;
+    prevNonSearchKeyRef.current = nonSearchKey;
 
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       return;
     }
 
-    if (isPopStateRef.current) {
-      isPopStateRef.current = false;
-      return;
+    if (suppressedPopKeyRef.current !== null) {
+      const matchedPop = suppressedPopKeyRef.current === stateKey;
+      suppressedPopKeyRef.current = null;
+      if (matchedPop) return;
     }
 
     if (nextUrl !== currentUrl) {
-      if (searchChanged) {
-        window.history.replaceState(null, "", nextUrl);
-      } else {
+      if (nonSearchChanged) {
         window.history.pushState(null, "", nextUrl);
+      } else {
+        window.history.replaceState(null, "", nextUrl);
       }
     }
   }, [activeCategory, searchQuery, sortBy, activeStandId, heroLooks]);
@@ -121,26 +127,28 @@ export function StorefrontClient({
   // Support browser Back/Forward navigation
   useEffect(() => {
     const onPopState = () => {
-      isPopStateRef.current = true;
       const params = new URLSearchParams(window.location.search);
       const cat = params.get("categoria");
       const q = params.get("q") ?? "";
       const ord = params.get("orden");
       const stRaw = params.get("stand");
-      const st =
-        stRaw && validStandIds.has(stRaw) ? stRaw : heroLooks[0]?.id ?? "";
 
-      setActiveCategory(
-        cat && validCategorySlugs.has(cat) ? (cat as CategoryFilter) : "all"
-      );
-      setSearchQuery(q);
-      setIsSearchOpen(Boolean(q.trim()));
-      setSortBy(
+      const nextCategory: CategoryFilter =
+        cat && validCategorySlugs.has(cat) ? (cat as CategoryFilter) : "all";
+      const nextSort: SortOption =
         ord && VALID_SORTS.includes(ord as SortOption)
           ? (ord as SortOption)
-          : "featured"
-      );
-      setActiveStandId(st);
+          : "featured";
+      const nextStand =
+        stRaw && validStandIds.has(stRaw) ? stRaw : heroLooks[0]?.id ?? "";
+
+      suppressedPopKeyRef.current = `${nextCategory}\0${q}\0${nextSort}\0${nextStand}`;
+
+      setActiveCategory(nextCategory);
+      setSearchQuery(q);
+      setIsSearchOpen(Boolean(q.trim()));
+      setSortBy(nextSort);
+      setActiveStandId(nextStand);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -240,15 +248,15 @@ export function StorefrontClient({
           }
         />
 
-        {/* Trust strip: delivery, returns and payment before the buying decision */}
+        {/* Trust strip: payment methods, stock & WhatsApp ordering before the catalog */}
         <ul
-          aria-label="Envíos, cambios y pagos"
-          className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-white/10 bg-[#111113] px-4 py-4 text-xs text-[#B8B3AA] sm:px-8"
+          aria-label="Pagos, garantías y atención"
+          className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-white/10 bg-[#161619] px-4 py-3.5 text-xs text-[#C2BDB4] sm:px-8"
         >
-          <li>Lima · entrega 24–48 h</li>
-          <li>Todo el Perú · 2–4 días</li>
-          <li>Cambios en 7 días</li>
           <li>Yape · Plin · tarjeta · transferencia</li>
+          <li>Stock verificado en Lima</li>
+          <li>Cambios en 7 días</li>
+          <li>Pedido directo por WhatsApp</li>
         </ul>
 
         <CategoryBar
@@ -281,7 +289,8 @@ export function StorefrontClient({
         {/* Monolith Closing Dispatch & Studio Guarantees Band */}
         <section
           id="envios"
-          className="scroll-mt-24 bg-[#111113] py-14 text-[#F5F3EE] sm:py-20"
+          data-surface="obsidian"
+          className="scroll-mt-32 bg-[#111113] py-14 text-[#F5F3EE] sm:py-20 md:scroll-mt-24"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">

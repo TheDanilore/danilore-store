@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   ChevronRight,
-  Layers,
   Plus,
   Sparkles,
   X,
@@ -62,6 +60,13 @@ export function HeroStage({
     Record<string, ProductVariantRow>
   >({});
   const addTimerRef = useRef<number | null>(null);
+  const panelHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const shouldRestoreTriggerFocusRef = useRef(false);
+
+  const closeLookPanel = () => {
+    shouldRestoreTriggerFocusRef.current = true;
+    setIsLookDrawerOpen(false);
+  };
 
   useEffect(() => {
     return () => {
@@ -73,8 +78,10 @@ export function HeroStage({
 
   useEffect(() => {
     if (!isLookDrawerOpen) return;
+    panelHeadingRef.current?.focus({ preventScroll: true });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector('[role="dialog"]')) {
+        shouldRestoreTriggerFocusRef.current = true;
         setIsLookDrawerOpen(false);
       }
     };
@@ -206,7 +213,8 @@ export function HeroStage({
   return (
     <section
       id="vitrina"
-      className="relative -mt-[125px] overflow-hidden bg-[#111113] pt-32 pb-12 text-[#F5F3EE] md:-mt-[77px] md:pt-28 sm:pb-16"
+      data-surface="obsidian"
+      className="relative overflow-hidden bg-[#111113] pt-36 pb-12 text-[#F5F3EE] md:pt-28 sm:pb-16"
     >
       {/* Subtle static studio radial warmth */}
       <div
@@ -251,71 +259,43 @@ export function HeroStage({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </motion.button>
 
-              <motion.button
-                type="button"
-                onClick={() => setIsLookDrawerOpen((prev) => !prev)}
-                aria-expanded={isLookDrawerOpen}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-medium text-[#F5F3EE] transition-opacity duration-200 hover:opacity-85"
-              >
-                <Layers className="h-4 w-4 shrink-0 text-[#E3A77D]" aria-hidden="true" />
-                <span>
-                  {isLookDrawerOpen ? "Ocultar stand" : "Ver conjunto"} (
-                  {lookItems.length})
-                </span>
-              </motion.button>
             </div>
 
-            {/* Stand / Look Switcher with prev/next step controls (single clean horizontal row on lg+) */}
-            <div className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {looks.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSelectLook((lookIndex - 1 + looks.length) % looks.length)
-                  }
-                  aria-label="Escena anterior"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#B8B3AA] transition-colors hover:border-white/35 hover:text-[#F5F3EE]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              ) : null}
-
-              {looks.map((look, idx) => {
-                const isActive = idx === lookIndex;
-                const shortTitle = look.title
-                  .replace(/^Look\s+/i, "")
-                  .replace(/^Stand\s+/i, "")
-                  .replace(/^Mesa\s+/i, "");
-                return (
-                  <button
-                    key={look.id}
-                    type="button"
-                    onClick={() => handleSelectLook(idx)}
-                    aria-pressed={isActive}
-                    aria-label={`${look.index_label} · ${look.title}`}
-                    className={`min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200 tabular-nums ${
-                      isActive
-                        ? "border-[#F5F3EE] bg-[#F5F3EE] text-[#111113]"
-                        : "border-white/15 bg-transparent text-[#B8B3AA] hover:border-white/35 hover:text-[#F5F3EE]"
-                    }`}
-                  >
-                    {look.index_label} · {shortTitle}
-                  </button>
-                );
-              })}
-
-              {looks.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() => handleSelectLook((lookIndex + 1) % looks.length)}
-                  aria-label="Siguiente escena"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#B8B3AA] transition-colors hover:border-white/35 hover:text-[#F5F3EE]"
-                >
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              ) : null}
+            {/* Look switcher: one row of labeled pills with mobile scroll cue */}
+            <div className="relative sm:static">
+              <div
+                role="group"
+                aria-label="Elegir escena"
+                className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 pt-1 pr-8 sm:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {looks.map((look, idx) => {
+                  const isActive = idx === lookIndex;
+                  const shortTitle = look.title
+                    .replace(/^Look\s+/i, "")
+                    .replace(/^Stand\s+/i, "")
+                    .replace(/^Mesa\s+/i, "");
+                  return (
+                    <button
+                      key={look.id}
+                      type="button"
+                      onClick={() => handleSelectLook(idx)}
+                      aria-pressed={isActive}
+                      aria-label={`${look.index_label} · ${look.title}`}
+                      className={`min-h-11 shrink-0 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200 tabular-nums ${
+                        isActive
+                          ? "border-[#F5F3EE] bg-[#F5F3EE] text-[#111113]"
+                          : "border-white/15 bg-transparent text-[#B8B3AA] hover:border-white/35 hover:text-[#F5F3EE]"
+                      }`}
+                    >
+                      {look.index_label} · {shortTitle}
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#111113] via-[#111113]/85 to-transparent sm:hidden"
+              />
             </div>
           </div>
 
@@ -384,15 +364,15 @@ export function HeroStage({
                         delay: pinIdx * 0.05,
                         ease: EASE_OUT_EXPO,
                       }}
-                      className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border text-xs font-bold tabular-nums shadow-[0_8px_22px_rgba(0,0,0,0.5)] before:absolute before:-inset-1.5 before:content-[''] ${
+                      className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation rounded-full border text-xs font-bold tabular-nums shadow-[0_8px_22px_rgba(0,0,0,0.5)] before:absolute before:top-1/2 before:left-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] ${
                         isPinActive
                           ? "h-9 w-9 border-[#111113] bg-[#C87A4B] text-[#111113]"
-                          : "h-8 w-8 border-white/60 bg-[#F5F3EE] text-[#111113]"
+                          : "h-8 w-8 border-white/75 bg-[#F5F3EE] text-[#111113] ring-1 ring-black/25"
                       }`}
                     >
                       {isPinActive && !prefersReducedMotion ? (
                         <motion.span
-                          key={`pulse-${pin.id}-${activePinId}`}
+                          key={`pulse-${pin.id}-${activePin?.id ?? ""}`}
                           aria-hidden="true"
                           initial={{ scale: 1, opacity: 0.65 }}
                           animate={{ scale: 1.9, opacity: 0 }}
@@ -420,9 +400,13 @@ export function HeroStage({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                       <div>
-                        <p className="font-display text-sm font-bold text-[#F5F3EE]">
+                        <h2
+                          ref={panelHeadingRef}
+                          tabIndex={-1}
+                          className="font-display text-sm font-bold text-[#F5F3EE] focus:outline-none"
+                        >
                           Conjunto · {currentLook.title}
-                        </p>
+                        </h2>
                         <p className="text-xs text-[#B8B3AA]">
                           {bundleDiscountPercent > 0
                             ? `Elige variante de cada pieza o lleva las ${piecesLabel} con ${bundleDiscountPercent}% dto. automático.`
@@ -431,7 +415,7 @@ export function HeroStage({
                       </div>
                       <button
                         type="button"
-                        onClick={() => setIsLookDrawerOpen(false)}
+                        onClick={closeLookPanel}
                         aria-label="Cerrar panel de conjunto"
                         className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] hover:bg-[#F5F3EE] hover:text-[#111113]"
                       >
@@ -443,24 +427,16 @@ export function HeroStage({
                       {lookItems.map(({ pin, product }) => {
                         const selected = pin.id === activePin?.id;
                         const chosenVariant = getChosenVariant(product);
-                        const inBagCount = getInBagForProduct(product.id);
-                        const atLimit =
-                          !chosenVariant ||
-                          chosenVariant.stock <= 0 ||
-                          getInBagForVariant(chosenVariant) >=
-                            chosenVariant.stock;
-                        const added = justAddedId === product.id;
 
                         return (
                           <li
                             key={pin.id}
-                            className={`flex flex-col justify-between gap-2.5 rounded-2xl border p-3 transition-colors ${
+                            className={`flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
                               selected
                                 ? "border-[#C87A4B] bg-[#211E1B]"
                                 : "border-white/10 bg-white/5"
                             }`}
                           >
-                            {/* Single combined tab stop per item with inspect chevron */}
                             <button
                               type="button"
                               onClick={() => onInspectProduct(product)}
@@ -476,97 +452,54 @@ export function HeroStage({
                                 />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-[#F5F3EE]">
+                                <p className="truncate text-sm font-semibold text-[#F5F3EE]">
                                   {pin.number}. {product.name}
                                 </p>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs tabular-nums">
-                                  <span className="font-semibold text-[#E3A77D]">
-                                    {formatPEN(product.price_cents)}
-                                  </span>
-                                  {inBagCount > 0 ? (
-                                    <span className="rounded-full bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE]">
-                                      En bolsa · {inBagCount}
-                                    </span>
-                                  ) : null}
-                                </div>
+                                <p className="mt-0.5 text-xs font-semibold text-[#E3A77D] tabular-nums">
+                                  {formatPEN(product.price_cents)}
+                                </p>
                               </div>
-                              <ChevronRight
-                                className="h-4 w-4 shrink-0 text-[#B8B3AA]"
-                                aria-hidden="true"
-                              />
                             </button>
 
-                            <div className="flex items-center gap-2">
-                              {product.variants.length > 1 ? (
-                                <label
-                                  htmlFor={`hero-var-${pin.id}`}
-                                  className="flex-1"
-                                >
-                                  <span className="sr-only">
-                                    Variante para {product.name}
-                                  </span>
-                                  <select
-                                    id={`hero-var-${pin.id}`}
-                                    name={`hero_variant_${product.id}`}
-                                    value={chosenVariant?.id ?? ""}
-                                    onChange={(e) => {
-                                      const nextVar = product.variants.find(
-                                        (v) => v.id === e.target.value
-                                      );
-                                      if (nextVar) {
-                                        setBundleVariants((prev) => ({
-                                          ...prev,
-                                          [product.id]: nextVar,
-                                        }));
-                                      }
-                                    }}
-                                    className="min-h-11 w-full cursor-pointer rounded-full border border-white/15 bg-[#111113] px-3 text-xs text-[#F5F3EE]"
-                                  >
-                                    {product.variants.map((v) => (
-                                      <option
-                                        key={v.id}
-                                        value={v.id}
-                                        disabled={v.stock <= 0}
-                                      >
-                                        {v.label} · {v.color_name}
-                                        {v.stock <= 0 ? " (Agotado)" : ""}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                              ) : (
-                                <span className="flex-1 truncate text-xs text-[#B8B3AA]">
-                                  {chosenVariant?.label} ·{" "}
-                                  {chosenVariant?.color_name}
+                            {product.variants.length > 1 ? (
+                              <label htmlFor={`hero-var-${pin.id}`}>
+                                <span className="sr-only">
+                                  Variante para {product.name}
                                 </span>
-                              )}
-
-                              <button
-                                type="button"
-                                disabled={atLimit}
-                                onClick={() => handleQuickAdd(product)}
-                                aria-label={
-                                  atLimit
-                                    ? `${product.name} en máximo de stock`
-                                    : `Agregar ${product.name}`
-                                }
-                                className={`inline-flex h-11 shrink-0 items-center justify-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
-                                  atLimit
-                                    ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
-                                    : added
-                                      ? "cursor-pointer bg-[#C87A4B] text-[#111113]"
-                                      : "cursor-pointer bg-[#F5F3EE] text-[#111113]"
-                                }`}
-                              >
-                                {atLimit ? (
-                                  <span>Máx.</span>
-                                ) : added ? (
-                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                ) : (
-                                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                                )}
-                              </button>
-                            </div>
+                                <select
+                                  id={`hero-var-${pin.id}`}
+                                  name={`hero_variant_${product.id}`}
+                                  value={chosenVariant?.id ?? ""}
+                                  onChange={(e) => {
+                                    const nextVar = product.variants.find(
+                                      (v) => v.id === e.target.value
+                                    );
+                                    if (nextVar) {
+                                      setBundleVariants((prev) => ({
+                                        ...prev,
+                                        [product.id]: nextVar,
+                                      }));
+                                    }
+                                  }}
+                                  className="min-h-11 w-full cursor-pointer rounded-full border border-white/15 bg-[#111113] px-3 text-xs text-[#F5F3EE]"
+                                >
+                                  {product.variants.map((v) => (
+                                    <option
+                                      key={v.id}
+                                      value={v.id}
+                                      disabled={v.stock <= 0}
+                                    >
+                                      {v.label} · {v.color_name}
+                                      {v.stock <= 0 ? " (Agotado)" : ""}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            ) : (
+                              <span className="truncate text-xs text-[#B8B3AA]">
+                                {chosenVariant?.label} · {chosenVariant?.color_name}
+                              </span>
+                            )}
                           </li>
                         );
                       })}
@@ -645,17 +578,21 @@ export function HeroStage({
                             {activePin?.number}. {activeProduct.name}
                           </p>
                           {activeInBag > 0 ? (
-                            <span className="shrink-0 whitespace-nowrap rounded-full bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE] tabular-nums">
+                            <span className="shrink-0 whitespace-nowrap rounded-md bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE] tabular-nums">
                               En bolsa · {activeInBag}
                             </span>
                           ) : null}
                         </div>
                         <p className="truncate text-xs text-[#B8B3AA]">
                           {activePin?.spot_label} ·{" "}
-                          <strong className="font-medium text-[#F5F3EE]">
-                            {activeVariant?.label ?? "Única"}
-                          </strong>{" "}
-                          ·{" "}
+                          {activeProduct.variants.length <= 1 ? (
+                            <>
+                              <strong className="font-medium text-[#F5F3EE]">
+                                {activeVariant?.label ?? "Única"}
+                              </strong>{" "}
+                              ·{" "}
+                            </>
+                          ) : null}
                           <span className="font-semibold text-[#E3A77D] tabular-nums">
                             {formatPEN(activeProduct.price_cents)}
                           </span>
@@ -667,9 +604,51 @@ export function HeroStage({
                       />
                     </button>
 
-                    <div className="flex shrink-0 items-center justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 sm:flex-nowrap">
+                      {activeProduct.variants.length > 1 ? (
+                        <label htmlFor="hero-dock-variant" className="shrink-0">
+                          <span className="sr-only">
+                            Elegir talla o variante para {activeProduct.name}
+                          </span>
+                          <select
+                            id="hero-dock-variant"
+                            value={activeVariant?.id ?? ""}
+                            onChange={(e) => {
+                              const nextVar = activeProduct.variants.find(
+                                (v) => v.id === e.target.value
+                              );
+                              if (nextVar) {
+                                setBundleVariants((prev) => ({
+                                  ...prev,
+                                  [activeProduct.id]: nextVar,
+                                }));
+                              }
+                            }}
+                            className="min-h-11 cursor-pointer rounded-lg border border-white/18 bg-[#111113] px-2.5 text-xs font-medium text-[#F5F3EE]"
+                          >
+                            {activeProduct.variants.map((v) => (
+                              <option
+                                key={v.id}
+                                value={v.id}
+                                disabled={v.stock <= 0}
+                              >
+                                {v.label}
+                                {v.stock <= 0 ? " (Agotado)" : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : null}
+
                       <button
                         type="button"
+                        ref={(el) => {
+                          if (el && shouldRestoreTriggerFocusRef.current) {
+                            shouldRestoreTriggerFocusRef.current = false;
+                            el.focus({ preventScroll: true });
+                          }
+                        }}
+                        aria-expanded={isLookDrawerOpen}
                         onClick={() => setIsLookDrawerOpen(true)}
                         className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none sm:px-3.5"
                       >
@@ -677,7 +656,11 @@ export function HeroStage({
                           className="h-3.5 w-3.5 text-[#E3A77D]"
                           aria-hidden="true"
                         />
-                        <span>Ver {piecesLabel}</span>
+                        <span>
+                          {bundleDiscountPercent > 0
+                            ? `Conjunto (−${bundleDiscountPercent}%)`
+                            : `Ver ${piecesLabel}`}
+                        </span>
                       </button>
 
                       <motion.button

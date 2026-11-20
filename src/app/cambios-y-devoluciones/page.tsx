@@ -15,7 +15,10 @@ export default function ReturnsPolicyPage() {
       <Navbar />
 
       <main className="flex-1">
-        <section className="-mt-28 bg-[#111113] pt-36 pb-14 text-[#F5F3EE] md:-mt-16 md:pt-32 sm:pb-16">
+        <section
+          data-surface="obsidian"
+          className="bg-[#111113] pt-36 pb-14 text-[#F5F3EE] md:pt-32 sm:pb-16"
+        >
           <div className="mx-auto max-w-4xl px-4 sm:px-8">
             <h1 className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] sm:text-6xl">
               Cambios en 7 días sin fricción.

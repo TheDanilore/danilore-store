@@ -35,6 +35,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
   const [selectedVariant, setSelectedVariant] =
     useState<ProductVariantRow | null>(defaultVariant);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [stockNotice, setStockNotice] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -64,10 +65,31 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
     selectedVariant !== null &&
     inBagSelectedQty >= selectedVariant.stock;
 
+  const variantImage = selectedVariant
+    ? product.gallery.find((img) => img.variant_id === selectedVariant.id)
+    : undefined;
+  const primaryImage = variantImage ?? product.gallery[0];
+  const primarySrc = primaryImage?.image_url ?? product.image_url;
+  const primaryAlt = primaryImage?.image_alt ?? product.image_alt;
+  const hoverImage = product.gallery.find(
+    (img) => img.image_url !== primarySrc
+  );
+
   const handleQuickAdd = () => {
-    if (!selectedVariant || isOutOfStock || isAtStockLimit) return;
+    if (!selectedVariant || isOutOfStock || isAtStockLimit) {
+      setStockNotice(
+        isOutOfStock
+          ? "Variante agotada."
+          : `Máximo disponible en bolsa (${selectedVariant?.stock ?? 0}).`
+      );
+      return;
+    }
     const result = addItem(product, selectedVariant);
-    if (!result.added) return;
+    if (!result.added) {
+      setStockNotice(`Máximo disponible en bolsa (${selectedVariant.stock}).`);
+      return;
+    }
+    setStockNotice(null);
     setAddedFeedback(true);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
@@ -105,8 +127,8 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
             className="relative aspect-square overflow-hidden rounded-2xl bg-[#E9E6DF]"
           >
             <Image
-              src={product.image_url}
-              alt={product.image_alt}
+              src={primarySrc}
+              alt={primaryAlt}
               fill
               priority={index < 2}
               loading={index < 4 ? "eager" : undefined}
@@ -120,21 +142,32 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                   : ""
               }`}
             />
+            {canHoverFine && hoverImage && !allVariantsSoldOut ? (
+              <Image
+                src={hoverImage.image_url}
+                alt=""
+                aria-hidden="true"
+                fill
+                quality={85}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="pointer-events-none object-cover opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
+              />
+            ) : null}
 
             {/* Top-left Status Badge */}
             {allVariantsSoldOut ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#5C5852] px-3 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#5C5852] px-2.5 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
                 Agotado
               </span>
             ) : product.badge ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#141413] px-3 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#141413] px-2.5 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
                 {product.badge}
               </span>
             ) : null}
 
             {/* Top-right In-Bag Status Pill */}
             {inBagTotalQty > 0 ? (
-              <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#F3F1ED] px-2.5 py-1 text-xs font-semibold text-[#141413] tabular-nums shadow-sm">
+              <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-[#F3F1ED] px-2.5 py-1 text-xs font-semibold text-[#141413] tabular-nums shadow-sm">
                 En bolsa · {inBagTotalQty}
               </span>
             ) : null}
@@ -179,7 +212,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               {formatPEN(product.price_cents)}
             </span>
             {product.compare_at_cents ? (
-              <span className="block text-[13px] text-[#5C5852] line-through">
+              <span className="block text-xs text-[#5C5852] line-through">
                 {formatPEN(product.compare_at_cents)}
               </span>
             ) : null}
@@ -189,7 +222,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
         <div className="mt-1 flex items-center justify-between gap-2">
           <p className="truncate text-xs text-[#5C5852]">{product.subtitle}</p>
           {isLowStock && selectedVariant ? (
-            <span className="shrink-0 text-[13px] font-semibold text-[#9A552C] tabular-nums">
+            <span className="shrink-0 text-xs font-semibold text-[#9A552C] tabular-nums">
               {selectedVariant.stock === 1
                 ? "Última ud."
                 : `Últimas ${selectedVariant.stock} uds.`}
@@ -197,9 +230,9 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
           ) : null}
         </div>
 
-        {/* Baseline-locked Variant Pills + Full-Width Quick Add */}
+        {/* Baseline-locked Variant Chips + Full-Width Quick Add */}
         <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
-          <div className="flex min-h-9 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-h-11 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:min-h-9">
             {product.variants.slice(0, 4).map((variant) => {
               const isSelected = variant.id === selectedVariant?.id;
               const variantSoldOut = variant.stock <= 0;
@@ -207,12 +240,15 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                 <button
                   key={variant.id}
                   type="button"
-                  onClick={() => setSelectedVariant(variant)}
+                  onClick={() => {
+                    setSelectedVariant(variant);
+                    setStockNotice(null);
+                  }}
                   aria-label={`Seleccionar variante ${variant.label} (${variant.color_name})${
                     variantSoldOut ? " — Agotado" : ""
                   }`}
                   aria-pressed={isSelected}
-                  className={`relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                  className={`relative inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 md:px-2.5 ${
                     variantSoldOut
                       ? "border-[#141413]/15 bg-[#E9E6DF]/50 text-[#5C5852] line-through"
                       : isSelected
@@ -236,7 +272,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                 type="button"
                 onClick={() => onInspect(product, selectedVariant, true)}
                 aria-label={`Ver ${extraVariantsCount} variantes adicionales de ${product.name}`}
-                className="relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium text-[#5C5852] underline hover:text-[#141413]"
+                className="relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg px-2.5 text-xs font-medium text-[#5C5852] underline hover:text-[#141413] md:min-h-9 md:min-w-0 md:px-2"
               >
                 +{extraVariantsCount}
               </button>
@@ -269,7 +305,9 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
             {isOutOfStock ? (
               <span>Agotado</span>
             ) : isAtStockLimit ? (
-              <span>Stock máx.</span>
+              <span className="tabular-nums">
+                Máx. {selectedVariant?.stock ?? 0} en bolsa
+              </span>
             ) : addedFeedback ? (
               <>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -286,9 +324,11 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
       </div>
 
       <span className="sr-only" role="status" aria-live="polite">
-        {addedFeedback
-          ? `${product.name}${selectedVariant ? ` (${selectedVariant.label})` : ""} agregado a tu bolsa.`
-          : ""}
+        {stockNotice
+          ? stockNotice
+          : addedFeedback
+            ? `${product.name}${selectedVariant ? ` (${selectedVariant.label})` : ""} agregado a tu bolsa.`
+            : ""}
       </span>
     </motion.article>
   );
