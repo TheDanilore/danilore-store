@@ -205,7 +205,7 @@ export function ProductGrid({
                       </Link>
                       <Link
                         href="/lookbook"
-                        className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-black/5 lg:min-h-11"
+                        className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-card)] lg:min-h-11"
                       >
                         Ver Lookbook
                       </Link>

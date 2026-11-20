@@ -145,7 +145,7 @@ export function ProductCard({
               prefersReducedMotion ? undefined : `card-frame-${product.id}`
             }
             transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
-            className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-[var(--surface-card)]"
+            className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-card)]"
           >
             <Image
               src={primarySrc}
@@ -155,7 +155,7 @@ export function ProductCard({
               decoding="async"
               quality={85}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className={`object-cover ${
+              className={`studio-photo-adapt object-cover ${
                 allVariantsSoldOut ? "opacity-60" : ""
               } ${
                 canHoverFine
@@ -173,17 +173,17 @@ export function ProductCard({
                 decoding="async"
                 quality={85}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="pointer-events-none object-cover opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
+                className="studio-photo-adapt pointer-events-none object-cover opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
               />
             ) : null}
 
-            {/* Top-left Status Badge */}
+            {/* Top-left Status Badge (editorial tags use neutral badge so amber discount badges stay exclusive) */}
             {allVariantsSoldOut ? (
               <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-oos-bg)] px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--badge-oos-text)]">
                 Agotado
               </span>
             ) : product.badge ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-discount-bg)] px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--badge-discount-text)]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-editorial-bg)] px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--badge-editorial-text)]">
                 {product.badge}
               </span>
             ) : null}

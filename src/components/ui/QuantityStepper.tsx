@@ -29,7 +29,7 @@ export function QuantityStepper({
       ? "border-white/20 bg-white/8 text-[var(--text-on-dark)]"
       : "border-[var(--border-subtle)] bg-[var(--surface-card)]/75 text-[var(--text-primary)]";
 
-  const hoverClass = tone === "dark" ? "hover:bg-white/12" : "hover:bg-black/5";
+  const hoverClass = tone === "dark" ? "hover:bg-white/12" : "hover:bg-current/8";
   const disabledClass =
     tone === "dark"
       ? "text-[var(--text-muted-on-dark)]"

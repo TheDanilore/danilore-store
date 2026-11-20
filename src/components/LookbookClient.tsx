@@ -360,6 +360,10 @@ export function LookbookClient({
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[var(--surface-page)] text-[var(--text-primary)]">
+      <div
+        aria-hidden="true"
+        className="lookbook-studio-glow pointer-events-none fixed inset-0"
+      />
       <Navbar />
 
       {/* Top-Left Runway Title */}
@@ -570,7 +574,7 @@ export function LookbookClient({
                           } ${
                             isHighlighted
                               ? "lookbook-pin-active-shadow bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                              : "bg-[var(--surface-page)] text-[var(--text-primary)] shadow-[0_0_0_6px_var(--pin-halo),0_2px_10px_rgba(0,0,0,0.2)]"
+                              : "border border-black/20 bg-[var(--pin-bg)] text-[var(--pin-ink)] shadow-[0_0_0_5px_var(--pin-halo),0_4px_14px_rgba(0,0,0,0.35)]"
                           }`}
                         >
                           {!prefersReducedMotion && isFocused && (
@@ -711,7 +715,7 @@ export function LookbookClient({
         aria-label="Piezas en este look"
         aria-hidden={!isFocused}
         inert={!isFocused}
-        className={`fixed right-0 bottom-0 z-35 flex max-h-[66dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--surface-page)] shadow-[0_-18px_50px_rgba(0,0,0,0.16)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:top-22 md:right-6 md:bottom-5 md:h-auto md:max-h-none md:w-[380px] md:rounded-2xl md:border md:shadow-[0_24px_60px_rgba(0,0,0,0.14)] lg:w-[420px] ${
+        className={`fixed right-0 bottom-0 z-35 flex max-h-[66dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[0_-18px_50px_rgba(0,0,0,0.24)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:top-22 md:right-6 md:bottom-5 md:h-auto md:max-h-none md:w-[380px] md:rounded-2xl md:border md:shadow-[0_24px_60px_rgba(0,0,0,0.22)] lg:w-[420px] ${
           isFocused
             ? "translate-x-0 translate-y-0 md:delay-150"
             : "pointer-events-none translate-y-[105%] md:translate-x-[112%] md:translate-y-0"

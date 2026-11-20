@@ -50,7 +50,7 @@ export function VariantSelector({
             : soldOut
               ? "border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)] line-through"
               : isSelected
-                ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--surface-page)]"
+                ? "border-2 border-[var(--text-primary)] bg-[var(--surface-elevated)] font-semibold text-[var(--text-primary)]"
                 : "border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]";
 
         return (
@@ -70,7 +70,7 @@ export function VariantSelector({
                 isSelected
                   ? tone === "dark"
                     ? "border-black/35 ring-1 ring-black/15"
-                    : "border-white/75 ring-1 ring-white/30"
+                    : "border-[var(--border-strong)]"
                   : tone === "dark"
                     ? "border-white/55"
                     : "border-black/25"

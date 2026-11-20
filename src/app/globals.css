@@ -32,6 +32,8 @@
   --surface-obsidian-soft: #161619;
   --surface-shelf-ledge: #d8d3c9;
   --studio-floor-shadow: rgba(0, 0, 0, 0.16);
+  --pin-bg: #f3f1ed;
+  --pin-ink: #141413;
   --pin-halo: rgba(243, 241, 237, 0.55);
   --surface-pill-dark: rgba(17, 17, 19, 0.96);
   --surface-pill-dark-blur: rgba(17, 17, 19, 0.94);
@@ -56,6 +58,8 @@
   --color-cta-dark: #141413;
   --color-cta-dark-ink: #f3f1ed;
 
+  --badge-editorial-bg: rgba(20, 20, 19, 0.88);
+  --badge-editorial-text: #f3f1ed;
   --badge-discount-bg: #141413;
   --badge-discount-text: #f3f1ed;
   --badge-oos-bg: #5c5852;
@@ -79,32 +83,36 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --surface-page: #151518;
-  --surface-card: #1e1e22;
-  --surface-elevated: #27272c;
+  --surface-page: #121215;
+  --surface-card: #1a1a1f;
+  --surface-elevated: #222228;
   --surface-obsidian: #09090b;
-  --surface-obsidian-elevated: #121215;
-  --surface-obsidian-soft: #0f0f12;
-  --surface-shelf-ledge: #323238;
-  --studio-floor-shadow: rgba(200, 122, 75, 0.16);
-  --pin-halo: rgba(21, 21, 24, 0.68);
-  --surface-pill-dark: rgba(9, 9, 11, 0.97);
-  --surface-pill-dark-blur: rgba(9, 9, 11, 0.95);
-  --surface-pill-light: rgba(30, 30, 34, 0.97);
-  --surface-pill-light-blur: rgba(30, 30, 34, 0.94);
-  --surface-scrim: rgba(0, 0, 0, 0.74);
+  --surface-obsidian-elevated: #141418;
+  --surface-obsidian-soft: #101014;
+  --surface-shelf-ledge: #3a3836;
+  --studio-floor-shadow: rgba(200, 122, 75, 0.18);
+  --pin-bg: #f5f3ee;
+  --pin-ink: #111113;
+  --pin-halo: rgba(245, 243, 238, 0.24);
+  --surface-pill-dark: rgba(9, 9, 11, 0.99);
+  --surface-pill-dark-blur: rgba(11, 11, 14, 0.98);
+  --surface-pill-light: rgba(24, 24, 29, 0.99);
+  --surface-pill-light-blur: rgba(24, 24, 29, 0.98);
+  --surface-scrim: rgba(0, 0, 0, 0.76);
   --text-primary: #f5f3ee;
   --text-secondary: #b8b3aa;
   --text-accent-accessible: #e3a77d;
   --color-cta-dark: #f5f3ee;
   --color-cta-dark-ink: #111113;
+  --badge-editorial-bg: rgba(17, 17, 19, 0.88);
+  --badge-editorial-text: #f5f3ee;
   --badge-discount-bg: #c87a4b;
   --badge-discount-text: #111113;
   --badge-oos-bg: #3f3d3a;
   --badge-oos-text: #f5f3ee;
   --border-subtle: rgba(245, 243, 238, 0.14);
-  --border-strong: rgba(245, 243, 238, 0.32);
-  --scrollbar-track: #18181b;
+  --border-strong: rgba(245, 243, 238, 0.34);
+  --scrollbar-track: #141418;
   --scrollbar-thumb: #4b4945;
   --scrollbar-thumb-hover: #7c756b;
 }
@@ -280,4 +288,22 @@ input[type="search"]::-webkit-search-results-decoration {
   box-shadow:
     0 0 0 6px color-mix(in srgb, var(--color-cta-primary) 28%, transparent),
     0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* Softly tone light-studio photography in Dark Mode without altering garment colors */
+[data-theme="dark"] .studio-photo-adapt {
+  filter: brightness(0.92) contrast(1.03);
+}
+
+/* Subtle dark-mode cyclorama spotlight behind runway PNG cutouts on /lookbook */
+.lookbook-studio-glow {
+  background: transparent;
+}
+
+[data-theme="dark"] .lookbook-studio-glow {
+  background: radial-gradient(
+    ellipse 52% 68% at 44% 52%,
+    color-mix(in srgb, var(--surface-elevated) 80%, var(--color-cta-primary) 12%) 0%,
+    transparent 72%
+  );
 }

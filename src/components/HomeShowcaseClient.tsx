@@ -147,7 +147,7 @@ export function HomeShowcaseClient({
                       loading="lazy"
                       decoding="async"
                       sizes="(max-width: 640px) 46vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      className="studio-photo-adapt object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-2 p-4">
@@ -230,7 +230,7 @@ export function HomeShowcaseClient({
                     decoding="async"
                     sizes="(max-width: 768px) 100vw, 420px"
                     quality={85}
-                    className="object-cover object-top"
+                    className="studio-photo-adapt object-cover object-top"
                   />
                 </div>
                 <div className="flex flex-col justify-between gap-5 md:col-span-7 lg:col-span-8">
