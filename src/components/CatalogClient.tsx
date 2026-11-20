@@ -269,7 +269,7 @@ export function CatalogClient({
                 </h1>
                 <p className="mt-2.5 max-w-xl text-sm text-[var(--text-secondary-on-dark)]">
                   Moda, calzado técnico, accesorios y objetos de estudio en
-                  stock verificado desde Lima.
+                  stock verificado con envío a todo el Perú.
                 </p>
               </div>
 

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Danilore Store",
     short_name: "Danilore",
     description:
-      "Concept store editorial en Lima, Perú: moda, calzado técnico, accesorios y objetos curados.",
+      "Concept store editorial en Perú: moda, calzado técnico, accesorios y objetos curados con envío nacional.",
     start_url: "/",
     display: "standalone",
     background_color: "#F3F1ED",

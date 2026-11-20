@@ -207,6 +207,14 @@ export function LookbookClient({
         setSelectedPinIndex(2);
       },
     },
+    {
+      key: "4",
+      enabled: isFocused && !isDrawerOpen,
+      handler: () => {
+        if (document.querySelector('[role="dialog"]')) return;
+        setSelectedPinIndex(3);
+      },
+    },
   ]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -815,7 +823,7 @@ export function LookbookClient({
             <span>Agregar look completo →</span>
           </button>
           <p className="mt-2.5 text-center font-mono text-xs text-[var(--text-secondary)]">
-            Lima 24–48 h · 7 días para cambios y devoluciones
+            Envíos a todo el Perú · 7 días para cambios y devoluciones
           </p>
         </div>
       </aside>

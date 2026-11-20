@@ -98,7 +98,7 @@ export function HomeShowcaseClient({
         >
           <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
             <li>Yape · Plin · tarjeta · transferencia</li>
-            <li>Envío Lima S/ 10 (gratis desde S/ 350)</li>
+            <li>Envíos por pedido a todo el Perú</li>
             <li>Cambios en 7 días</li>
             <li>Pedido directo por WhatsApp</li>
           </ul>
@@ -275,12 +275,11 @@ export function HomeShowcaseClient({
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
               <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-5xl">
-                Despacho real desde Lima.
+                Envíos a todo el Perú.
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted-on-dark)] sm:text-base">
-                Cada pieza sale verificada y con empaque protector rígido.
-                Confirmamos disponibilidad antes del pago por Yape, Plin o
-                enlace con tarjeta.
+                Confirmamos stock, coordinamos tu envío y evaluamos entrega sin
+                costo según tu pedido al escribirnos por WhatsApp.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
@@ -303,18 +302,18 @@ export function HomeShowcaseClient({
             <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
-                  Lima Metropolitana
+                  Modalidad de entrega
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  24–48 h · S/ 10 (gratis desde S/ 350)
+                  Solo por pedido con envío (Olva / Shalom)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
-                  Todo el Perú
+                  Plazo y tarifa
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  2–4 días · S/ 18 (Olva / Shalom)
+                  2–4 días hábiles · Tarifa o envío gratis por WhatsApp
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">

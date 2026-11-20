@@ -497,7 +497,7 @@ export function ProductDetailClient({
                         className="h-4 w-4 shrink-0 text-[var(--text-accent-on-dark)]"
                         aria-hidden="true"
                       />
-                      <span>Lima 24–48 h</span>
+                      <span>Envíos a todo el Perú</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <RefreshCw

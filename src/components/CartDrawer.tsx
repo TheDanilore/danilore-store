@@ -391,8 +391,8 @@ export function CartDrawer() {
 
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               {whatsappNumber
-                ? "Envío Lima S/ 10 (gratis desde S/ 350 · 24–48 h) · Provincias S/ 18 (2–4 días). Pagas por Yape, Plin o tarjeta tras confirmar stock."
-                : "Lima 24–48 h (S/ 10) · Yape, Plin o tarjeta tras confirmar stock. Usa «Copiar resumen» o elige contacto en WhatsApp."}{" "}
+                ? "Todo pedido se despacha por Olva o Shalom a nivel nacional (2–4 días hábiles); evaluamos envío gratis según tu pedido al confirmar por WhatsApp. Pagas por Yape, Plin o tarjeta."
+                : "Envíos a todo el Perú (2–4 días hábiles) · Yape, Plin o tarjeta tras confirmar stock. Usa «Copiar resumen» o contáctanos por WhatsApp."}{" "}
               <Link
                 href="/cambios-y-devoluciones"
                 onClick={handleClose}

@@ -50,7 +50,7 @@ export const MOCK_PRODUCTS: ProductRow[] = [
     description:
       "Chaqueta arquitectónica de hombro caído con tapeta oculta y bolsillo interior ribeteado. Pensada para superponer sobre poleras de alto gramaje.",
     material: "100% sarga de algodón peinado",
-    origin: "Confección Lima · Edición 01",
+    origin: "Confección de Estudio · Edición 01",
     category_id: "cat-moda",
     price_cents: 42000,
     compare_at_cents: null,
@@ -88,7 +88,7 @@ export const MOCK_PRODUCTS: ProductRow[] = [
     description:
       "Tote estructurado de uso diario con base reforzada, broche metálico en grafito mate y compartimento acolchado para laptop de 14 pulgadas.",
     material: "Lino pesado 550 g y cuero curtido vegetal",
-    origin: "Taller Marroquinería · Lima",
+    origin: "Taller Marroquinería · Perú",
     category_id: "cat-accesorios",
     price_cents: 28000,
     compare_at_cents: null,
@@ -243,7 +243,7 @@ export const MOCK_PRODUCTS: ProductRow[] = [
     description:
       "Pantalón sastre de tiro medio-alto con pinzas delanteras profundas, pierna recta amplia y tejido de lana fría respirable con caída arquitectónica.",
     material: "70% lana virgen peinada, 30% viscosa técnica",
-    origin: "Sastrería Lima · Serie Runway",
+    origin: "Sastrería de Estudio · Serie Runway",
     category_id: "cat-moda",
     price_cents: 26000,
     compare_at_cents: null,
@@ -507,7 +507,7 @@ export const MOCK_HERO_LOOKS: HeroLook[] = [
     title: "Look Monolito",
     headline: "Piezas curadas en vivo.",
     subcopy:
-      "Moda de corte preciso, calzado técnico y accesorios curados para Lima y todo el Perú. Toca un marcador para inspeccionar cada pieza.",
+      "Moda de corte preciso, calzado técnico y accesorios curados con envíos a todo el Perú. Toca un marcador para inspeccionar cada pieza.",
     image_url: "/images/hero-look-01.jpg",
     image_alt:
       "Modelo con Chaqueta Monolito Twill, bolso cruzado oscuro y zapatillas Runner Arena",
@@ -767,6 +767,14 @@ export const MOCK_RUNWAY_LOOKS: HeroLook[] = [
         y_percent: 93,
         product_id: "prod-bota-vertice",
         spot_label: "Calzado cuero",
+      },
+      {
+        id: "rw-4-pulsera",
+        number: 4,
+        x_percent: 75,
+        y_percent: 50,
+        product_id: "prod-pulsera-eslabon",
+        spot_label: "Pulsera acero 7 mm",
       },
     ],
   },

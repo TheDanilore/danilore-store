@@ -297,7 +297,7 @@ export function StorefrontClient({
         >
           <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
             <li>Yape · Plin · tarjeta · transferencia</li>
-            <li>Stock verificado en Lima</li>
+            <li>Envíos a todo el Perú</li>
             <li>Cambios en 7 días</li>
             <li>Pedido directo por WhatsApp</li>
           </ul>
@@ -345,7 +345,7 @@ export function StorefrontClient({
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
               <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-5xl">
-                Despacho real desde Lima.
+                Envíos a todo el Perú.
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted-on-dark)] sm:text-base">
                 Cada prenda, par o pieza de estudio sale en tiraje corto con
@@ -373,18 +373,18 @@ export function StorefrontClient({
             <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
-                  Lima Metropolitana
+                  Modalidad de entrega
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Entrega 24–48 h
+                  Solo por pedido con envío (Olva / Shalom)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
-                  Todo el Perú
+                  Plazo y tarifa
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Embalaje rígido · 2–4 días
+                  2–4 días hábiles · Evaluamos envío gratis en WhatsApp
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">

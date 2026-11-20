@@ -12,7 +12,7 @@ export function SiteFooter() {
             href="/"
             className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-[var(--text-on-dark)] hover:opacity-80"
           >
-            Danilore Store · Lima, Perú
+            Danilore Store · Perú
           </Link>
           <p className="text-[var(--text-muted-on-dark)]">
             Moda · Calzado · Accesorios · Objetos · S/ PEN

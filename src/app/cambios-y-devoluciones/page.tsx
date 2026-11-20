@@ -25,7 +25,7 @@ export default function ReturnsPolicyPage() {
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary-on-dark)] sm:text-base">
               Si la talla no ajusta como esperabas o prefieres otra variante en
-              stock, coordinamos el cambio directo desde Lima.
+              stock, coordinamos el cambio mediante envío directo a todo el Perú.
             </p>
           </div>
         </section>
@@ -36,10 +36,10 @@ export default function ReturnsPolicyPage() {
               1. Plazos y condiciones
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Tienes hasta <strong className="text-[var(--text-primary)]">7 días calendario</strong> desde la entrega
-              en Lima Metropolitana o desde la recepción en agencia de
-              provincias. La prenda, calzado u objeto debe conservar su empaque
-              rígido, etiquetas originales y no presentar señales de uso o lavado.
+              Tienes hasta <strong className="text-[var(--text-primary)]">7 días calendario</strong> desde la recepción
+              de tu encomienda en agencia o dirección de destino. La prenda,
+              calzado u objeto debe conservar su empaque rígido, etiquetas
+              originales y no presentar señales de uso o lavado.
             </p>
           </div>
 
@@ -62,12 +62,12 @@ export default function ReturnsPolicyPage() {
                 necesitas.
               </li>
               <li>
-                Verificamos disponibilidad en almacén de Lima y reservamos tu
-                talla al instante.
+                Verificamos disponibilidad en almacén y reservamos tu talla al
+                instante.
               </li>
               <li>
-                Programamos el recojo e intercambio en Lima (24–48 h) o envío
-                cruzado por courier a provincia.
+                Programamos el intercambio cruzado mediante envío por courier o
+                agencia (Olva / Shalom) hacia tu ciudad.
               </li>
             </ol>
           </div>

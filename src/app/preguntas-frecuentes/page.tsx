@@ -6,13 +6,13 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
   description:
-    "Respuestas sobre tiempos de envío en Lima y todo el Perú, medios de pago en Soles, descuentos de conjunto y reservas en Danilore Store.",
+    "Respuestas sobre envíos por pedido a todo el Perú, medios de pago en Soles, descuentos de conjunto y reservas en Danilore Store.",
 };
 
 const FAQS = [
   {
-    q: "¿Cuánto tarda el envío en Lima y provincias?",
-    a: "En Lima Metropolitana entregamos en 24 a 48 horas hábiles tras confirmar tu pedido. Para provincias despachamos en embalaje rígido con entrega estimada de 2 a 4 días hábiles según destino.",
+    q: "¿Cómo funcionan los envíos y cuánto tardan?",
+    a: "Todos los productos se atienden por pedido 100 % con envío a nivel nacional vía Olva Courier, Shalom o agencia de tu preferencia en embalaje rígido, con entrega estimada de 2 a 4 días hábiles según destino. Al escribirnos por WhatsApp cotizamos la tarifa exacta y evaluamos envío gratis según tu pedido.",
   },
   {
     q: "¿Cómo funciona el 10% de descuento por conjunto?",

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     template: "%s | Danilore Store",
   },
   description:
-    "Moda contemporánea, calzado técnico, accesorios y objetos de estudio seleccionados para Lima y todo el Perú.",
+    "Moda contemporánea, calzado técnico, accesorios y objetos de estudio seleccionados con envíos a todo el Perú.",
   openGraph: {
     type: "website",
     locale: "es_PE",

@@ -22,7 +22,7 @@ const UPPER_GARMENTS_GUIDE: ProductSizeGuide = {
     { label: "Talla L", measure: "Pecho 118–122 cm · Hombro 54 cm · Largo 72 cm" },
     { label: "Talla XL", measure: "Pecho 124–128 cm · Hombro 56 cm · Largo 74 cm" },
   ],
-  note: "Cambios de talla sin costo en Lima dentro de los 7 días calendario.",
+  note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
 };
 
 const LOWER_GARMENTS_GUIDE: ProductSizeGuide = {
@@ -35,7 +35,7 @@ const LOWER_GARMENTS_GUIDE: ProductSizeGuide = {
     { label: "Talla L (33–34)", measure: "Cintura 88–92 cm · Cadera 112 cm · Largo 106 cm" },
     { label: "Talla XL (36)", measure: "Cintura 94–98 cm · Cadera 117 cm · Largo 108 cm" },
   ],
-  note: "Cambios de talla sin costo en Lima dentro de los 7 días calendario.",
+  note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
 };
 
 const FOOTWEAR_GUIDE: ProductSizeGuide = {
@@ -82,7 +82,7 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
       { label: "Capacidad tecnológica", measure: "Laptop de hasta 14\" + cuaderno A4 / cargador" },
       { label: "Caída de asas", measure: "26 cm libre para llevar cómodamente al hombro" },
     ],
-    note: "Incluye bolsa guardapolvo de algodón. Cambios en Lima dentro de 7 días.",
+    note: "Incluye bolsa guardapolvo de algodón. Cambios dentro de los 7 días.",
   },
   "prod-gafas-onix": {
     title: "Medidas de montura (Óptica)",

@@ -99,7 +99,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                     Danilore Store
                   </h2>
                   <p className="text-xs text-[var(--text-muted-on-dark)]">
-                    Concept Store · Lima, Perú
+                    Concept Store · Envíos a todo el Perú
                   </p>
                 </div>
 

@@ -562,7 +562,7 @@ export function VitrineInspectSheet({
                     <span>WhatsApp: +51 936 081 881</span>
                   </a>
                   <span className="text-[var(--text-muted-on-dark)]">
-                    Lima 24–48 h · Cambios 7 días
+                    Envíos a todo el Perú · Cambios 7 días
                   </span>
                 </div>
               </div>

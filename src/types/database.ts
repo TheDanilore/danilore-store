@@ -57,7 +57,7 @@ export interface ProductWithDetails extends ProductRow {
 
 export interface HeroLookPin {
   id: string;
-  number: 1 | 2 | 3;
+  number: number;
   x_percent: number;
   y_percent: number;
   product_id: string;
