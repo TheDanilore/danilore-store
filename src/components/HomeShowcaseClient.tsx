@@ -272,7 +272,7 @@ export function HomeShowcaseClient({
           data-surface="obsidian"
           className="scroll-mt-24 bg-[var(--surface-obsidian)] py-14 text-[var(--text-on-dark)] sm:py-20"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-5xl">
                 Envíos a todo el Perú.

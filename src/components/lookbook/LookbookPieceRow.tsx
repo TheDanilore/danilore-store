@@ -64,7 +64,7 @@ export function LookbookPieceRow({
       onClick={onHighlight}
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
-      className={`grid cursor-pointer grid-cols-[76px_1fr] items-start gap-3.5 py-4.5 transition-colors ${
+      className={`grid cursor-pointer grid-cols-[68px_1fr] items-start gap-3 py-3 transition-colors ${
         isHighlighted
           ? "-mx-3 rounded-xl bg-gradient-to-r from-[var(--surface-card)] to-transparent px-3"
           : ""
@@ -73,7 +73,7 @@ export function LookbookPieceRow({
       <Link
         href={productHref}
         onClick={(e) => e.stopPropagation()}
-        className="relative h-[92px] w-[76px] shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+        className="relative h-[82px] w-[68px] shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
       >
         <Image
           src={product.image_url}
@@ -81,7 +81,7 @@ export function LookbookPieceRow({
           fill
           loading="lazy"
           decoding="async"
-          sizes="76px"
+          sizes="68px"
           quality={85}
           className="object-cover object-center"
         />
@@ -90,19 +90,19 @@ export function LookbookPieceRow({
         </span>
       </Link>
 
-      <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-mono text-xs tracking-[0.04em] text-[var(--text-secondary)] uppercase">
-              {pin.number} · {product.category.name}
-            </p>
             <Link
               href={productHref}
               onClick={(e) => e.stopPropagation()}
-              className="mt-0.5 block truncate font-display text-base font-semibold tracking-tight text-[var(--text-primary)] hover:underline"
+              className="block truncate font-display text-base leading-tight font-semibold tracking-tight text-[var(--text-primary)] hover:underline"
             >
               {product.name}
             </Link>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              {product.category.name}
+            </p>
           </div>
           <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-[var(--text-primary)] tabular-nums">
             {formatPEN(product.price_cents)}

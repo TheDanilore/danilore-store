@@ -181,10 +181,10 @@ export function VitrinaShowcaseClient({
 
       <Navbar />
 
-      <main className="relative mx-auto max-w-[1440px] px-4 pt-24 pb-16 sm:px-6 md:pt-28 lg:px-8">
+      <main className="relative mx-auto max-w-[1440px] px-4 pt-22 pb-16 sm:px-6 md:pt-24 lg:px-8">
         {/* Compact Architectural Header */}
-        <header className="mb-6 flex flex-col gap-3 border-b border-[var(--border-on-dark)] pb-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <header className="mb-6 flex flex-col gap-3 border-b border-[var(--border-on-dark)] pb-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col items-start gap-1">
             <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-4xl">
               Vitrina de piezas.
             </h1>

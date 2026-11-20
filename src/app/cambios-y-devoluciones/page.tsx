@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Cambios y devoluciones",
   description:
-    "Condiciones transparentes para cambios de talla, envíos en Lima y provincias y garantía de piezas en Danilore Store.",
+    "Condiciones transparentes para cambios de talla, envíos a todo el Perú y garantía de piezas en Danilore Store.",
 };
 
 export default function ReturnsPolicyPage() {

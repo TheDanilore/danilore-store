@@ -232,7 +232,7 @@ export function ProductCard({
 
       {/* Title Links Directly to /producto/[slug] */}
       <div className="mt-3 flex flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2.5">
+        <div className="flex min-h-[2.75rem] items-start justify-between gap-2.5">
           <h3 className="min-w-0 flex-1 font-display text-base leading-snug font-semibold tracking-tight text-[var(--text-primary)]">
             <Link
               href={`/producto/${product.slug}`}
@@ -270,6 +270,7 @@ export function ProductCard({
             <VariantSelector
               variants={product.variants}
               selectedVariant={selectedVariant}
+              singleRow
               onSelect={(variant) => {
                 setSelectedVariant(variant);
                 setAddedFeedback(false);

@@ -256,26 +256,28 @@ export function ProductDetailClient({
 
               <div className="flex flex-col justify-between gap-6 md:col-span-6">
                 <div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-wider text-[var(--text-accent-on-dark)] uppercase">
-                    <span>{product.category.name}</span>
+                  <h1 className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl xl:text-6xl">
+                    {product.name}
+                  </h1>
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-muted-on-dark)]">
+                    <span className="font-semibold text-[var(--text-accent-on-dark)]">
+                      {product.category.name}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span>{product.origin}</span>
                     {inBagForVariant > 0 ? (
                       <button
                         type="button"
                         onClick={openDrawer}
-                        className="cursor-pointer rounded-full bg-[var(--text-on-dark)] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[var(--surface-obsidian)] normal-case tabular-nums hover:opacity-90"
+                        className="cursor-pointer rounded-full bg-[var(--text-on-dark)] px-2.5 py-0.5 text-xs font-semibold text-[var(--surface-obsidian)] tabular-nums hover:opacity-90"
                       >
                         En tu bolsa · {inBagForVariant}
                       </button>
                     ) : null}
                   </div>
 
-                  <h1 className="mt-3 font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl xl:text-6xl">
-                    {product.name}
-                  </h1>
-
-                  <p className="mt-2 text-sm text-[var(--text-muted-on-dark)]">
+                  <p className="mt-2 text-sm text-[var(--text-secondary-on-dark)]">
                     {product.subtitle}
                   </p>
 
@@ -359,13 +361,14 @@ export function ProductDetailClient({
                     </label>
                     <input
                       id="pdp-order-note"
+                      name="pdp_order_note"
                       type="text"
                       value={orderNote}
                       onChange={(e) => setOrderNote(e.target.value)}
                       data-hotkey-ignore="true"
                       maxLength={160}
                       placeholder="Ej. Empaque para regalo o referencia de entrega..."
-                      className="mt-2 min-h-12 w-full rounded-xl border border-[var(--border-on-dark)] bg-white/5 px-3.5 text-sm text-[var(--text-on-dark)] placeholder:text-[var(--text-muted-on-dark)]/75 focus:border-[var(--color-cta-primary)] focus:outline-none lg:min-h-11"
+                      className="mt-2 min-h-12 w-full rounded-xl border border-[var(--border-on-dark)] bg-white/5 px-3.5 text-base text-[var(--text-on-dark)] placeholder:text-[var(--text-muted-on-dark)]/75 focus:border-[var(--color-cta-primary)] sm:text-sm lg:min-h-11"
                     />
                   </div>
                 </div>

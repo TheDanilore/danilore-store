@@ -35,10 +35,10 @@
   --pin-bg: #f3f1ed;
   --pin-ink: #141413;
   --pin-halo: rgba(243, 241, 237, 0.55);
-  --surface-pill-dark: rgba(17, 17, 19, 0.96);
-  --surface-pill-dark-blur: rgba(17, 17, 19, 0.94);
-  --surface-pill-light: rgba(243, 241, 237, 0.97);
-  --surface-pill-light-blur: rgba(243, 241, 237, 0.94);
+  --surface-pill-dark: rgba(17, 17, 19, 0.97);
+  --surface-pill-dark-blur: rgba(17, 17, 19, 0.98);
+  --surface-pill-light: rgba(243, 241, 237, 0.98);
+  --surface-pill-light-blur: rgba(243, 241, 237, 0.985);
   --surface-scrim: rgba(17, 17, 19, 0.65);
 
   /* Ink / Text tokens (WCAG AA compliant) */
@@ -95,9 +95,9 @@
   --pin-ink: #111113;
   --pin-halo: rgba(245, 243, 238, 0.24);
   --surface-pill-dark: rgba(9, 9, 11, 0.99);
-  --surface-pill-dark-blur: rgba(11, 11, 14, 0.98);
+  --surface-pill-dark-blur: rgba(11, 11, 14, 0.99);
   --surface-pill-light: rgba(24, 24, 29, 0.99);
-  --surface-pill-light-blur: rgba(24, 24, 29, 0.98);
+  --surface-pill-light-blur: rgba(24, 24, 29, 0.99);
   --surface-scrim: rgba(0, 0, 0, 0.76);
   --text-primary: #f5f3ee;
   --text-secondary: #b8b3aa;
@@ -230,15 +230,15 @@ input[type="search"]::-webkit-search-results-decoration {
   .studio-pill,
   .studio-bar-dark {
     background-color: var(--surface-pill-dark-blur);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   .studio-light-pill,
   .studio-bar-light {
     background-color: var(--surface-pill-light-blur);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 }
 

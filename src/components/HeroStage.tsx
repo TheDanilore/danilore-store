@@ -268,7 +268,7 @@ export function HeroStage({
     <section
       id="vitrina"
       data-surface="obsidian"
-      className="relative overflow-hidden bg-[var(--surface-obsidian)] pt-24 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
+      className="relative overflow-hidden bg-[var(--surface-obsidian)] pt-22 pb-10 text-[var(--text-on-dark)] sm:pb-12 md:pt-24 lg:pb-10"
     >
       {/* Screen-reader live region for pin selection & quick-add feedback */}
       <div role="status" aria-live="polite" className="sr-only">
@@ -288,7 +288,7 @@ export function HeroStage({
       <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
         <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Editorial Column (leads first on mobile & desktop so H1 + CTA are immediately visible) */}
-          <div className="flex flex-col justify-between gap-6 sm:gap-7 lg:col-span-5 lg:pt-6">
+          <div className="flex flex-col justify-between gap-5 sm:gap-6 lg:col-span-5 lg:pt-3">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentLook.id}
@@ -371,8 +371,8 @@ export function HeroStage({
           {/* Right Interactive Stand / Vitrina Stage */}
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-3xl border border-white/10 bg-[var(--surface-obsidian-elevated)]">
-              {/* 4:3 Photograph Stage — 100% unobstructed so all 3 pins remain visible & clickable */}
-              <div className="relative aspect-[4/3] w-full">
+              {/* 4:3 Photograph Stage constrained on compact laptops so Hero + Dock fit at 100% */}
+              <div className="relative aspect-[4/3] w-full lg:max-h-[min(58dvh,500px)]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentLook.id}
@@ -390,7 +390,7 @@ export function HeroStage({
                       decoding="async"
                       quality={85}
                       sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover"
+                      className="object-cover object-top"
                     />
                     <div
                       aria-hidden="true"

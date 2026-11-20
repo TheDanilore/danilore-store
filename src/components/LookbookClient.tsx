@@ -60,6 +60,7 @@ export function LookbookClient({
   const [viewportSize, setViewportSize] = useState({ width: 1280, height: 820 });
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const sheetSwipeStartY = useRef<number | null>(null);
 
   const activePinIndex =
     hoveredPinIndex >= 0 ? hoveredPinIndex : selectedPinIndex;
@@ -350,13 +351,22 @@ export function LookbookClient({
   const isCompactViewport = viewportSize.width < 768;
   const slideHeight = isCompactViewport
     ? Math.min(Math.round(viewportSize.height * 0.48), 430)
-    : Math.min(Math.round(viewportSize.height * 0.76), 700);
+    : Math.min(Math.round(viewportSize.height * 0.74), 680);
   const slideWidth = isCompactViewport
     ? Math.min(Math.round(viewportSize.width * 0.64), 290)
-    : Math.min(Math.round(viewportSize.width * 0.3), 340);
-  const stepPx = isCompactViewport ? slideWidth * 1.04 : slideWidth * 1.08;
+    : Math.min(Math.round(viewportSize.width * 0.28), 330);
+  const stepPx = isCompactViewport ? slideWidth * 1.04 : slideWidth * 1.18;
   const totalLooks = heroLooks.length;
   const half = Math.floor(totalLooks / 2);
+
+  // Center the focused runway model symmetrically between the left editorial title and right framed panel
+  const rightPanelReserve =
+    viewportSize.width >= 1024 ? 464 : viewportSize.width >= 768 ? 420 : 0;
+  const leftTitleReserve = viewportSize.width >= 1024 ? 290 : 230;
+  const desktopFocusShiftX =
+    !isCompactViewport && isFocused
+      ? Math.round((leftTitleReserve - rightPanelReserve) / 2)
+      : 0;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[var(--surface-page)] text-[var(--text-primary)]">
@@ -368,14 +378,14 @@ export function LookbookClient({
 
       {/* Top-Left Runway Title */}
       <div
-        className={`fixed top-20 left-4 z-20 max-w-md transition-opacity duration-500 sm:top-24 sm:left-9 ${
+        className={`fixed top-20 left-4 z-20 max-w-[270px] transition-opacity duration-500 sm:top-24 sm:left-9 ${
           isFocused ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
         <h1 className="font-display text-3xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl">
           Prueba el look.
         </h1>
-        <p className="mt-2 max-w-[340px] text-xs leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-2 max-w-[270px] text-xs leading-relaxed text-[var(--text-secondary)]">
           {totalLooks} looks estilizados de pies a cabeza. Toca un look o
           marcador para ver cada pieza.
         </p>
@@ -383,34 +393,30 @@ export function LookbookClient({
 
       {/* Focused Look Editorial Title + Back Link */}
       <div
-        className={`fixed top-20 left-4 z-20 max-w-sm transition-opacity duration-500 sm:top-24 sm:left-9 ${
+        className={`fixed top-20 left-4 z-20 max-w-[260px] transition-opacity duration-500 sm:top-24 sm:left-9 lg:max-w-[275px] ${
           isFocused
             ? "pointer-events-auto opacity-100 delay-150"
             : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-xs tracking-[0.14em] text-[var(--text-secondary)] uppercase">
-            Look {activeLook.index_label}
-          </span>
+        <div className="flex items-center gap-2.5 md:hidden">
           <button
             type="button"
             onClick={unfocusLook}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1 border-b border-[var(--text-primary)] font-mono text-xs tracking-[0.06em] text-[var(--text-primary)] uppercase transition-opacity hover:opacity-70 md:hidden"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 border-b border-[var(--text-primary)] font-mono text-xs tracking-[0.06em] text-[var(--text-primary)] uppercase transition-opacity hover:opacity-70"
           >
             ← Volver
           </button>
         </div>
-        <h2 className="mt-1 font-display text-3xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
+        <h2 className="font-display text-3xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
           {activeLook.title}
         </h2>
-        {activeLook.headline && (
-          <p className="mt-2.5 hidden text-xs font-semibold text-[var(--text-primary)] md:block">
-            {activeLook.headline}
-          </p>
-        )}
+        <p className="mt-2.5 hidden text-xs font-semibold text-[var(--text-primary)] md:block">
+          Look {activeLook.index_label}
+          {activeLook.headline ? ` · ${activeLook.headline}` : ""}
+        </p>
         {activeLook.subcopy && (
-          <p className="mt-1 hidden max-w-xs text-xs leading-relaxed text-[var(--text-secondary)] md:block">
+          <p className="mt-1 hidden max-w-[265px] text-xs leading-relaxed text-[var(--text-secondary)] md:block">
             {activeLook.subcopy}
           </p>
         )}
@@ -433,10 +439,15 @@ export function LookbookClient({
         className="fixed inset-0 [perspective:1200px]"
       >
         <div
+          style={
+            !isCompactViewport
+              ? { transform: `translate3d(${desktopFocusShiftX}px, 0, 0)` }
+              : undefined
+          }
           className={`absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
-            isFocused
-              ? "-translate-y-[15dvh] md:-translate-x-[16vw] md:translate-y-0 lg:-translate-x-[14vw]"
-              : "translate-x-0 translate-y-0"
+            isCompactViewport && isFocused
+              ? "-translate-y-[15dvh]"
+              : "translate-y-0"
           }`}
         >
           {heroLooks.map((look, idx) => {
@@ -611,7 +622,7 @@ export function LookbookClient({
           type="button"
           onClick={unfocusLook}
           aria-label="Cerrar vista y volver al lookbook"
-          className={`fixed top-22 right-[calc(min(380px,100vw)+40px)] z-30 hidden h-11 w-11 cursor-pointer place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)]/95 text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all duration-400 hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] md:grid lg:right-[calc(min(420px,100vw)+44px)] ${
+          className={`fixed top-20 right-[calc(min(360px,100vw)+38px)] z-30 hidden h-11 w-11 cursor-pointer place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)]/95 text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all duration-400 hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] md:grid lg:right-[calc(min(400px,100vw)+40px)] ${
             isFocused
               ? "pointer-events-auto opacity-100 delay-300"
               : "pointer-events-none opacity-0"
@@ -715,7 +726,7 @@ export function LookbookClient({
         aria-label="Piezas en este look"
         aria-hidden={!isFocused}
         inert={!isFocused}
-        className={`fixed right-0 bottom-0 z-35 flex max-h-[66dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[0_-18px_50px_rgba(0,0,0,0.24)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:top-22 md:right-6 md:bottom-5 md:h-auto md:max-h-none md:w-[380px] md:rounded-2xl md:border md:shadow-[0_24px_60px_rgba(0,0,0,0.22)] lg:w-[420px] ${
+        className={`fixed right-0 bottom-0 z-35 flex max-h-[68dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[0_-18px_50px_rgba(0,0,0,0.24)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:top-20 md:right-6 md:bottom-4 md:h-auto md:max-h-none md:w-[360px] md:rounded-2xl md:border md:shadow-[0_24px_60px_rgba(0,0,0,0.22)] lg:w-[400px] ${
           isFocused
             ? "translate-x-0 translate-y-0 md:delay-150"
             : "pointer-events-none translate-y-[105%] md:translate-x-[112%] md:translate-y-0"
@@ -723,17 +734,47 @@ export function LookbookClient({
       >
         <div
           aria-hidden="true"
-          className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden"
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) {
+              sheetSwipeStartY.current = e.touches[0].clientY;
+            }
+          }}
+          onTouchEnd={(e) => {
+            const startY = sheetSwipeStartY.current;
+            sheetSwipeStartY.current = null;
+            if (startY !== null && e.changedTouches.length === 1) {
+              if (e.changedTouches[0].clientY - startY > 65) {
+                unfocusLook();
+              }
+            }
+          }}
+          className="flex shrink-0 touch-none justify-center pt-2.5 pb-1 md:hidden"
         >
           <span className="h-1.5 w-11 rounded-full bg-[var(--text-primary)]/20" />
         </div>
 
-        <div className="flex items-baseline justify-between border-b border-[var(--border-subtle)] px-5 pt-2 pb-3 md:px-6 md:pt-4 md:pb-3.5 lg:px-7">
-          <h3 className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
+        <div
+          onTouchStart={(e) => {
+            if (isCompactViewport && e.touches.length === 1) {
+              sheetSwipeStartY.current = e.touches[0].clientY;
+            }
+          }}
+          onTouchEnd={(e) => {
+            const startY = sheetSwipeStartY.current;
+            sheetSwipeStartY.current = null;
+            if (isCompactViewport && startY !== null && e.changedTouches.length === 1) {
+              if (e.changedTouches[0].clientY - startY > 65) {
+                unfocusLook();
+              }
+            }
+          }}
+          className="flex items-baseline justify-between border-b border-[var(--border-subtle)] px-5 pt-2 pb-2.5 md:px-6 md:pt-3.5 md:pb-3"
+        >
+          <h3 className="font-display text-lg font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-xl">
             En este look
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs tracking-[0.06em] text-[var(--text-secondary)] uppercase">
+            <span className="font-mono text-xs tracking-[0.06em] text-[var(--text-secondary)] uppercase tabular-nums">
               {lookPieces.length} piezas
             </span>
             <button
@@ -748,7 +789,7 @@ export function LookbookClient({
         </div>
 
         {/* Pieces List with cohesive VariantSelector + QuantityStepper */}
-        <ul className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto overscroll-contain px-5 md:px-6 lg:px-7">
+        <ul className="min-h-0 flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto overscroll-contain px-5 md:px-6">
           {lookPieces.map(({ pin, product }, idx) => {
             const chosenVariant = getChosenVariant(product);
             const inBagQty = getBagQtyForVariant(product.id, chosenVariant?.id);
@@ -788,46 +829,49 @@ export function LookbookClient({
           })}
         </ul>
 
-        {/* Complete the Look Footer CTA */}
-        <div className="safe-bottom-pad border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/75 px-5 pt-4 md:px-6 lg:px-7 lg:py-5">
+        {/* Complete the Look Footer CTA (compact on 100% laptop height so 3 items fit comfortably) */}
+        <div className="safe-bottom-pad shrink-0 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/75 px-5 pt-3 pb-3 md:px-6 lg:py-3.5">
           {statusNotice && (
             <p
               role="status"
               aria-live="polite"
-              className="mb-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--text-primary)] shadow-sm"
+              className="mb-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--text-primary)] shadow-sm"
             >
               {statusNotice}
             </p>
           )}
 
-          <div>
-            <h4 className="text-base font-bold text-[var(--text-primary)]">
-              Completa el look
-            </h4>
-            <p className="mt-0.5 mb-2.5 text-sm text-[var(--text-secondary)]">
-              Lleva las {lookPieces.length} piezas y ahorra{" "}
-              {activeLook.bundle_discount_percent}%
-            </p>
-          </div>
+          <div className="mb-2.5 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h4 className="font-display text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                Completa el look
+              </h4>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Lleva las {lookPieces.length} piezas · ahorro{" "}
+                {activeLook.bundle_discount_percent}%
+              </p>
+            </div>
 
-          <div className="mb-3.5">
-            <PriceTag
-              priceCents={bundleTotals.discountedTotal}
-              compareAtCents={bundleTotals.rawTotal}
-              size="lg"
-              tone="light"
-            />
+            <div className="shrink-0">
+              <PriceTag
+                priceCents={bundleTotals.discountedTotal}
+                compareAtCents={bundleTotals.rawTotal}
+                size="md"
+                tone="light"
+                align="right"
+              />
+            </div>
           </div>
 
           <button
             type="button"
             onClick={handleAddFullBundle}
-            className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3.5 text-sm font-semibold text-[var(--color-cta-primary-ink)] shadow-sm transition-colors hover:bg-[var(--color-cta-primary-hover)] active:scale-[0.98]"
+            className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] shadow-sm transition-colors hover:bg-[var(--color-cta-primary-hover)] active:scale-[0.98] lg:min-h-11 lg:py-2.5"
           >
             <span>Agregar look completo →</span>
           </button>
-          <p className="mt-2.5 text-center font-mono text-xs text-[var(--text-secondary)]">
-            Envíos a todo el Perú · 7 días para cambios y devoluciones
+          <p className="mt-2 text-center font-mono text-xs text-[var(--text-secondary)]">
+            Envíos a todo el Perú · Cambios en 7 días
           </p>
         </div>
       </aside>

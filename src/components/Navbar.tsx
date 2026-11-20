@@ -180,7 +180,11 @@ export function Navbar({
   const isLight = activeTone === "light";
 
   const surfaceClass = isLight
-    ? "studio-bar-light border-[var(--border-subtle)] text-[var(--text-primary)]"
+    ? `studio-bar-light ${
+        isScrolled
+          ? "border-[var(--border-strong)]/60"
+          : "border-[var(--border-subtle)]"
+      } text-[var(--text-primary)]`
     : "studio-bar-dark border-[var(--border-on-dark)] text-[var(--text-on-dark)]";
 
   return (

@@ -8,6 +8,7 @@ interface VariantSelectorProps {
   selectedVariant: ProductVariantRow | null;
   onSelect: (variant: ProductVariantRow) => void;
   tone?: "light" | "dark";
+  singleRow?: boolean;
   maxVisible?: number;
   onOverflowClick?: () => void;
   productName?: string;
@@ -22,6 +23,7 @@ export function VariantSelector({
   selectedVariant,
   onSelect,
   tone = "light",
+  singleRow = false,
   maxVisible,
   onOverflowClick,
   productName,
@@ -34,7 +36,13 @@ export function VariantSelector({
       : 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      className={
+        singleRow
+          ? "flex flex-nowrap items-center gap-1.5"
+          : "flex flex-wrap items-center gap-2"
+      }
+    >
       {visibleVariants.map((variant) => {
         const isSelected = variant.id === selectedVariant?.id;
         const soldOut = variant.stock <= 0;

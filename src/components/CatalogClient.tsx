@@ -239,15 +239,15 @@ export function CatalogClient({
       <Navbar searchQuery={searchQuery} onChangeSearch={setSearchQuery} />
 
       <main>
-        {/* Focused Obsidian Catalog Header */}
+        {/* Focused Obsidian Catalog Header (compact so product row 1 shines above the fold at 100%) */}
         <section
           data-surface="obsidian"
-          className="bg-[var(--surface-obsidian)] pt-24 pb-10 text-[var(--text-on-dark)] sm:pb-12 md:pt-28"
+          className="bg-[var(--surface-obsidian)] pt-22 pb-6 text-[var(--text-on-dark)] sm:pb-8 md:pt-24 lg:pb-8"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <nav
               aria-label="Ruta de navegación"
-              className="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted-on-dark)]"
+              className="mb-2.5 flex items-center gap-2 text-xs text-[var(--text-muted-on-dark)]"
             >
               <Link
                 href="/"
