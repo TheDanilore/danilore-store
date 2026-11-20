@@ -7,15 +7,19 @@ import {
   Copy,
   Package,
   Plus,
+  RefreshCw,
   ShoppingBag,
   X,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ProductGallery } from "@/components/ProductGallery";
+import { AdaptiveSheet } from "@/components/ui/AdaptiveSheet";
+import { PriceTag } from "@/components/ui/PriceTag";
+import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
+import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
-import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
 import { formatPEN } from "@/lib/format";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
@@ -35,14 +39,13 @@ interface SpotlightSheetProps {
   onClose: () => void;
 }
 
-function SpotlightSheet({
+function SpotlightSheetContent({
   product,
   initialVariant,
   useSharedLayout,
   onClose,
 }: SpotlightSheetProps) {
   const { items, totalCount, addItem, openDrawer } = useCart();
-  const sheetRef = useRef<HTMLDivElement>(null);
   const addTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -60,8 +63,6 @@ function SpotlightSheet({
   const [copyError, setCopyError] = useState(false);
   const [liveStatus, setLiveStatus] = useState("");
 
-  useDialogAccessibility(true, onClose, sheetRef);
-
   useEffect(() => {
     return () => {
       if (addTimerRef.current !== null) window.clearTimeout(addTimerRef.current);
@@ -70,6 +71,12 @@ function SpotlightSheet({
   }, []);
 
   const isOutOfStock = !selectedVariant || selectedVariant.stock <= 0;
+  const fallbackAvailableVariant =
+    product.variants.find(
+      (v) => v.id !== selectedVariant?.id && v.stock > 0
+    ) ?? null;
+  const allVariantsSoldOut = product.variants.every((v) => v.stock <= 0);
+
   const isLowStock =
     !isOutOfStock && selectedVariant !== null && selectedVariant.stock <= 3;
   const inBagForVariant = selectedVariant
@@ -130,53 +137,37 @@ function SpotlightSheet({
   };
 
   return (
-    <motion.div
-      ref={sheetRef}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-      className="relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-[#111113] text-[#F5F3EE]"
-    >
+    <div className="flex max-h-[86dvh] flex-col overflow-hidden md:max-h-[90dvh]">
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
       </div>
 
-      {/* Subtle static tungsten studio glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 46% 48%, rgba(200, 122, 75, 0.14) 0%, rgba(17, 17, 19, 0) 58%)",
-        }}
-      />
-
-      {/* Non-scrolling opaque top bar so modal content never slides under or bleeds behind it */}
-      <div className="relative z-20 w-full shrink-0 border-b border-white/10 bg-[#111113]">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-8 sm:py-3.5">
+      {/* Header */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[var(--surface-obsidian)] px-4 py-3 sm:px-6 sm:py-3.5">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+          className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:h-11"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{useSharedLayout ? "Volver al catálogo" : "Volver a vitrinas"}</span>
+          <span>{useSharedLayout ? "Volver al catálogo" : "Volver"}</span>
         </button>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+            className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:h-11"
           >
             {copiedLink ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
-                <span>Enlace copiado</span>
+                <span>Copiado</span>
               </>
             ) : copyError ? (
-              <span className="text-[#E3A77D]">No se pudo copiar</span>
+              <span role="alert" className="text-[#E3A77D]">
+                No se pudo copiar
+              </span>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,223 +177,292 @@ function SpotlightSheet({
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar vista rápida"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+          <ShortcutTooltip label="Cerrar vista rápida" shortcut="Esc">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar vista rápida"
+              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113] lg:h-11 lg:w-11"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </ShortcutTooltip>
         </div>
       </div>
 
-      {/* Main Immersive Stage inside its own scroll container below the top bar */}
-      <div className="flex flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 px-4 py-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-6">
-        {/* Left Monumental Title + Center Product Pedestal */}
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-          >
-            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-wider text-[#E3A77D] uppercase">
-              <span>{product.category.name}</span>
-              <span aria-hidden="true">·</span>
-              <span>{product.origin}</span>
-              {inBagForVariant > 0 ? (
-                <button
-                  type="button"
-                  onClick={handleGoToBag}
-                  className="relative inline-flex cursor-pointer items-center rounded-md bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:opacity-90"
-                >
-                  En tu bolsa · {inBagForVariant}
-                </button>
-              ) : null}
+      {/* Chameleon Split View on Tablet/Desktop, scrollable flow on Mobile */}
+      <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="grid grid-cols-1 items-start gap-6 p-4 sm:p-6 md:grid-cols-12 md:gap-8">
+          {/* Left Sticky Column: Title + Gallery */}
+          <div className="flex flex-col gap-4 md:sticky md:top-0 md:col-span-6">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider text-[#E3A77D] uppercase">
+                <span>{product.category.name}</span>
+                <span aria-hidden="true">·</span>
+                <span>{product.origin}</span>
+                {inBagForVariant > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleGoToBag}
+                    className="inline-flex cursor-pointer items-center rounded-md bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums hover:opacity-90"
+                  >
+                    En tu bolsa · {inBagForVariant}
+                  </button>
+                ) : null}
+              </div>
+
+              <h2
+                id="spotlight-title"
+                className="mt-2 font-display text-2xl leading-[0.98] font-bold tracking-[-0.035em] text-[#F5F3EE] sm:text-4xl"
+              >
+                {product.name}
+              </h2>
             </div>
 
-            <h2
-              id="spotlight-title"
-              className="mt-2 font-display text-3xl leading-[0.96] font-bold tracking-[-0.04em] text-[#F5F3EE] sm:text-5xl"
-            >
-              {product.name}
-            </h2>
-          </motion.div>
-
-          {/* Pedestal Image Gallery */}
-          <div className="mx-auto w-full max-w-[440px] xl:max-w-[480px]">
             <ProductGallery
               gallery={product.gallery}
               selectedVariantId={selectedVariant?.id ?? null}
               layoutId={useSharedLayout ? `card-frame-${product.id}` : undefined}
+              sizes="(max-width: 768px) 92vw, 480px"
             />
           </div>
-        </div>
 
-        {/* Right Floating Spec & Variant Sheet */}
-        <motion.div
-          initial={{ opacity: 0, x: 18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: 0.06, ease: EASE_OUT_EXPO }}
-          className="flex flex-col justify-between gap-6 rounded-3xl border border-white/12 bg-[#18181B] p-6 sm:p-8 lg:col-span-5"
-        >
-          <div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4 tabular-nums">
-              <span className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
-                Precio unitario
-              </span>
-              <div className="text-right">
-                <span className="font-display text-3xl font-bold text-[#F5F3EE]">
-                  {formatPEN(product.price_cents)}
+          {/* Right Spec & Variant Column */}
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-white/12 bg-[var(--surface-obsidian-elevated)] p-5 sm:p-6 md:col-span-6">
+            <div>
+              <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4">
+                <span className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                  Precio unitario
                 </span>
-                {product.compare_at_cents ? (
-                  <span className="ml-2 text-sm text-[#B8B3AA] line-through">
-                    {formatPEN(product.compare_at_cents)}
-                  </span>
-                ) : null}
+                <PriceTag
+                  priceCents={product.price_cents}
+                  compareAtCents={product.compare_at_cents}
+                  size="lg"
+                  tone="dark"
+                  align="right"
+                />
               </div>
-            </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#D4CFC6]">
-              {product.description}
-            </p>
-
-            <dl className="mt-5 space-y-3 border-y border-white/10 py-4 text-xs">
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#B8B3AA]">Material</dt>
-                <dd className="text-right font-medium text-[#F5F3EE]">
-                  {product.material}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#B8B3AA]">SKU</dt>
-                <dd className="font-medium text-[#F5F3EE] tabular-nums">
-                  {selectedVariant?.sku ?? "—"}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#B8B3AA]">Disponibilidad</dt>
-                <dd className="inline-flex items-center gap-1.5 font-medium text-[#F5F3EE] tabular-nums">
-                  <Package className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
-                  <span className={isLowStock ? "text-[#E3A77D]" : undefined}>
-                    {isOutOfStock
-                      ? "Agotado temporalmente"
-                      : isLowStock && selectedVariant
-                        ? `Últimas ${selectedVariant.stock} unidades en stock`
-                        : `${selectedVariant?.stock ?? 0} unidades en stock`}
-                  </span>
-                </dd>
-              </div>
-            </dl>
-
-            {/* Variant Selector */}
-            <div className="mt-5">
-              <p className="text-xs font-medium text-[#B8B3AA]">
-                Variante:{" "}
-                <span className="font-semibold text-[#F5F3EE]">
-                  {selectedVariant?.label} · {selectedVariant?.color_name}
-                </span>
+              <p className="mt-4 text-sm leading-relaxed text-[#D4CFC6]">
+                {product.description}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {product.variants.map((variant) => {
-                  const active = variant.id === selectedVariant?.id;
-                  const soldOut = variant.stock <= 0;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      onClick={() => setSelectedVariant(variant)}
-                      aria-pressed={active}
-                      aria-label={`${variant.label} (${variant.color_name})${
-                        soldOut ? " — Agotado" : ""
-                      }`}
-                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-xs font-medium transition-colors duration-150 ${
-                        soldOut
-                          ? "border-white/15 bg-white/5 text-[#A8A39A] line-through"
-                          : active
-                            ? "border-[#F5F3EE] bg-[#F5F3EE] text-[#111113]"
-                            : "border-white/18 bg-white/5 text-[#E5E2DA] hover:border-white/45"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`h-2.5 w-2.5 rounded-full border ${
-                          active ? "border-black/25" : "border-white/35"
-                        }`}
-                        style={{ backgroundColor: variant.color_hex }}
-                      />
-                      <span>{variant.label}</span>
-                    </button>
-                  );
-                })}
+
+              <dl className="mt-5 space-y-3 border-y border-white/10 py-4 text-xs">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[#B8B3AA]">Material</dt>
+                  <dd className="text-right font-medium text-[#F5F3EE]">
+                    {product.material}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[#B8B3AA]">SKU</dt>
+                  <dd className="font-medium text-[#F5F3EE] tabular-nums">
+                    {selectedVariant?.sku ?? "—"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[#B8B3AA]">Disponibilidad</dt>
+                  <dd className="inline-flex items-center gap-1.5 font-medium text-[#F5F3EE] tabular-nums">
+                    <Package
+                      className="h-3.5 w-3.5 text-[#E3A77D]"
+                      aria-hidden="true"
+                    />
+                    <span className={isLowStock ? "text-[#E3A77D]" : undefined}>
+                      {isOutOfStock
+                        ? "Agotado temporalmente"
+                        : isLowStock && selectedVariant
+                          ? `Últimas ${selectedVariant.stock} unidades en stock`
+                          : `${selectedVariant?.stock ?? 0} unidades en stock`}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Variant Selector */}
+              <div className="mt-5">
+                <p className="mb-3 text-xs font-medium text-[#B8B3AA]">
+                  Variante:{" "}
+                  <span className="font-semibold text-[#F5F3EE]">
+                    {selectedVariant?.label} · {selectedVariant?.color_name}
+                  </span>
+                </p>
+                <VariantSelector
+                  variants={product.variants}
+                  selectedVariant={selectedVariant}
+                  onSelect={setSelectedVariant}
+                  tone="dark"
+                  productName={product.name}
+                />
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-2.5">
-            <motion.button
-              type="button"
-              disabled={isOutOfStock || isAtStockLimit}
-              onClick={handleAdd}
-              whileTap={
-                isOutOfStock || isAtStockLimit ? undefined : { scale: 0.97 }
-              }
-              transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
-                isOutOfStock || isAtStockLimit
-                  ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
-                  : added
-                    ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
-                    : "cursor-pointer bg-[#C87A4B] text-[#111113] hover:bg-[#E3A77D]"
-              }`}
-            >
-              {isOutOfStock ? (
-                <span>Sin stock disponible</span>
-              ) : isAtStockLimit ? (
-                <span>Stock máximo en bolsa ({selectedVariant?.stock})</span>
-              ) : added ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Agregado a tu bolsa</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
+            {/* Desktop/Tablet Action Stack */}
+            <div className="hidden flex-col gap-2.5 md:flex">
+              {isOutOfStock && fallbackAvailableVariant ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedVariant(fallbackAvailableVariant)}
+                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-3.5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[var(--color-cta-primary)]"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   <span>
-                    Agregar a la bolsa · {formatPEN(product.price_cents)}
+                    Cambiar a {fallbackAvailableVariant.label} disponible
                   </span>
-                </>
+                </button>
+              ) : allVariantsSoldOut ? (
+                <a
+                  href={`https://wa.me/51936081881?text=${encodeURIComponent(
+                    `Hola Danilore Store, avísenme cuando vuelva a estar disponible "${product.name}".`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 py-3.5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:bg-white/15"
+                >
+                  <span>Notificarme por WhatsApp cuando vuelva</span>
+                </a>
+              ) : (
+                <motion.button
+                  type="button"
+                  disabled={isOutOfStock || isAtStockLimit}
+                  onClick={handleAdd}
+                  whileTap={
+                    isOutOfStock || isAtStockLimit ? undefined : { scale: 0.97 }
+                  }
+                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
+                    isOutOfStock || isAtStockLimit
+                      ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
+                      : added
+                        ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                        : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
+                  }`}
+                >
+                  {isAtStockLimit ? (
+                    <span>Stock máximo en bolsa ({selectedVariant?.stock})</span>
+                  ) : added ? (
+                    <>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <span>Agregado a tu bolsa</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        Agregar a la bolsa · {formatPEN(product.price_cents)}
+                      </span>
+                    </>
+                  )}
+                </motion.button>
               )}
-            </motion.button>
 
-            <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
+                {totalCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleGoToBag}
+                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 tabular-nums"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ver bolsa ({totalCount})</span>
+                  </button>
+                ) : null}
+
+                <Link
+                  href={detailHref}
+                  onClick={onClose}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                >
+                  <span>Ver ficha completa</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#E3A77D]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            {/* Mobile secondary links */}
+            <div className="flex flex-wrap gap-2 md:hidden">
               {totalCount > 0 ? (
                 <button
                   type="button"
                   onClick={handleGoToBag}
-                  className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 tabular-nums"
+                  className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] tabular-nums"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ver bolsa ({totalCount})</span>
                 </button>
               ) : null}
-
               <Link
                 href={detailHref}
                 onClick={onClose}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE]"
               >
                 <span>Ver ficha completa</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 text-[#E3A77D]"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
+
+      {/* Mobile Sticky Thumb-Zone Checkout Bar */}
+      <div className="safe-bottom-pad shrink-0 border-t border-white/12 bg-[var(--surface-obsidian)]/96 px-4 pt-3 md:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs text-[#B8B3AA]">
+              {selectedVariant?.label ?? "Única"}
+            </p>
+            <p className="font-display text-base font-bold text-[#F5F3EE] tabular-nums">
+              {formatPEN(product.price_cents)}
+            </p>
+          </div>
+
+          {isOutOfStock && fallbackAvailableVariant ? (
+            <button
+              type="button"
+              onClick={() => setSelectedVariant(fallbackAvailableVariant)}
+              className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[#F5F3EE]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Usar {fallbackAvailableVariant.label}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isOutOfStock || isAtStockLimit}
+              onClick={handleAdd}
+              className={`inline-flex min-h-12 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
+                isOutOfStock || isAtStockLimit
+                  ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
+                  : added
+                    ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                    : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+              }`}
+            >
+              {isOutOfStock ? (
+                <span>Agotado</span>
+              ) : isAtStockLimit ? (
+                <span>Máx. ({selectedVariant?.stock})</span>
+              ) : added ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Agregado</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Agregar</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -413,23 +473,24 @@ export function ProductSpotlightModal({
   onClose,
 }: ProductSpotlightModalProps) {
   return (
-    <AnimatePresence>
+    <AdaptiveSheet
+      isOpen={Boolean(product)}
+      onClose={onClose}
+      desktopMode="modal"
+      maxWidthClass="max-w-5xl"
+      ariaLabelledBy="spotlight-title"
+      surfaceClassName="bg-[var(--surface-obsidian)] text-[var(--text-on-dark)]"
+      zIndexClass="z-50"
+    >
       {product ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="spotlight-title"
-          className="fixed inset-0 z-50"
-        >
-          <SpotlightSheet
-            key={`${product.id}-${initialVariant?.id ?? "default"}`}
-            product={product}
-            initialVariant={initialVariant}
-            useSharedLayout={useSharedLayout}
-            onClose={onClose}
-          />
-        </div>
+        <SpotlightSheetContent
+          key={`${product.id}-${initialVariant?.id ?? "default"}`}
+          product={product}
+          initialVariant={initialVariant}
+          useSharedLayout={useSharedLayout}
+          onClose={onClose}
+        />
       ) : null}
-    </AnimatePresence>
+    </AdaptiveSheet>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
-import { CartDrawer } from "@/components/CartDrawer";
+import { LazyCartDrawer } from "@/components/LazyCartDrawer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { CartProvider } from "@/context/cart-context";
 import { getAllBundleLooks } from "@/lib/supabase/queries";
@@ -61,7 +61,7 @@ export default async function RootLayout({
         <MotionProvider>
           <CartProvider heroLooks={heroLooks}>
             {children}
-            <CartDrawer />
+            <LazyCartDrawer />
           </CartProvider>
         </MotionProvider>
       </body>

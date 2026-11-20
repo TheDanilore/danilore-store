@@ -317,7 +317,8 @@ export function HeroStage({
                       src={currentLook.image_url}
                       alt={currentLook.image_alt}
                       fill
-                      priority
+                      preload
+                      decoding="async"
                       quality={85}
                       sizes="(max-width: 1024px) 100vw, 58vw"
                       className="object-cover"
@@ -567,7 +568,8 @@ export function HeroStage({
                           src={activeProduct.image_url}
                           alt={activeProduct.image_alt}
                           fill
-                          loading="eager"
+                          loading="lazy"
+                          decoding="async"
                           sizes="56px"
                           className="object-cover"
                         />
@@ -650,7 +652,7 @@ export function HeroStage({
                         }}
                         aria-expanded={isLookDrawerOpen}
                         onClick={() => setIsLookDrawerOpen(true)}
-                        className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none sm:px-3.5"
+                        className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none sm:px-3.5 lg:min-h-11"
                       >
                         <Sparkles
                           className="h-3.5 w-3.5 text-[#E3A77D]"
@@ -673,7 +675,7 @@ export function HeroStage({
                             : `Agregar ${activeProduct.name} (${activeVariant?.label}) a la bolsa`
                         }
                         whileTap={activeAtLimit ? undefined : { scale: 0.93 }}
-                        className={`inline-flex h-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors sm:flex-none ${
+                        className={`inline-flex h-12 flex-1 shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors sm:flex-none lg:h-11 ${
                           activeAtLimit
                             ? "cursor-not-allowed bg-white/15 text-[#B8B3AA]"
                             : justAddedId === activeProduct.id

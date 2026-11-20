@@ -97,6 +97,7 @@ interface CartContextValue {
   finalTotalCents: number;
   appliedBundleLabels: string[];
   isDrawerOpen: boolean;
+  hasOpenedDrawer: boolean;
   lastAddedId: string | null;
   openDrawer: () => void;
   closeDrawer: () => void;
@@ -144,14 +145,21 @@ export function CartProvider({
     () => EMPTY_CART
   );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [lastAddedId, setLastAddedId] = useState<string | null>(null);
 
-  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const openDrawer = useCallback(() => {
+    setHasOpenedDrawer(true);
+    setIsDrawerOpen(true);
+  }, []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
-  const toggleDrawer = useCallback(
-    () => setIsDrawerOpen((prev) => !prev),
-    []
-  );
+  const toggleDrawer = useCallback(() => {
+    setIsDrawerOpen((prev) => {
+      const next = !prev;
+      if (next) setHasOpenedDrawer(true);
+      return next;
+    });
+  }, []);
 
   const addItem = useCallback(
     (
@@ -196,6 +204,7 @@ export function CartProvider({
 
       setLastAddedId(product.id);
       if (openBag) {
+        setHasOpenedDrawer(true);
         setIsDrawerOpen(true);
       }
       return { added: true, atLimit: currentQty + 1 >= maxStock };
@@ -247,6 +256,7 @@ export function CartProvider({
       });
 
       if (addedCount > 0) {
+        setHasOpenedDrawer(true);
         setIsDrawerOpen(true);
       }
       return { addedCount, skippedCount };
@@ -394,6 +404,7 @@ export function CartProvider({
       finalTotalCents,
       appliedBundleLabels,
       isDrawerOpen,
+      hasOpenedDrawer,
       lastAddedId,
       openDrawer,
       closeDrawer,
@@ -413,6 +424,7 @@ export function CartProvider({
       finalTotalCents,
       appliedBundleLabels,
       isDrawerOpen,
+      hasOpenedDrawer,
       lastAddedId,
       openDrawer,
       closeDrawer,

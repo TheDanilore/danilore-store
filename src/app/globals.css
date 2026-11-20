@@ -4,23 +4,96 @@
   --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cyclorama: #f3f1ed;
-  --color-limestone: #e9e6df;
-  --color-obsidian: #111113;
-  --color-ink: #141413;
-  --color-ink-muted: #5c5852;
-  --color-amber-studio: #c87a4b;
-  --color-amber-soft: #e3a77d;
-  --color-amber-text: #9a552c;
+  --color-cyclorama: var(--surface-page);
+  --color-limestone: var(--surface-card);
+  --color-obsidian: var(--surface-obsidian);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-amber-studio: var(--color-cta-primary);
+  --color-amber-soft: var(--color-cta-primary-hover);
+  --color-amber-text: var(--text-accent-accessible);
 }
 
 :root {
   color-scheme: light;
-  --surface-cyclorama: #f3f1ed;
-  --surface-limestone: #e9e6df;
+
+  /* Radius tokens */
+  --radius-card: 1rem;
+  --radius-stage: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Surface tokens */
+  --surface-page: #f3f1ed;
+  --surface-card: #e9e6df;
+  --surface-elevated: #faf8f5;
   --surface-obsidian: #111113;
-  --ink-primary: #141413;
-  --accent-amber: #c87a4b;
+  --surface-obsidian-elevated: #18181b;
+  --surface-obsidian-soft: #161619;
+  --surface-shelf-ledge: #d8d3c9;
+  --surface-pill-dark: rgba(17, 17, 19, 0.92);
+  --surface-pill-dark-blur: rgba(17, 17, 19, 0.78);
+  --surface-pill-light: rgba(243, 241, 237, 0.96);
+  --surface-pill-light-blur: rgba(243, 241, 237, 0.88);
+  --surface-scrim: rgba(17, 17, 19, 0.65);
+
+  /* Ink / Text tokens (WCAG AA compliant) */
+  --text-primary: #141413;
+  --text-secondary: #5c5852;
+  --text-on-dark: #f5f3ee;
+  --text-secondary-on-dark: #c2bdb4;
+  --text-muted-on-dark: #b8b3aa;
+  /* #7F411D over #E9E6DF yields ~6.0:1 and over #F3F1ED yields ~6.6:1 */
+  --text-accent-accessible: #7f411d;
+  --text-accent-on-dark: #e3a77d;
+
+  /* CTA & Status tokens */
+  --color-cta-primary: #c87a4b;
+  --color-cta-primary-hover: #e3a77d;
+  --color-cta-primary-ink: #111113;
+  --color-cta-dark: #141413;
+  --color-cta-dark-ink: #f3f1ed;
+
+  --badge-discount-bg: #141413;
+  --badge-discount-text: #f3f1ed;
+  --badge-oos-bg: #5c5852;
+  --badge-oos-text: #f3f1ed;
+
+  --border-subtle: rgba(20, 20, 19, 0.12);
+  --border-strong: rgba(20, 20, 19, 0.28);
+  --border-on-dark: rgba(255, 255, 255, 0.14);
+
+  /* Scrollbar */
+  --scrollbar-track: #e9e6df;
+  --scrollbar-thumb: #b5afa4;
+  --scrollbar-thumb-hover: #7c756b;
+
+  /* Backwards-compatible aliases */
+  --surface-cyclorama: var(--surface-page);
+  --surface-limestone: var(--surface-card);
+  --ink-primary: var(--text-primary);
+  --accent-amber: var(--color-cta-primary);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-page: #111113;
+  --surface-card: #18181b;
+  --surface-elevated: #202024;
+  --surface-shelf-ledge: #2b2b30;
+  --surface-pill-light: rgba(24, 24, 27, 0.96);
+  --surface-pill-light-blur: rgba(24, 24, 27, 0.88);
+  --text-primary: #f5f3ee;
+  --text-secondary: #b8b3aa;
+  --text-accent-accessible: #e3a77d;
+  --color-cta-dark: #f5f3ee;
+  --color-cta-dark-ink: #111113;
+  --badge-discount-bg: #c87a4b;
+  --badge-discount-text: #111113;
+  --border-subtle: rgba(245, 243, 238, 0.14);
+  --border-strong: rgba(245, 243, 238, 0.32);
+  --scrollbar-track: #18181b;
+  --scrollbar-thumb: #4b4945;
+  --scrollbar-thumb-hover: #7c756b;
 }
 
 html {
@@ -28,8 +101,8 @@ html {
   scrollbar-gutter: stable;
   overscroll-behavior-y: none;
   scroll-behavior: smooth;
-  background-color: var(--surface-cyclorama);
-  color: var(--ink-primary);
+  background-color: var(--surface-page);
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,18 +112,18 @@ html {
 }
 
 body {
-  background-color: var(--surface-cyclorama);
-  color: var(--ink-primary);
+  background-color: var(--surface-page);
+  color: var(--text-primary);
   font-family: var(--font-sans);
-  caret-color: var(--accent-amber);
+  caret-color: var(--color-cta-primary);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 /* Browser surfaces themed to Estudio Monolito */
 ::selection {
-  background-color: #c87a4b;
-  color: #111113;
+  background-color: var(--color-cta-primary);
+  color: var(--color-cta-primary-ink);
 }
 
 ::-webkit-scrollbar {
@@ -59,16 +132,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #e9e6df;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #b5afa4;
-  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7c756b;
+  background: var(--scrollbar-thumb-hover);
 }
 
 a {
@@ -78,8 +151,9 @@ a {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
-input:focus-visible {
-  outline: 2px solid #c87a4b;
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-cta-primary);
   outline-offset: 2px;
 }
 
@@ -87,25 +161,55 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.safe-bottom-pad {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
 /* Touch-safe surface pills: skip costly backdrop-blur on touchscreens */
 .studio-pill {
-  background-color: rgba(17, 17, 19, 0.92);
+  background-color: var(--surface-pill-dark);
 }
 
 .studio-light-pill {
-  background-color: rgba(243, 241, 237, 0.96);
+  background-color: var(--surface-pill-light);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .studio-pill {
-    background-color: rgba(17, 17, 19, 0.78);
+    background-color: var(--surface-pill-dark-blur);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
   .studio-light-pill {
-    background-color: rgba(243, 241, 237, 0.88);
+    background-color: var(--surface-pill-light-blur);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-card) 25%,
+    var(--surface-elevated) 50%,
+    var(--surface-card) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
   }
 }

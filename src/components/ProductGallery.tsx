@@ -10,8 +10,11 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
+import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import type { ProductImageRow } from "@/types/database";
 
@@ -21,7 +24,8 @@ interface ProductGalleryProps {
   badge?: string | null;
   layoutId?: string;
   sizes?: string;
-  priority?: boolean;
+  /** True only when rendered above the fold as the primary LCP visual (e.g. PDP). */
+  isPrimaryAboveFold?: boolean;
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
@@ -32,7 +36,7 @@ export function ProductGallery({
   badge = null,
   layoutId,
   sizes = "(max-width: 1024px) 100vw, 560px",
-  priority = true,
+  isPrimaryAboveFold = false,
 }: ProductGalleryProps) {
   const { prefersReducedMotion } = usePointerCapabilities();
   const normalizedVariantId = selectedVariantId ?? null;
@@ -44,8 +48,7 @@ export function ProductGallery({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
 
-  const zoomTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
 
   const variantMatchIndex = normalizedVariantId
     ? gallery.findIndex((img) => img.variant_id === normalizedVariantId)
@@ -62,62 +65,45 @@ export function ProductGallery({
   const activeImage = gallery[safeIndex] ?? gallery[0];
   const total = gallery.length;
 
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const triggerEl = zoomTriggerRef.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => {
-      lightboxCloseRef.current?.focus();
-    }, 10);
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    setIsZoomed(false);
+  };
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        setLightboxOpen(false);
-        setIsZoomed(false);
-        return;
-      }
-      if (total > 1 && e.key === "ArrowLeft") {
-        e.preventDefault();
-        setIsZoomed(false);
-        setManualSelection({
-          variantId: normalizedVariantId,
-          index: ((safeIndex - 1) % total + total) % total,
-        });
-      } else if (total > 1 && e.key === "ArrowRight") {
-        e.preventDefault();
-        setIsZoomed(false);
-        setManualSelection({
-          variantId: normalizedVariantId,
-          index: (safeIndex + 1) % total,
-        });
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown, { capture: true });
-    return () => {
-      window.clearTimeout(focusTimer);
-      window.removeEventListener("keydown", onKeyDown, { capture: true });
-      document.body.style.overflow = prevOverflow;
-      triggerEl?.focus({ preventScroll: true });
-    };
-  }, [lightboxOpen, normalizedVariantId, safeIndex, total]);
-
-  if (!activeImage) return null;
+  // Stack-aware dialog trap & Escape handler
+  useDialogAccessibility(lightboxOpen, closeLightbox, lightboxRef);
 
   const selectIndex = (next: number) => {
+    if (total === 0) return;
     setIsZoomed(false);
     setManualSelection({
       variantId: normalizedVariantId,
       index: ((next % total) + total) % total,
     });
   };
+
   const goTo = (next: number) => {
     if (total <= 1) return;
     selectIndex(next);
   };
+
+  // Silent arrow navigation when lightbox is open (silenced automatically in inputs)
+  useHotkeys([
+    {
+      key: "ArrowLeft",
+      enabled: lightboxOpen && total > 1,
+      handler: () => goTo(safeIndex - 1),
+    },
+    {
+      key: "ArrowRight",
+      enabled: lightboxOpen && total > 1,
+      handler: () => goTo(safeIndex + 1),
+    },
+  ]);
+
+  if (!activeImage) return null;
+
+  const shouldPreloadMain = isPrimaryAboveFold && safeIndex === 0;
 
   return (
     <div
@@ -138,7 +124,7 @@ export function ProductGallery({
       <motion.div
         layoutId={prefersReducedMotion ? undefined : layoutId}
         transition={{ duration: 0.36, ease: EASE_OUT_EXPO }}
-        className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-[#E9E6DF] shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
+        className="relative aspect-square w-full overflow-hidden rounded-3xl border border-white/10 bg-[var(--surface-card)] shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -153,7 +139,9 @@ export function ProductGallery({
               src={activeImage.image_url}
               alt={activeImage.image_alt}
               fill
-              priority={priority && safeIndex === 0}
+              preload={shouldPreloadMain}
+              loading={shouldPreloadMain ? undefined : "lazy"}
+              decoding="async"
               quality={90}
               sizes={sizes}
               className="object-cover"
@@ -163,7 +151,6 @@ export function ProductGallery({
 
         {/* Full-image click target to open Lightbox Zoom */}
         <button
-          ref={zoomTriggerRef}
           type="button"
           onClick={() => {
             setIsZoomed(false);
@@ -172,11 +159,11 @@ export function ProductGallery({
           aria-label={`Ampliar imagen${
             activeImage.caption ? `: ${activeImage.caption}` : ""
           }`}
-          className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#C87A4B]"
+          className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-cta-primary)]"
         />
 
         {badge ? (
-          <span className="pointer-events-none absolute top-4 left-4 z-20 rounded-md bg-[#141413] px-3 py-1 text-xs font-medium text-[#F3F1ED]">
+          <span className="pointer-events-none absolute top-4 left-4 z-20 rounded-md bg-[var(--badge-discount-bg)] px-3 py-1 text-xs font-medium text-[var(--badge-discount-text)]">
             {badge}
           </span>
         ) : null}
@@ -190,17 +177,19 @@ export function ProductGallery({
               {safeIndex + 1} / {total}
             </span>
           ) : null}
-          <button
-            type="button"
-            onClick={() => {
-              setIsZoomed(false);
-              setLightboxOpen(true);
-            }}
-            aria-label="Agrandar imagen en pantalla completa"
-            className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113]"
-          >
-            <Maximize2 className="h-4 w-4" aria-hidden="true" />
-          </button>
+          <ShortcutTooltip label="Ampliar imagen">
+            <button
+              type="button"
+              onClick={() => {
+                setIsZoomed(false);
+                setLightboxOpen(true);
+              }}
+              aria-label="Agrandar imagen en pantalla completa"
+              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113] lg:h-11 lg:w-11"
+            >
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </ShortcutTooltip>
         </div>
 
         {activeImage.caption ? (
@@ -211,29 +200,33 @@ export function ProductGallery({
 
         {total > 1 ? (
           <div className="absolute right-3 bottom-3 z-20 flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => goTo(safeIndex - 1)}
-              aria-label="Imagen anterior"
-              className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113]"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(safeIndex + 1)}
-              aria-label="Siguiente imagen"
-              className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113]"
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <ShortcutTooltip label="Imagen anterior" shortcut="←" placement="top">
+              <button
+                type="button"
+                onClick={() => goTo(safeIndex - 1)}
+                aria-label="Imagen anterior"
+                className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113] lg:h-11 lg:w-11"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </ShortcutTooltip>
+            <ShortcutTooltip label="Siguiente imagen" shortcut="→" placement="top">
+              <button
+                type="button"
+                onClick={() => goTo(safeIndex + 1)}
+                aria-label="Siguiente imagen"
+                className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/82 text-[#F5F3EE] transition-colors hover:bg-[#111113] lg:h-11 lg:w-11"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </ShortcutTooltip>
           </div>
         ) : null}
       </motion.div>
 
       <div
         aria-hidden="true"
-        className="mx-10 mt-2 h-0.5 rounded-full bg-[#C87A4B]/80"
+        className="mx-10 mt-2 h-0.5 rounded-full bg-[var(--color-cta-primary)]/80"
       />
 
       {total > 1 ? (
@@ -252,9 +245,9 @@ export function ProductGallery({
                 aria-label={`Ver imagen ${idx + 1} de ${total}${
                   img.caption ? `: ${img.caption}` : ""
                 }`}
-                className={`relative h-14 w-14 shrink-0 cursor-pointer touch-manipulation overflow-hidden rounded-xl border-2 bg-[#E9E6DF] transition-all sm:h-16 sm:w-16 ${
+                className={`relative h-14 w-14 shrink-0 cursor-pointer touch-manipulation overflow-hidden rounded-xl border-2 bg-[var(--surface-card)] transition-all sm:h-16 sm:w-16 ${
                   isActive
-                    ? "border-[#C87A4B] opacity-100"
+                    ? "border-[var(--color-cta-primary)] opacity-100"
                     : matchesVariant
                       ? "border-white/45 opacity-90 hover:opacity-100"
                       : "border-white/15 opacity-70 hover:border-white/40 hover:opacity-100"
@@ -264,13 +257,15 @@ export function ProductGallery({
                   src={img.image_url}
                   alt=""
                   fill
+                  loading="lazy"
+                  decoding="async"
                   sizes="64px"
                   className="object-cover"
                 />
                 {matchesVariant ? (
                   <span
                     aria-hidden="true"
-                    className="absolute top-1 right-1 h-2 w-2 rounded-full border border-[#111113] bg-[#C87A4B]"
+                    className="absolute top-1 right-1 h-2 w-2 rounded-full border border-[#111113] bg-[var(--color-cta-primary)]"
                   />
                 ) : null}
               </button>
@@ -279,12 +274,13 @@ export function ProductGallery({
         </div>
       ) : null}
 
-      {/* Full-Screen Zoom Lightbox (portaled to body so outer modal stacking contexts never cover it) */}
+      {/* Full-Screen Zoom Lightbox (portaled to body with stack-safe Escape & focus trap) */}
       {typeof document !== "undefined"
         ? createPortal(
             <AnimatePresence>
               {lightboxOpen ? (
                 <motion.div
+                  ref={lightboxRef}
                   role="dialog"
                   aria-modal="true"
                   aria-label={`Vista ampliada: ${activeImage.image_alt}`}
@@ -312,7 +308,7 @@ export function ProductGallery({
                         onClick={() => setIsZoomed((z) => !z)}
                         aria-pressed={isZoomed}
                         aria-label={isZoomed ? "Alejar imagen" : "Acercar imagen"}
-                        className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                        className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:h-11"
                       >
                         {isZoomed ? (
                           <>
@@ -327,31 +323,31 @@ export function ProductGallery({
                         )}
                       </button>
 
-                      <button
-                        ref={lightboxCloseRef}
-                        type="button"
-                        onClick={() => {
-                          setLightboxOpen(false);
-                          setIsZoomed(false);
-                        }}
-                        aria-label="Cerrar imagen ampliada"
-                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113]"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      <ShortcutTooltip label="Cerrar vista ampliada" shortcut="Esc">
+                        <button
+                          type="button"
+                          onClick={closeLightbox}
+                          aria-label="Cerrar imagen ampliada"
+                          className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113] lg:h-11 lg:w-11"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </ShortcutTooltip>
                     </div>
                   </div>
 
                   <div className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8">
                     {total > 1 && !isZoomed ? (
-                      <button
-                        type="button"
-                        onClick={() => goTo(safeIndex - 1)}
-                        aria-label="Imagen anterior"
-                        className="absolute left-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:left-6"
-                      >
-                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                      </button>
+                      <ShortcutTooltip label="Imagen anterior" shortcut="←">
+                        <button
+                          type="button"
+                          onClick={() => goTo(safeIndex - 1)}
+                          aria-label="Imagen anterior"
+                          className="absolute left-3 z-10 inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:left-6 lg:h-11 lg:w-11"
+                        >
+                          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </ShortcutTooltip>
                     ) : null}
 
                     <button
@@ -362,7 +358,7 @@ export function ProductGallery({
                           ? "Volver a tamaño completo"
                           : "Acercar detalle 2×"
                       }
-                      className={`relative shrink-0 overflow-hidden rounded-2xl bg-[#E9E6DF] transition-all duration-200 ${
+                      className={`relative shrink-0 overflow-hidden rounded-2xl bg-[var(--surface-card)] transition-all duration-200 ${
                         isZoomed
                           ? "h-[min(150dvh,1120px)] w-[min(150vw,1120px)] cursor-zoom-out"
                           : "h-[min(74dvh,760px)] w-[min(90vw,760px)] cursor-zoom-in"
@@ -372,6 +368,8 @@ export function ProductGallery({
                         src={activeImage.image_url}
                         alt={activeImage.image_alt}
                         fill
+                        loading="lazy"
+                        decoding="async"
                         quality={90}
                         sizes={isZoomed ? "1120px" : "760px"}
                         className="object-contain"
@@ -379,19 +377,21 @@ export function ProductGallery({
                     </button>
 
                     {total > 1 && !isZoomed ? (
-                      <button
-                        type="button"
-                        onClick={() => goTo(safeIndex + 1)}
-                        aria-label="Siguiente imagen"
-                        className="absolute right-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:right-6"
-                      >
-                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                      </button>
+                      <ShortcutTooltip label="Siguiente imagen" shortcut="→">
+                        <button
+                          type="button"
+                          onClick={() => goTo(safeIndex + 1)}
+                          aria-label="Siguiente imagen"
+                          className="absolute right-3 z-10 inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:right-6 lg:h-11 lg:w-11"
+                        >
+                          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </ShortcutTooltip>
                     ) : null}
                   </div>
 
                   {total > 1 ? (
-                    <div className="flex shrink-0 items-center justify-center gap-2.5 overflow-x-auto border-t border-white/10 px-4 py-3">
+                    <div className="safe-bottom-pad flex shrink-0 items-center justify-center gap-2.5 overflow-x-auto border-t border-white/10 px-4 py-3">
                       {gallery.map((img, idx) => {
                         const isActive = idx === safeIndex;
                         return (
@@ -401,9 +401,9 @@ export function ProductGallery({
                             onClick={() => selectIndex(idx)}
                             aria-current={isActive ? "true" : undefined}
                             aria-label={`Ampliar imagen ${idx + 1} de ${total}`}
-                            className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#E9E6DF] transition-all ${
+                            className={`relative h-14 w-14 shrink-0 cursor-pointer touch-manipulation overflow-hidden rounded-xl border-2 bg-[var(--surface-card)] transition-all ${
                               isActive
-                                ? "border-[#C87A4B] opacity-100"
+                                ? "border-[var(--color-cta-primary)] opacity-100"
                                 : "border-white/15 opacity-65 hover:opacity-100"
                             }`}
                           >
@@ -411,6 +411,8 @@ export function ProductGallery({
                               src={img.image_url}
                               alt=""
                               fill
+                              loading="lazy"
+                              decoding="async"
                               sizes="56px"
                               className="object-cover"
                             />

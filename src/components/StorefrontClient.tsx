@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   CategoryBar,
   type CategoryFilter,
@@ -9,13 +17,18 @@ import {
 import { HeroStage } from "@/components/HeroStage";
 import { Navbar } from "@/components/Navbar";
 import { ProductGrid } from "@/components/ProductGrid";
-import { ProductSpotlightModal } from "@/components/ProductSpotlightModal";
 import { SiteFooter } from "@/components/SiteFooter";
 import type {
   ProductVariantRow,
   ProductWithDetails,
   StorefrontBootstrap,
 } from "@/types/database";
+
+const ProductSpotlightModal = lazy(() =>
+  import("@/components/ProductSpotlightModal").then((mod) => ({
+    default: mod.ProductSpotlightModal,
+  }))
+);
 
 export interface StorefrontInitialFilters {
   categoria?: string;
@@ -76,6 +89,18 @@ export function StorefrontClient({
     variant: ProductVariantRow | null;
     fromCard: boolean;
   } | null>(null);
+  const [hasOpenedSpotlight, setHasOpenedSpotlight] = useState(false);
+
+  const openSpotlight = (
+    product: ProductWithDetails,
+    variant: ProductVariantRow | null,
+    fromCard: boolean
+  ) => {
+    setHasOpenedSpotlight(true);
+    setInspected({ product, variant, fromCard });
+  };
+
+  const [isFilterPending, startTransition] = useTransition();
 
   const suppressedPopKeyRef = useRef<string | null>(null);
   const hasMountedRef = useRef(false);
@@ -83,7 +108,7 @@ export function StorefrontClient({
     `${activeCategory}\0${sortBy}\0${activeStandId}`
   );
 
-  // Sync URL query params: pushState for category/sort/stand so Back works, replaceState while typing search
+  // Sync URL query params
   useEffect(() => {
     const params = new URLSearchParams();
     if (activeCategory !== "all") params.set("categoria", activeCategory);
@@ -214,10 +239,26 @@ export function StorefrontClient({
     el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   };
 
+  const handleSelectCategory = (cat: CategoryFilter) => {
+    startTransition(() => {
+      setActiveCategory(cat);
+    });
+  };
+
+  const handleChangeSort = (nextSort: SortOption) => {
+    startTransition(() => {
+      setSortBy(nextSort);
+    });
+  };
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+  };
+
   const isModalOpen = Boolean(inspected);
 
   return (
-    <div className="min-h-dvh bg-[#F3F1ED] text-[#141413]">
+    <div className="min-h-dvh bg-[var(--surface-page)] text-[var(--text-primary)]">
       {!isModalOpen ? (
         <div aria-live="polite" className="sr-only">
           {searchQuery.trim()
@@ -230,7 +271,7 @@ export function StorefrontClient({
 
       <Navbar
         searchQuery={searchQuery}
-        onChangeSearch={setSearchQuery}
+        onChangeSearch={handleSearchChange}
         onJumpToCatalog={jumpToCatalog}
         isSearchOpen={isSearchOpen}
         onToggleSearch={setIsSearchOpen}
@@ -244,45 +285,54 @@ export function StorefrontClient({
           onChangeStand={setActiveStandId}
           onExploreCatalog={jumpToCatalog}
           onInspectProduct={(product) =>
-            setInspected({ product, variant: null, fromCard: false })
+            openSpotlight(product, null, false)
           }
         />
 
-        {/* Trust strip: payment methods, stock & WhatsApp ordering before the catalog */}
-        <ul
+        {/* Semantic Trust Strip */}
+        <section
           aria-label="Pagos, garantías y atención"
-          className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-white/10 bg-[#161619] px-4 py-3.5 text-xs text-[#C2BDB4] sm:px-8"
+          data-surface="obsidian"
+          className="border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian-soft)] px-4 py-3.5 text-xs text-[var(--text-secondary-on-dark)] sm:px-8"
         >
-          <li>Yape · Plin · tarjeta · transferencia</li>
-          <li>Stock verificado en Lima</li>
-          <li>Cambios en 7 días</li>
-          <li>Pedido directo por WhatsApp</li>
-        </ul>
+          <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
+            <li>Yape · Plin · tarjeta · transferencia</li>
+            <li>Stock verificado en Lima</li>
+            <li>Cambios en 7 días</li>
+            <li>Pedido directo por WhatsApp</li>
+          </ul>
+        </section>
 
         <CategoryBar
           categories={categories}
           activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={handleSelectCategory}
           countsBySlug={countsBySlug}
           visibleCount={filteredProducts.length}
           isSearching={Boolean(searchQuery.trim())}
           sortBy={sortBy}
-          onChangeSort={setSortBy}
+          onChangeSort={handleChangeSort}
         />
 
         <ProductGrid
           products={filteredProducts}
+          allProducts={products}
+          categories={categories}
           categoryTitle={categoryTitle}
           activeCategorySlug={activeCategory}
           searchQuery={searchQuery}
+          isPending={isFilterPending}
+          onSelectCategory={handleSelectCategory}
           onInspectProduct={(product, variant, fromCard) =>
-            setInspected({ product, variant, fromCard })
+            openSpotlight(product, variant, fromCard)
           }
-          onClearCategoryOnly={() => setActiveCategory("all")}
+          onClearCategoryOnly={() => handleSelectCategory("all")}
           onResetFilter={() => {
-            setActiveCategory("all");
-            setSearchQuery("");
-            setIsSearchOpen(false);
+            startTransition(() => {
+              setActiveCategory("all");
+              setSearchQuery("");
+              setIsSearchOpen(false);
+            });
           }}
         />
 
@@ -290,14 +340,14 @@ export function StorefrontClient({
         <section
           id="envios"
           data-surface="obsidian"
-          className="scroll-mt-32 bg-[#111113] py-14 text-[#F5F3EE] sm:py-20 md:scroll-mt-24"
+          className="scroll-mt-32 bg-[var(--surface-obsidian)] py-14 text-[var(--text-on-dark)] sm:py-20 md:scroll-mt-24"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
-              <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[#F5F3EE] sm:text-5xl">
+              <h2 className="font-display text-3xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-5xl">
                 Despacho real desde Lima.
               </h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#B8B3AA] sm:text-base">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted-on-dark)] sm:text-base">
                 Cada prenda, par o pieza de estudio sale en tiraje corto con
                 empaque protector rígido y talla verificada antes del envío.
               </p>
@@ -306,14 +356,14 @@ export function StorefrontClient({
                   href="https://wa.me/51936081881"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C87A4B] px-5 py-3 text-sm font-semibold text-[#111113] transition-transform duration-150 hover:scale-[1.02]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-transform duration-150 hover:scale-[1.02] lg:min-h-11"
                 >
                   Pedir por WhatsApp
                 </a>
                 <button
                   type="button"
                   onClick={jumpToCatalog}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-[#F5F3EE] transition-colors hover:bg-white/10"
+                  className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/10 lg:min-h-11"
                 >
                   Volver al catálogo
                 </button>
@@ -322,26 +372,26 @@ export function StorefrontClient({
 
             <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
-                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
                   Lima Metropolitana
                 </dt>
-                <dd className="font-display text-base font-semibold text-[#F5F3EE] tabular-nums min-[380px]:text-right">
+                <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
                   Entrega 24–48 h
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
-                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
                   Todo el Perú
                 </dt>
-                <dd className="font-display text-base font-semibold text-[#F5F3EE] tabular-nums min-[380px]:text-right">
+                <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
                   Embalaje rígido · 2–4 días
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
-                <dt className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
                   Cambios y tallas
                 </dt>
-                <dd className="font-display text-base font-semibold text-[#E3A77D] tabular-nums min-[380px]:text-right">
+                <dd className="font-display text-base font-semibold text-[var(--text-accent-on-dark)] tabular-nums min-[380px]:text-right">
                   7 días sin fricción
                 </dd>
               </div>
@@ -352,12 +402,16 @@ export function StorefrontClient({
 
       <SiteFooter />
 
-      <ProductSpotlightModal
-        product={inspected?.product ?? null}
-        initialVariant={inspected?.variant ?? null}
-        useSharedLayout={inspected?.fromCard ?? false}
-        onClose={() => setInspected(null)}
-      />
+      {hasOpenedSpotlight ? (
+        <Suspense fallback={null}>
+          <ProductSpotlightModal
+            product={inspected?.product ?? null}
+            initialVariant={inspected?.variant ?? null}
+            useSharedLayout={inspected?.fromCard ?? false}
+            onClose={() => setInspected(null)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

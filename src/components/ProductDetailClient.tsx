@@ -7,6 +7,7 @@ import {
   Layers,
   Package,
   Plus,
+  RefreshCw,
   ShoppingBag,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -16,6 +17,8 @@ import { useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { ProductGallery } from "@/components/ProductGallery";
 import { SiteFooter } from "@/components/SiteFooter";
+import { PriceTag } from "@/components/ui/PriceTag";
+import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
@@ -80,6 +83,12 @@ export function ProductDetailClient({
   };
 
   const isOutOfStock = !selectedVariant || selectedVariant.stock <= 0;
+  const fallbackAvailableVariant =
+    product.variants.find(
+      (v) => v.id !== selectedVariant?.id && v.stock > 0
+    ) ?? null;
+  const allVariantsSoldOut = product.variants.every((v) => v.stock <= 0);
+
   const isLowStock =
     !isOutOfStock && selectedVariant !== null && selectedVariant.stock <= 3;
   const inBagForVariant = selectedVariant
@@ -127,29 +136,29 @@ export function ProductDetailClient({
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F3F1ED] text-[#141413]">
+    <div className="min-h-screen bg-[var(--surface-page)] text-[var(--text-primary)]">
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
       </div>
 
       <Navbar />
 
-      <main className="pb-16">
+      <main className="pb-28 md:pb-16">
         {/* Top Obsidian Showcase Band */}
         <section
           data-surface="obsidian"
-          className="bg-[#111113] pt-36 pb-12 text-[#F5F3EE] md:pt-28 sm:pb-16"
+          className="bg-[var(--surface-obsidian)] pt-36 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             {/* Breadcrumb */}
             <nav
               aria-label="Ruta de navegación"
-              className="mb-8 flex flex-wrap items-center justify-between gap-3 text-xs text-[#B8B3AA]"
+              className="mb-8 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted-on-dark)]"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-[#F5F3EE] hover:opacity-80"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[var(--text-on-dark)] hover:opacity-80"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Inicio</span>
@@ -157,22 +166,27 @@ export function ProductDetailClient({
                 <span aria-hidden="true">/</span>
                 <Link
                   href={`/?categoria=${encodeURIComponent(product.category.slug)}#catalogo`}
-                  className="hover:text-[#F5F3EE]"
+                  className="hover:text-[var(--text-on-dark)]"
                 >
                   {product.category.name}
                 </Link>
                 <span aria-hidden="true">/</span>
-                <span className="text-[#E3A77D]">{product.name}</span>
+                <span className="text-[var(--text-accent-on-dark)]">
+                  {product.name}
+                </span>
               </div>
 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12"
               >
                 {copiedLink ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
+                    <Check
+                      className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
+                      aria-hidden="true"
+                    />
                     <span>¡Enlace copiado!</span>
                   </>
                 ) : (
@@ -184,19 +198,20 @@ export function ProductDetailClient({
               </button>
             </nav>
 
-            {/* Product Pedestal + Specs */}
-            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-              <div className="lg:col-span-6">
+            {/* Split View on Tablet/Desktop */}
+            <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12 md:gap-10 lg:items-center lg:gap-12">
+              <div className="md:sticky md:top-24 md:col-span-6 lg:static">
                 <ProductGallery
                   gallery={product.gallery}
                   selectedVariantId={selectedVariant?.id ?? null}
                   badge={product.badge}
+                  isPrimaryAboveFold
                 />
               </div>
 
-              <div className="flex flex-col justify-between gap-6 lg:col-span-6">
+              <div className="flex flex-col justify-between gap-6 md:col-span-6">
                 <div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-wider text-[#E3A77D] uppercase">
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-wider text-[var(--text-accent-on-dark)] uppercase">
                     <span>{product.category.name}</span>
                     <span aria-hidden="true">·</span>
                     <span>{product.origin}</span>
@@ -211,23 +226,21 @@ export function ProductDetailClient({
                     ) : null}
                   </div>
 
-                  <h1 className="mt-3 font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-[#F5F3EE] sm:text-5xl xl:text-6xl">
+                  <h1 className="mt-3 font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl xl:text-6xl">
                     {product.name}
                   </h1>
 
-                  <p className="mt-2 text-sm text-[#B8B3AA]">
+                  <p className="mt-2 text-sm text-[var(--text-muted-on-dark)]">
                     {product.subtitle}
                   </p>
 
-                  <div className="mt-5 flex items-baseline gap-3 tabular-nums">
-                    <span className="font-display text-3xl font-bold text-[#F5F3EE]">
-                      {formatPEN(product.price_cents)}
-                    </span>
-                    {product.compare_at_cents ? (
-                      <span className="text-base text-[#B8B3AA] line-through">
-                        {formatPEN(product.compare_at_cents)}
-                      </span>
-                    ) : null}
+                  <div className="mt-5">
+                    <PriceTag
+                      priceCents={product.price_cents}
+                      compareAtCents={product.compare_at_cents}
+                      size="lg"
+                      tone="dark"
+                    />
                   </div>
 
                   <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#D4CFC6] sm:text-base">
@@ -236,26 +249,32 @@ export function ProductDetailClient({
 
                   <dl className="mt-6 space-y-3 border-y border-white/12 py-4 text-xs">
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[#B8B3AA]">Material</dt>
-                      <dd className="text-right font-medium text-[#F5F3EE]">
+                      <dt className="text-[var(--text-muted-on-dark)]">Material</dt>
+                      <dd className="text-right font-medium text-[var(--text-on-dark)]">
                         {product.material}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[#B8B3AA]">SKU</dt>
-                      <dd className="font-medium text-[#F5F3EE] tabular-nums">
+                      <dt className="text-[var(--text-muted-on-dark)]">SKU</dt>
+                      <dd className="font-medium text-[var(--text-on-dark)] tabular-nums">
                         {selectedVariant?.sku ?? "—"}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[#B8B3AA]">Disponibilidad</dt>
-                      <dd className="inline-flex items-center gap-1.5 font-medium text-[#F5F3EE] tabular-nums">
+                      <dt className="text-[var(--text-muted-on-dark)]">
+                        Disponibilidad
+                      </dt>
+                      <dd className="inline-flex items-center gap-1.5 font-medium text-[var(--text-on-dark)] tabular-nums">
                         <Package
-                          className="h-3.5 w-3.5 text-[#E3A77D]"
+                          className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
                           aria-hidden="true"
                         />
                         <span
-                          className={isLowStock ? "text-[#E3A77D]" : undefined}
+                          className={
+                            isLowStock
+                              ? "text-[var(--text-accent-on-dark)]"
+                              : undefined
+                          }
                         >
                           {isOutOfStock
                             ? "Agotado temporalmente"
@@ -269,89 +288,89 @@ export function ProductDetailClient({
 
                   {/* Variant Picker */}
                   <div className="mt-5">
-                    <p className="text-xs font-medium text-[#B8B3AA]">
+                    <p className="mb-3 text-xs font-medium text-[var(--text-muted-on-dark)]">
                       Variante:{" "}
-                      <span className="font-semibold text-[#F5F3EE]">
+                      <span className="font-semibold text-[var(--text-on-dark)]">
                         {selectedVariant?.label} · {selectedVariant?.color_name}
                       </span>
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {product.variants.map((variant) => {
-                        const active = variant.id === selectedVariant?.id;
-                        const soldOut = variant.stock <= 0;
-                        return (
-                          <button
-                            key={variant.id}
-                            type="button"
-                            onClick={() => handleSelectVariant(variant)}
-                            aria-pressed={active}
-                            aria-label={`${variant.label} (${variant.color_name})${
-                              soldOut ? " — Agotado" : ""
-                            }`}
-                            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-150 ${
-                              soldOut
-                                ? "border-white/15 bg-white/5 text-[#A8A39A] line-through"
-                                : active
-                                  ? "border-[#F5F3EE] bg-[#F5F3EE] text-[#111113]"
-                                  : "border-white/18 bg-white/5 text-[#E5E2DA] hover:border-white/45"
-                            }`}
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="h-2.5 w-2.5 rounded-full border border-black/25"
-                              style={{ backgroundColor: variant.color_hex }}
-                            />
-                            <span>{variant.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <VariantSelector
+                      variants={product.variants}
+                      selectedVariant={selectedVariant}
+                      onSelect={handleSelectVariant}
+                      tone="dark"
+                      productName={product.name}
+                    />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2.5">
-                  <motion.button
-                    type="button"
-                    disabled={isOutOfStock || isAtStockLimit}
-                    onClick={handleAdd}
-                    whileTap={
-                      isOutOfStock || isAtStockLimit ? undefined : { scale: 0.97 }
-                    }
-                    transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                    className={`inline-flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
-                      isOutOfStock || isAtStockLimit
-                        ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
-                        : added
-                          ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
-                          : "cursor-pointer bg-[#C87A4B] text-[#111113] hover:bg-[#E3A77D]"
-                    }`}
-                  >
-                    {isOutOfStock ? (
-                      <span>Sin stock disponible</span>
-                    ) : isAtStockLimit ? (
+                  {isOutOfStock && fallbackAvailableVariant ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectVariant(fallbackAvailableVariant)}
+                      className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 py-3.5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[var(--color-cta-primary)]"
+                    >
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
                       <span>
-                        Stock máximo en bolsa ({selectedVariant?.stock})
+                        Cambiar a {fallbackAvailableVariant.label} disponible
                       </span>
-                    ) : added ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>Agregado a tu bolsa</span>
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ) : allVariantsSoldOut ? (
+                    <a
+                      href={`https://wa.me/51936081881?text=${encodeURIComponent(
+                        `Hola Danilore Store, deseo que me avisen cuando vuelva "${product.name}".`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 py-3.5 text-sm font-semibold text-[#F5F3EE]"
+                    >
+                      <span>Avísame por WhatsApp cuando vuelva</span>
+                    </a>
+                  ) : (
+                    <motion.button
+                      type="button"
+                      disabled={isOutOfStock || isAtStockLimit}
+                      onClick={handleAdd}
+                      whileTap={
+                        isOutOfStock || isAtStockLimit
+                          ? undefined
+                          : { scale: 0.97 }
+                      }
+                      transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                      className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
+                        isOutOfStock || isAtStockLimit
+                          ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
+                          : added
+                            ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                            : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
+                      }`}
+                    >
+                      {isAtStockLimit ? (
                         <span>
-                          Agregar a la bolsa · {formatPEN(product.price_cents)}
+                          Stock máximo en bolsa ({selectedVariant?.stock})
                         </span>
-                      </>
-                    )}
-                  </motion.button>
+                      ) : added ? (
+                        <>
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <span>Agregado a tu bolsa</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            Agregar a la bolsa · {formatPEN(product.price_cents)}
+                          </span>
+                        </>
+                      )}
+                    </motion.button>
+                  )}
 
                   {totalCount > 0 ? (
                     <button
                       type="button"
                       onClick={openDrawer}
-                      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 tabular-nums"
+                      className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 tabular-nums lg:min-h-11"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Ver bolsa ({totalCount})</span>
@@ -364,13 +383,16 @@ export function ProductDetailClient({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                    className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:min-h-11"
                   >
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                    <span
+                      className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"
+                      aria-hidden="true"
+                    />
                     <span>Pedir o consultar por WhatsApp (+51 936 081 881)</span>
                   </a>
 
-                  <p className="pt-1 text-xs text-[#B8B3AA]">
+                  <p className="pt-1 text-xs text-[var(--text-muted-on-dark)]">
                     Entrega en Lima 24–48 h · Provincias 2–4 días ·{" "}
                     <Link
                       href="/cambios-y-devoluciones"
@@ -386,16 +408,16 @@ export function ProductDetailClient({
           </div>
         </section>
 
-        {/* Matching Stand Companions ("Combina en el stand") */}
+        {/* Matching Stand Companions */}
         {standLook && standCompanions.length > 0 ? (
-          <section className="border-b border-[#141413]/10 bg-[#F3F1ED] py-12 sm:py-16">
+          <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)] py-12 sm:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-8">
               <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                     Combina en {standLook.title}
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#5C5852]">
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     Lleva las {standAllProducts.length} piezas del stand y obtén{" "}
                     {standLook.bundle_discount_percent}% de descuento automático
                     en tu bolsa.
@@ -405,7 +427,7 @@ export function ProductDetailClient({
                 <div className="flex flex-wrap gap-2.5">
                   <Link
                     href={`/lookbook?look=${encodeURIComponent(standLook.id)}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#141413]/20 px-4 text-xs font-semibold text-[#141413] hover:border-[#141413]"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] lg:min-h-11"
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ver escena en lookbook</span>
@@ -430,7 +452,7 @@ export function ProductDetailClient({
                         setBundleNotice(null);
                       }
                     }}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#141413] px-5 text-xs font-semibold text-[#F3F1ED] hover:opacity-90"
+                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] hover:opacity-90 lg:min-h-11"
                   >
                     <span>
                       Agregar conjunto (-{standLook.bundle_discount_percent}%)
@@ -440,7 +462,7 @@ export function ProductDetailClient({
               </div>
 
               {bundleNotice ? (
-                <p className="mb-4 text-xs font-semibold text-[#9A552C]">
+                <p className="mb-4 text-xs font-semibold text-[var(--text-accent-accessible)]">
                   {bundleNotice}
                 </p>
               ) : null}
@@ -452,11 +474,13 @@ export function ProductDetailClient({
                     href={`/producto/${peer.slug}`}
                     className="group flex flex-col"
                   >
-                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#E9E6DF]">
+                    <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-[var(--surface-card)]">
                       <Image
                         src={peer.image_url}
                         alt={peer.image_alt}
                         fill
+                        loading="lazy"
+                        decoding="async"
                         sizes="(max-width: 640px) 100vw, 33vw"
                         className={`object-cover ${
                           canHoverFine
@@ -465,16 +489,16 @@ export function ProductDetailClient({
                         }`}
                       />
                     </div>
-                    <div className="mx-4 mt-1.5 h-1 rounded-full bg-[#D8D3C9]" />
+                    <div className="mx-4 mt-1.5 h-1 rounded-full bg-[var(--surface-shelf-ledge)]" />
                     <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <span className="font-display text-base font-semibold text-[#141413]">
+                      <span className="font-display text-base font-semibold text-[var(--text-primary)]">
                         {peer.name}
                       </span>
-                      <span className="text-sm font-semibold text-[#141413] tabular-nums">
+                      <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatPEN(peer.price_cents)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#5C5852]">
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       {peer.subtitle}
                     </p>
                   </Link>
@@ -486,32 +510,34 @@ export function ProductDetailClient({
 
         {/* More Curated Pieces */}
         {categoryPeers.length > 0 ? (
-          <section className="bg-[#F3F1ED] pt-12 sm:pt-16">
+          <section className="bg-[var(--surface-page)] pt-12 sm:pt-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-8">
               <div className="mb-8 flex items-end justify-between gap-4">
-                <h2 className="font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   Otras piezas en repisa
                 </h2>
                 <Link
                   href="/#catalogo"
-                  className="text-xs font-semibold text-[#9A552C] underline"
+                  className="text-xs font-semibold text-[var(--text-accent-accessible)] underline"
                 >
                   Ver todo el catálogo
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {categoryPeers.map((peer) => (
                   <Link
                     key={peer.id}
                     href={`/producto/${peer.slug}`}
                     className="group flex flex-col"
                   >
-                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#E9E6DF]">
+                    <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-[var(--surface-card)]">
                       <Image
                         src={peer.image_url}
                         alt={peer.image_alt}
                         fill
+                        loading="lazy"
+                        decoding="async"
                         sizes="(max-width: 640px) 100vw, 25vw"
                         className={`object-cover ${
                           canHoverFine
@@ -520,16 +546,16 @@ export function ProductDetailClient({
                         }`}
                       />
                     </div>
-                    <div className="mx-4 mt-1.5 h-1 rounded-full bg-[#D8D3C9]" />
+                    <div className="mx-4 mt-1.5 h-1 rounded-full bg-[var(--surface-shelf-ledge)]" />
                     <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <span className="font-display text-base font-semibold text-[#141413]">
+                      <span className="font-display text-base font-semibold text-[var(--text-primary)]">
                         {peer.name}
                       </span>
-                      <span className="text-sm font-semibold text-[#141413] tabular-nums">
+                      <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatPEN(peer.price_cents)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#5C5852]">
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       {peer.subtitle}
                     </p>
                   </Link>
@@ -539,6 +565,48 @@ export function ProductDetailClient({
           </section>
         ) : null}
       </main>
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      <div className="safe-bottom-pad fixed inset-x-0 bottom-0 z-30 border-t border-white/12 bg-[var(--surface-obsidian)]/96 px-4 pt-3 text-[var(--text-on-dark)] backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
+              {selectedVariant?.label ?? "Única"}
+            </p>
+            <p className="font-display text-base font-bold text-[#F5F3EE] tabular-nums">
+              {formatPEN(product.price_cents)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isOutOfStock || isAtStockLimit}
+            onClick={handleAdd}
+            className={`inline-flex min-h-12 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
+              isOutOfStock || isAtStockLimit
+                ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
+                : added
+                  ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                  : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+            }`}
+          >
+            {isOutOfStock ? (
+              <span>Agotado</span>
+            ) : isAtStockLimit ? (
+              <span>Máx. ({selectedVariant?.stock})</span>
+            ) : added ? (
+              <>
+                <Check className="h-4 w-4" aria-hidden="true" />
+                <span>Agregado</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Agregar a la bolsa</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
 
       <SiteFooter />
     </div>

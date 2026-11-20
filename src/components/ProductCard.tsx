@@ -1,13 +1,14 @@
 "use client";
 
-import { Check, Eye, Plus } from "lucide-react";
+import { Check, Eye, Plus, RefreshCw } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PriceTag } from "@/components/ui/PriceTag";
+import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
-import { formatPEN } from "@/lib/format";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
 interface ProductCardProps {
@@ -49,11 +50,15 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
   const allVariantsSoldOut =
     product.variants.length === 0 ||
     product.variants.every((v) => v.stock <= 0);
+  const fallbackAvailableVariant =
+    product.variants.find(
+      (v) => v.id !== selectedVariant?.id && v.stock > 0
+    ) ?? null;
+
   const isOutOfStock = !selectedVariant || selectedVariant.stock <= 0;
   const isLowStock =
     !isOutOfStock && selectedVariant !== null && selectedVariant.stock <= 3;
 
-  const extraVariantsCount = Math.max(0, product.variants.length - 4);
   const inBagTotalQty = items
     .filter((i) => i.product.id === product.id)
     .reduce((sum, i) => sum + i.quantity, 0);
@@ -110,28 +115,27 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
       }}
       className="group flex h-full flex-col"
     >
-      {/* Image button opens Quick View zoom */}
+      {/* Image trigger opens Quick View */}
       <button
         type="button"
         onClick={() => onInspect(product, selectedVariant, true)}
         aria-label={`Vista rápida de ${product.name}`}
         className="block w-full cursor-pointer text-left"
       >
-        {/* Limestone Pedestal Frame + Architectural Shelf Plinth */}
         <div className="relative">
           <motion.div
             layoutId={
               prefersReducedMotion ? undefined : `card-frame-${product.id}`
             }
             transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
-            className="relative aspect-square overflow-hidden rounded-2xl bg-[#E9E6DF]"
+            className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-[var(--surface-card)]"
           >
             <Image
               src={primarySrc}
               alt={primaryAlt}
               fill
-              priority={index < 2}
-              loading={index < 4 ? "eager" : undefined}
+              loading="lazy"
+              decoding="async"
               quality={85}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className={`object-cover ${
@@ -148,6 +152,8 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                 alt=""
                 aria-hidden="true"
                 fill
+                loading="lazy"
+                decoding="async"
                 quality={85}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="pointer-events-none object-cover opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
@@ -156,18 +162,18 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
 
             {/* Top-left Status Badge */}
             {allVariantsSoldOut ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#5C5852] px-2.5 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-oos-bg)] px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--badge-oos-text)]">
                 Agotado
               </span>
             ) : product.badge ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#141413] px-2.5 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-discount-bg)] px-2.5 py-1 text-xs font-medium tracking-wide text-[var(--badge-discount-text)]">
                 {product.badge}
               </span>
             ) : null}
 
             {/* Top-right In-Bag Status Pill */}
             {inBagTotalQty > 0 ? (
-              <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-[#F3F1ED] px-2.5 py-1 text-xs font-semibold text-[#141413] tabular-nums shadow-sm">
+              <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-[var(--surface-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] tabular-nums shadow-sm">
                 En bolsa · {inBagTotalQty}
               </span>
             ) : null}
@@ -175,7 +181,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
             {/* Visual quick-view cue (always visible on touchscreens, hover-revealed on desktop) */}
             <span
               aria-hidden="true"
-              className={`studio-light-pill pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#141413]/12 px-3 py-1.5 text-xs font-semibold text-[#141413] shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`studio-light-pill pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 canHoverFine
                   ? "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
                   : "opacity-95"
@@ -187,42 +193,44 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
           </motion.div>
 
           {/* Architectural Shelf Plinth */}
-          <div className="relative mx-4 mt-1.5 h-1 overflow-hidden rounded-full bg-[#D8D3C9]">
+          <div className="relative mx-4 mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--surface-shelf-ledge)]">
             {canHoverFine ? (
               <span
                 aria-hidden="true"
-                className="absolute inset-0 origin-center scale-x-0 rounded-full bg-[#C87A4B] opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-hover:opacity-100 group-focus-within:scale-x-100 group-focus-within:opacity-100"
+                className="absolute inset-0 origin-center scale-x-0 rounded-full bg-[var(--color-cta-primary)] opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-hover:opacity-100 group-focus-within:scale-x-100 group-focus-within:opacity-100"
               />
             ) : null}
           </div>
         </div>
       </button>
 
-      {/* Title Links Directly to /producto/[slug] (supports Cmd/Ctrl+click & SEO) */}
+      {/* Title Links Directly to /producto/[slug] (semantic h3 inside article) */}
       <div className="mt-3 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-2.5">
-          <Link
-            href={`/producto/${product.slug}`}
-            className="line-clamp-2 font-display text-base leading-snug font-semibold tracking-tight text-[#141413] hover:underline"
-          >
-            {product.name}
-          </Link>
-          <div className="shrink-0 text-right tabular-nums">
-            <span className="block text-sm font-semibold text-[#141413]">
-              {formatPEN(product.price_cents)}
-            </span>
-            {product.compare_at_cents ? (
-              <span className="block text-xs text-[#5C5852] line-through">
-                {formatPEN(product.compare_at_cents)}
-              </span>
-            ) : null}
+          <h3 className="min-w-0 flex-1 font-display text-base leading-snug font-semibold tracking-tight text-[var(--text-primary)]">
+            <Link
+              href={`/producto/${product.slug}`}
+              className="line-clamp-2 hover:underline"
+            >
+              {product.name}
+            </Link>
+          </h3>
+          <div className="shrink-0">
+            <PriceTag
+              priceCents={product.price_cents}
+              compareAtCents={product.compare_at_cents}
+              size="sm"
+              align="right"
+            />
           </div>
         </div>
 
         <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="truncate text-xs text-[#5C5852]">{product.subtitle}</p>
+          <p className="truncate text-xs text-[var(--text-secondary)]">
+            {product.subtitle}
+          </p>
           {isLowStock && selectedVariant ? (
-            <span className="shrink-0 text-xs font-semibold text-[#9A552C] tabular-nums">
+            <span className="shrink-0 text-xs font-semibold text-[var(--text-accent-accessible)] tabular-nums">
               {selectedVariant.stock === 1
                 ? "Última ud."
                 : `Últimas ${selectedVariant.stock} uds.`}
@@ -230,96 +238,86 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
           ) : null}
         </div>
 
-        {/* Baseline-locked Variant Chips + Full-Width Quick Add */}
+        {/* Baseline-locked Variant Chips + Dominant Conversion CTA */}
         <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
-          <div className="flex min-h-11 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:min-h-9">
-            {product.variants.slice(0, 4).map((variant) => {
-              const isSelected = variant.id === selectedVariant?.id;
-              const variantSoldOut = variant.stock <= 0;
-              return (
-                <button
-                  key={variant.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedVariant(variant);
-                    setStockNotice(null);
-                  }}
-                  aria-label={`Seleccionar variante ${variant.label} (${variant.color_name})${
-                    variantSoldOut ? " — Agotado" : ""
-                  }`}
-                  aria-pressed={isSelected}
-                  className={`relative inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-lg border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:min-h-9 md:px-2.5 ${
-                    variantSoldOut
-                      ? "border-[#141413]/15 bg-[#E9E6DF]/50 text-[#5C5852] line-through"
-                      : isSelected
-                        ? "border-[#141413] bg-[#141413] text-[#F3F1ED]"
-                        : "border-[#141413]/15 bg-transparent text-[#5C5852] hover:border-[#141413]/40 hover:text-[#141413]"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full border ${
-                      isSelected ? "border-white/35" : "border-black/20"
-                    }`}
-                    style={{ backgroundColor: variant.color_hex }}
-                  />
-                  <span>{variant.label}</span>
-                </button>
-              );
-            })}
-            {extraVariantsCount > 0 ? (
-              <button
-                type="button"
-                onClick={() => onInspect(product, selectedVariant, true)}
-                aria-label={`Ver ${extraVariantsCount} variantes adicionales de ${product.name}`}
-                className="relative inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-lg px-2.5 text-xs font-medium text-[#5C5852] underline hover:text-[#141413] md:min-h-9 md:min-w-0 md:px-2"
-              >
-                +{extraVariantsCount}
-              </button>
-            ) : null}
+          <div className="overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <VariantSelector
+              variants={product.variants}
+              selectedVariant={selectedVariant}
+              onSelect={(variant) => {
+                setSelectedVariant(variant);
+                setStockNotice(null);
+              }}
+              maxVisible={4}
+              onOverflowClick={() => onInspect(product, selectedVariant, true)}
+              productName={product.name}
+            />
           </div>
 
-          <motion.button
-            type="button"
-            disabled={isOutOfStock || isAtStockLimit}
-            onClick={handleQuickAdd}
-            whileTap={
-              isOutOfStock || isAtStockLimit ? undefined : { scale: 0.96 }
-            }
-            transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-            aria-label={
-              isOutOfStock
-                ? `${product.name} agotado`
-                : isAtStockLimit
-                  ? `Stock máximo alcanzado para ${product.name}`
-                  : `Agregar ${product.name} a la bolsa`
-            }
-            className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 ${
-              isOutOfStock || isAtStockLimit
-                ? "cursor-not-allowed border border-[#141413]/10 bg-[#E9E6DF]/50 text-[#5C5852]"
-                : addedFeedback
-                  ? "cursor-pointer bg-[#C87A4B] text-[#111113]"
-                  : "cursor-pointer border border-[#141413]/18 bg-[#E9E6DF] text-[#141413] hover:bg-[#141413] hover:text-[#F3F1ED]"
-            }`}
-          >
-            {isOutOfStock ? (
-              <span>Agotado</span>
-            ) : isAtStockLimit ? (
-              <span className="tabular-nums">
-                Máx. {selectedVariant?.stock ?? 0} en bolsa
-              </span>
-            ) : addedFeedback ? (
-              <>
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Agregado</span>
-              </>
-            ) : (
-              <>
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Agregar</span>
-              </>
-            )}
-          </motion.button>
+          {isOutOfStock && fallbackAvailableVariant ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedVariant(fallbackAvailableVariant);
+                setStockNotice(null);
+              }}
+              className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] lg:min-h-11"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cambiar a {fallbackAvailableVariant.label} disp.</span>
+            </button>
+          ) : allVariantsSoldOut ? (
+            <a
+              href={`https://wa.me/51936081881?text=${encodeURIComponent(
+                `Hola Danilore Store, deseo que me avisen cuando vuelva a estar disponible "${product.name}".`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)]/70 px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] lg:min-h-11"
+            >
+              <span>Avísame cuando vuelva</span>
+            </a>
+          ) : (
+            <motion.button
+              type="button"
+              disabled={isOutOfStock || isAtStockLimit}
+              onClick={handleQuickAdd}
+              whileTap={
+                isOutOfStock || isAtStockLimit ? undefined : { scale: 0.96 }
+              }
+              transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+              aria-label={
+                isOutOfStock
+                  ? `${product.name} agotado`
+                  : isAtStockLimit
+                    ? `Stock máximo alcanzado para ${product.name}`
+                    : `Agregar ${product.name} a la bolsa`
+              }
+              className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 lg:min-h-11 ${
+                isOutOfStock || isAtStockLimit
+                  ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)]"
+                  : addedFeedback
+                    ? "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                    : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
+              }`}
+            >
+              {isAtStockLimit ? (
+                <span className="tabular-nums">
+                  Máx. {selectedVariant?.stock ?? 0} en bolsa
+                </span>
+              ) : addedFeedback ? (
+                <>
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Agregado</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Agregar</span>
+                </>
+              )}
+            </motion.button>
+          )}
         </div>
       </div>
 
