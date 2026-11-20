@@ -328,12 +328,12 @@ export function VitrinaShowcaseClient({
                         />
 
                         {/* Slot code badge */}
-                        <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/15 bg-[#121214]/82 px-2 py-0.5 font-mono text-[11px] font-medium text-[#F5F3EE]/90">
+                        <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/15 bg-[#121214]/82 px-2 py-0.5 font-mono text-xs font-medium text-[#F5F3EE]/90">
                           {slotCode}
                         </span>
 
                         {qtyInBag > 0 && (
-                          <span className="pointer-events-none absolute right-2 top-2 rounded-full border border-[#FF8A52]/50 bg-[#121214]/88 px-2 py-0.5 font-mono text-[11px] font-medium text-[#FF8A52]">
+                          <span className="pointer-events-none absolute right-2 top-2 rounded-full border border-[#FF8A52]/50 bg-[#121214]/88 px-2 py-0.5 font-mono text-xs font-medium text-[#FF8A52]">
                             ×{qtyInBag}
                           </span>
                         )}
@@ -357,7 +357,7 @@ export function VitrinaShowcaseClient({
                           <h2 className="truncate font-display text-sm font-semibold text-[#F5F3EE] transition-colors group-hover:text-[#FF8A52]">
                             {product.name}
                           </h2>
-                          <p className="truncate text-[11px] text-[#A8A298]">
+                          <p className="truncate text-xs text-[#A8A298]">
                             {product.subtitle}
                           </p>
                         </div>
@@ -576,7 +576,7 @@ export function VitrinaShowcaseClient({
                           </Link>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[11px]">
+                        <div className="flex items-center justify-between border-t border-white/10 pt-2 text-xs">
                           <a
                             href={`https://wa.me/51936081881?text=${encodeURIComponent(
                               `Hola Danilore Store, deseo consultar sobre "${zoomedProduct.name}" en Vitrina - ${formatPEN(zoomedProduct.price_cents)}.`

@@ -134,12 +134,12 @@ export function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-40 px-4 pt-3.5 transition-colors duration-200 sm:px-8 sm:pt-4 ${
+      className={`sticky top-0 z-40 border-b px-4 pt-3.5 pb-3 transition-colors duration-200 sm:px-8 sm:pt-4 ${
         headerTone === "light"
-          ? "border-b border-[#141413]/10 bg-[#F3F1ED]/92 pb-3 backdrop-blur-md"
+          ? "border-[#141413]/10 bg-[#F3F1ED]/92 backdrop-blur-md"
           : headerTone === "dark"
-            ? "border-b border-white/10 bg-[#111113]/88 pb-3 backdrop-blur-md"
-            : "pointer-events-none"
+            ? "border-white/10 bg-[#111113]/88 backdrop-blur-md"
+            : "pointer-events-none border-transparent"
       }`}
     >
       <div className="relative mx-auto flex max-w-7xl flex-col gap-2">

@@ -339,7 +339,7 @@ export function LookbookClient({
               setSelectedPinIndex(-1);
               setHoveredPinIndex(-1);
             }}
-            className="inline-flex cursor-pointer items-center gap-1 border-b border-[#111111] pb-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#111111] transition-opacity hover:opacity-70 lg:hidden"
+            className="inline-flex cursor-pointer items-center gap-1 border-b border-[#111111] pb-0.5 font-mono text-xs uppercase tracking-[0.06em] text-[#111111] transition-opacity hover:opacity-70 lg:hidden"
           >
             ← Volver
           </button>
@@ -364,7 +364,7 @@ export function LookbookClient({
             setSelectedPinIndex(-1);
             setHoveredPinIndex(-1);
           }}
-          className="mt-4 hidden cursor-pointer items-center gap-1.5 border-b border-[#111111] pb-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#111111] transition-opacity hover:opacity-70 lg:inline-flex"
+          className="mt-4 hidden cursor-pointer items-center gap-1.5 border-b border-[#111111] pb-0.5 font-mono text-xs uppercase tracking-[0.06em] text-[#111111] transition-opacity hover:opacity-70 lg:inline-flex"
         >
           ← Volver al lookbook
         </button>
@@ -512,7 +512,7 @@ export function LookbookClient({
                               ? `${0.25 + pinIdx * 0.12}s`
                               : "0s",
                           }}
-                          className={`group absolute z-20 -ml-4 -mt-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full font-mono text-[11px] font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] before:absolute before:-inset-2 before:content-[''] ${
+                          className={`group absolute z-20 -ml-4 -mt-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full font-mono text-xs font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] before:absolute before:-inset-2 before:content-[''] ${
                             isFocused ? "scale-100" : "pointer-events-none scale-0"
                           } ${
                             isHighlighted
@@ -539,7 +539,7 @@ export function LookbookClient({
 
                 {/* Subtle Model Tag in Carousel Mode */}
                 {!isFocused && (
-                  <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B70] opacity-50">
+                  <p className="mt-2 text-center font-mono text-xs uppercase tracking-[0.08em] text-[#6B6B70]">
                     Look {look.index_label}
                   </p>
                 )}
@@ -568,7 +568,7 @@ export function LookbookClient({
       </button>
 
       <p
-        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6B70] transition-opacity duration-300 lg:block ${
+        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-xs uppercase tracking-[0.16em] text-[#6B6B70] transition-opacity duration-300 lg:block ${
           isFocused ? "opacity-100 delay-300" : "pointer-events-none opacity-0"
         }`}
       >
@@ -591,7 +591,7 @@ export function LookbookClient({
                 onClick={() => goToLook(idx)}
                 aria-current={isActive ? "step" : undefined}
                 aria-label={`Ver Look ${look.index_label}: ${look.title}`}
-                className={`flex-none cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap pt-2.5 text-left font-mono text-[10px] uppercase tracking-[0.06em] transition-[width,color,border-color] duration-300 relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
+                className={`flex-none cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap pt-2.5 text-left font-mono text-xs uppercase tracking-[0.06em] transition-[width,color,border-color] duration-300 relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
                   isActive
                     ? "w-28 border-t-2 border-[#111111] font-semibold text-[#111111] sm:w-44"
                     : "w-6 border-t border-[#C4C4C9] text-[#6B6B70] hover:border-[#111111] hover:text-[#111111] sm:w-9"
@@ -654,7 +654,7 @@ export function LookbookClient({
             En este look
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#6B6B70]">
+            <span className="font-mono text-xs uppercase tracking-[0.06em] text-[#6B6B70]">
               {lookPieces.length} piezas
             </span>
             <button
@@ -709,13 +709,13 @@ export function LookbookClient({
                     quality={85}
                     className="object-cover object-center"
                   />
-                  <span className="absolute right-1.5 top-1 font-mono text-[10px] font-semibold text-[#111111]">
+                  <span className="absolute right-1.5 top-1 font-mono text-xs font-semibold text-[#111111]">
                     {pin.number}
                   </span>
                 </Link>
 
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#6B6B70]">
+                  <p className="font-mono text-xs uppercase tracking-[0.04em] text-[#6B6B70]">
                     {pin.number} · {product.category.name}
                   </p>
                   <Link
@@ -726,7 +726,7 @@ export function LookbookClient({
                   </Link>
 
                   {inBagQty > 0 && (
-                    <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px]">
+                    <div className="mt-1 flex items-center gap-1.5 font-mono text-xs">
                       <span className="font-medium text-[#111111]">
                         En bolsa ({inBagQty})
                       </span>
@@ -755,7 +755,7 @@ export function LookbookClient({
                               }));
                             }}
                             aria-pressed={isSelected}
-                            className={`min-w-[28px] h-6 px-1.5 cursor-pointer rounded-[3px] border font-mono text-[11px] transition-colors ${
+                            className={`min-w-[28px] h-6 px-1.5 cursor-pointer rounded-[3px] border font-mono text-xs transition-colors ${
                               soldOut
                                 ? "cursor-not-allowed border-[#DCDCE0] text-[#6B6B70]/40 line-through"
                                 : isSelected
@@ -841,7 +841,7 @@ export function LookbookClient({
           >
             <span>Agregar look completo →</span>
           </button>
-          <p className="mt-2.5 text-center font-mono text-[11px] text-[#6B6B70]">
+          <p className="mt-2.5 text-center font-mono text-xs text-[#6B6B70]">
             Lima 24–48 h · 7 días para cambios y devoluciones
           </p>
         </div>

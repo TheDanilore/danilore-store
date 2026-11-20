@@ -40,7 +40,7 @@ typography:
     letterSpacing: "0em"
   badge:
     fontFamily: "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "11px"
+    fontSize: "12px"
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: "0.02em"

@@ -209,7 +209,7 @@ function SpotlightSheet({
                 <button
                   type="button"
                   onClick={handleGoToBag}
-                  className="relative inline-flex cursor-pointer items-center rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-[11px] font-semibold tracking-normal text-[#111113] normal-case tabular-nums before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:opacity-90"
+                  className="relative inline-flex cursor-pointer items-center rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:opacity-90"
                 >
                   En tu bolsa · {inBagForVariant}
                 </button>

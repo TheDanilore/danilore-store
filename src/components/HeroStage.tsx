@@ -206,7 +206,7 @@ export function HeroStage({
   return (
     <section
       id="vitrina"
-      className="relative -mt-28 overflow-hidden bg-[#111113] pt-32 pb-12 text-[#F5F3EE] md:-mt-16 md:pt-28 sm:pb-16"
+      className="relative -mt-[125px] overflow-hidden bg-[#111113] pt-32 pb-12 text-[#F5F3EE] md:-mt-[77px] md:pt-28 sm:pb-16"
     >
       {/* Subtle static studio radial warmth */}
       <div
@@ -484,7 +484,7 @@ export function HeroStage({
                                     {formatPEN(product.price_cents)}
                                   </span>
                                   {inBagCount > 0 ? (
-                                    <span className="rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-[#F5F3EE]">
+                                    <span className="rounded-full bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE]">
                                       En bolsa · {inBagCount}
                                     </span>
                                   ) : null}
@@ -535,7 +535,7 @@ export function HeroStage({
                                   </select>
                                 </label>
                               ) : (
-                                <span className="flex-1 truncate text-[11px] text-[#B8B3AA]">
+                                <span className="flex-1 truncate text-xs text-[#B8B3AA]">
                                   {chosenVariant?.label} ·{" "}
                                   {chosenVariant?.color_name}
                                 </span>
@@ -645,7 +645,7 @@ export function HeroStage({
                             {activePin?.number}. {activeProduct.name}
                           </p>
                           {activeInBag > 0 ? (
-                            <span className="shrink-0 whitespace-nowrap rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-medium text-[#F5F3EE] tabular-nums">
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE] tabular-nums">
                               En bolsa · {activeInBag}
                             </span>
                           ) : null}

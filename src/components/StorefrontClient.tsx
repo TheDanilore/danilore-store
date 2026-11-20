@@ -202,7 +202,8 @@ export function StorefrontClient({
 
   const jumpToCatalog = () => {
     const el = document.getElementById("catalogo");
-    el?.scrollIntoView({ behavior: "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   };
 
   const isModalOpen = Boolean(inspected);
@@ -238,6 +239,17 @@ export function StorefrontClient({
             setInspected({ product, variant: null, fromCard: false })
           }
         />
+
+        {/* Trust strip: delivery, returns and payment before the buying decision */}
+        <ul
+          aria-label="Envíos, cambios y pagos"
+          className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-white/10 bg-[#111113] px-4 py-4 text-xs text-[#B8B3AA] sm:px-8"
+        >
+          <li>Lima · entrega 24–48 h</li>
+          <li>Todo el Perú · 2–4 días</li>
+          <li>Cambios en 7 días</li>
+          <li>Yape · Plin · tarjeta · transferencia</li>
+        </ul>
 
         <CategoryBar
           categories={categories}
@@ -280,13 +292,23 @@ export function StorefrontClient({
                 Cada prenda, par o pieza de estudio sale en tiraje corto con
                 empaque protector rígido y talla verificada antes del envío.
               </p>
-              <button
-                type="button"
-                onClick={jumpToCatalog}
-                className="mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#C87A4B] px-5 py-3 text-xs font-semibold text-[#111113] transition-transform duration-150 hover:scale-[1.02]"
-              >
-                Volver al catálogo
-              </button>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href="https://wa.me/51936081881"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C87A4B] px-5 py-3 text-sm font-semibold text-[#111113] transition-transform duration-150 hover:scale-[1.02]"
+                >
+                  Pedir por WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={jumpToCatalog}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-[#F5F3EE] transition-colors hover:bg-white/10"
+                >
+                  Volver al catálogo
+                </button>
+              </div>
             </div>
 
             <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">

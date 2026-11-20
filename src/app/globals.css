@@ -23,6 +23,8 @@
 }
 
 html {
+  /* Reserve the scrollbar lane on every route so the fixed header never shifts sideways */
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   background-color: var(--surface-cyclorama);
   color: var(--ink-primary);

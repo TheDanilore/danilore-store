@@ -14,7 +14,7 @@ export function SiteFooter() {
           <p className="text-[#B8B3AA]">
             Moda · Calzado · Accesorios · Objetos · S/ PEN
           </p>
-          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[#E3A77D]">
+          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#E3A77D]">
             <span>WhatsApp / Pedidos:</span>
             <a
               href="https://wa.me/51936081881"

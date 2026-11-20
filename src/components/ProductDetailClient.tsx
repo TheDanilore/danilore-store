@@ -215,7 +215,7 @@ export function ProductDetailClient({
                       <button
                         type="button"
                         onClick={openDrawer}
-                        className="cursor-pointer rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-[11px] font-semibold tracking-normal text-[#111113] normal-case tabular-nums hover:opacity-90"
+                        className="cursor-pointer rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums hover:opacity-90"
                       >
                         En tu bolsa · {inBagForVariant}
                       </button>

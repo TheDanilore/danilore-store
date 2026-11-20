@@ -123,18 +123,18 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
 
             {/* Top-left Status Badge */}
             {allVariantsSoldOut ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#5C5852] px-3 py-1 text-[11px] font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#5C5852] px-3 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
                 Agotado
               </span>
             ) : product.badge ? (
-              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#141413] px-3 py-1 text-[11px] font-medium tracking-wide text-[#F3F1ED]">
+              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#141413] px-3 py-1 text-xs font-medium tracking-wide text-[#F3F1ED]">
                 {product.badge}
               </span>
             ) : null}
 
             {/* Top-right In-Bag Status Pill */}
             {inBagTotalQty > 0 ? (
-              <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#F3F1ED] px-2.5 py-1 text-[11px] font-semibold text-[#141413] tabular-nums shadow-sm">
+              <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#F3F1ED] px-2.5 py-1 text-xs font-semibold text-[#141413] tabular-nums shadow-sm">
                 En bolsa · {inBagTotalQty}
               </span>
             ) : null}
@@ -179,7 +179,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               {formatPEN(product.price_cents)}
             </span>
             {product.compare_at_cents ? (
-              <span className="block text-[11px] text-[#5C5852] line-through">
+              <span className="block text-[13px] text-[#5C5852] line-through">
                 {formatPEN(product.compare_at_cents)}
               </span>
             ) : null}
@@ -189,7 +189,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
         <div className="mt-1 flex items-center justify-between gap-2">
           <p className="truncate text-xs text-[#5C5852]">{product.subtitle}</p>
           {isLowStock && selectedVariant ? (
-            <span className="shrink-0 text-[11px] font-semibold text-[#9A552C] tabular-nums">
+            <span className="shrink-0 text-[13px] font-semibold text-[#9A552C] tabular-nums">
               {selectedVariant.stock === 1
                 ? "Última ud."
                 : `Últimas ${selectedVariant.stock} uds.`}
@@ -212,7 +212,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                     variantSoldOut ? " — Agotado" : ""
                   }`}
                   aria-pressed={isSelected}
-                  className={`relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ${
+                  className={`relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                     variantSoldOut
                       ? "border-[#141413]/15 bg-[#E9E6DF]/50 text-[#5C5852] line-through"
                       : isSelected
@@ -236,7 +236,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                 type="button"
                 onClick={() => onInspect(product, selectedVariant, true)}
                 aria-label={`Ver ${extraVariantsCount} variantes adicionales de ${product.name}`}
-                className="relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-[11px] font-medium text-[#5C5852] underline hover:text-[#141413]"
+                className="relative inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium text-[#5C5852] underline hover:text-[#141413]"
               >
                 +{extraVariantsCount}
               </button>

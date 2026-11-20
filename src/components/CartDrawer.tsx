@@ -343,7 +343,7 @@ export function CartDrawer() {
                                   </button>
                                 </div>
                                 {atStockMax ? (
-                                  <span className="text-[11px] font-medium text-[#9A552C] tabular-nums">
+                                  <span className="text-xs font-medium text-[#9A552C] tabular-nums">
                                     Máx. {item.variant.stock} disp.
                                   </span>
                                 ) : null}
