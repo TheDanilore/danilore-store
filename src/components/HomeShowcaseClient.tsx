@@ -98,7 +98,7 @@ export function HomeShowcaseClient({
         >
           <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
             <li>Yape · Plin · tarjeta · transferencia</li>
-            <li>Envíos por pedido a todo el Perú</li>
+            <li>Envíos a todo el Perú</li>
             <li>Cambios en 7 días</li>
             <li>Pedido directo por WhatsApp</li>
           </ul>
@@ -305,7 +305,7 @@ export function HomeShowcaseClient({
                   Modalidad de entrega
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Solo por pedido con envío (Olva / Shalom)
+                  Envios a todo el Peru
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">

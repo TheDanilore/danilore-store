@@ -69,7 +69,7 @@ export function ProductGrid({
               : categoryTitle}
           </h2>
           <p className="max-w-md text-sm text-[var(--text-secondary)]">
-            Stock verificado por pedido. Toca o selecciona cualquier pieza para
+            Toca o selecciona cualquier pieza para
             ver sus materiales y tallas disponibles.
           </p>
         </div>

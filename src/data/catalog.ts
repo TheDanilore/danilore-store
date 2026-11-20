@@ -473,6 +473,7 @@ export const MOCK_PRODUCT_IMAGES: ProductImageRow[] = [
   { id: "img-pul-1", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon.jpg", image_alt: "Pulsera de eslabón cubano plateado de 7 mm en acero inoxidable sobre piedra travertino", caption: "Vista estudio", sort_order: 1 },
   { id: "img-pul-2", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon-muneca.jpg", image_alt: "Pulsera Cadena Cubana 7 mm puesta en la muñeca de una persona junto a puño de camisa cruda", caption: "En muñeca", sort_order: 2 },
   { id: "img-pul-3", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon-caja.jpg", image_alt: "Pulsera Cadena Cubana 7 mm presentada dentro de su estuche rígido negro mate", caption: "En caja rígida", sort_order: 3 },
+  { id: "img-pul-4", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/runway-look-02.jpg", image_alt: "Pulsera Cadena Cubana 7 mm estilizada en Look 02 Apertura de Galería", caption: "Calce puesto · Look 02", sort_order: 4 },
 
   // Set Dúo Nocturno Luminoso (set 2 piezas, en muñecas de dos personas, con estuche y brillo nocturno)
   { id: "img-duo-1", product_id: "prod-pulseras-furia-duo", variant_id: "var-duo-set", image_url: "/images/prod-pulseras-furia-duo.jpg", image_alt: "Set de dos pulseras de cuentas negras con dijes blanco y negro y esferas luminosas celestes", caption: "Set 2 piezas", sort_order: 1 },
@@ -662,10 +663,10 @@ export const MOCK_RUNWAY_LOOKS: HeroLook[] = [
     title: "Apertura de Galería",
     headline: "Volumen relajado en estudio.",
     subcopy:
-      "Algodón Tangüis en corte boxy combinado con denim lavado ceniza y silueta runner.",
+      "Algodón Tangüis en corte boxy combinado con denim lavado ceniza, pulsera de acero 7 mm y silueta runner.",
     image_url: "/images/runway-look-02.png",
     image_alt:
-      "Modelo de cuerpo entero con Polera Boxy Crudo, Denim Lavado Ceniza y Zapatilla Runner Arena sobre ciclorama claro",
+      "Modelo de cuerpo entero con Polera Boxy Crudo, Denim Lavado Ceniza, Pulsera Cadena Cubana 7 mm y Zapatilla Runner Arena sobre ciclorama claro",
     bundle_discount_percent: 10,
     pins: [
       {
@@ -691,6 +692,14 @@ export const MOCK_RUNWAY_LOOKS: HeroLook[] = [
         y_percent: 93,
         product_id: "prod-runner-arena",
         spot_label: "Calzado técnico",
+      },
+      {
+        id: "rw-2-pulsera",
+        number: 4,
+        x_percent: 20,
+        y_percent: 51,
+        product_id: "prod-pulsera-eslabon",
+        spot_label: "Pulsera acero 7 mm",
       },
     ],
   },
@@ -767,14 +776,6 @@ export const MOCK_RUNWAY_LOOKS: HeroLook[] = [
         y_percent: 93,
         product_id: "prod-bota-vertice",
         spot_label: "Calzado cuero",
-      },
-      {
-        id: "rw-4-pulsera",
-        number: 4,
-        x_percent: 75,
-        y_percent: 50,
-        product_id: "prod-pulsera-eslabon",
-        spot_label: "Pulsera acero 7 mm",
       },
     ],
   },

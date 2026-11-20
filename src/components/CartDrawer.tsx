@@ -613,7 +613,7 @@ function CartDrawerContent({
               <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 <p>
                   {whatsappNumber
-                    ? "Envíos por Olva o Shalom a todo el Perú (2–4 días hábiles); evaluamos envío gratis al confirmar por WhatsApp. Pagas por Yape, Plin o tarjeta."
+                    ? "Envíos a todo el Perú (2–4 días hábiles); evaluamos envío gratis al confirmar por WhatsApp. Pagas por Yape, Plin o tarjeta."
                     : "Envíos a todo el Perú (2–4 días hábiles) · Yape, Plin o tarjeta tras confirmar stock."}
                 </p>
                 <Link
