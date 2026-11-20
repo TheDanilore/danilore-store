@@ -1,33 +1,22 @@
 export default function LookbookLoading() {
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[var(--surface-page)]">
-      {/* Header skeleton */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 pt-3 sm:px-8 sm:pt-4">
-        <div className="h-12 w-44 rounded-full bg-[var(--surface-card)]" />
-        <div className="flex gap-2">
-          <div className="h-12 w-12 rounded-full bg-[var(--surface-card)]" />
-          <div className="h-12 w-28 rounded-full bg-[var(--surface-card)]" />
-        </div>
+    <div className="relative flex h-dvh w-full flex-col justify-between overflow-hidden bg-[var(--surface-page)] px-4 pt-24 pb-8 sm:px-9">
+      <div className="space-y-3">
+        <div className="h-10 w-56 rounded-2xl bg-[var(--surface-card)]" />
+        <div className="h-4 w-72 rounded-full bg-[var(--surface-card)]" />
       </div>
 
-      {/* Top-left title skeleton */}
-      <div className="fixed top-20 left-4 space-y-2.5 sm:top-24 sm:left-9">
-        <div className="h-10 w-52 rounded-2xl bg-[var(--surface-card)] sm:h-12 sm:w-72" />
-        <div className="h-4 w-64 rounded-full bg-[var(--surface-card)]" />
+      <div className="mx-auto flex items-center justify-center gap-8">
+        <div className="hidden h-[420px] w-[260px] rounded-2xl bg-[var(--surface-card)]/70 md:block" />
+        <div className="h-[460px] w-[300px] rounded-2xl bg-[var(--surface-card)] sm:h-[560px] sm:w-[340px]" />
+        <div className="hidden h-[420px] w-[260px] rounded-2xl bg-[var(--surface-card)]/70 md:block" />
       </div>
 
-      {/* Centered runway figure silhouette */}
-      <div className="flex h-full items-center justify-center px-4">
-        <div className="skeleton-shimmer h-[52dvh] w-[68vw] max-w-[340px] rounded-3xl sm:h-[72dvh]" />
-      </div>
-
-      {/* Bottom scrubber skeleton */}
-      <div className="safe-bottom-pad fixed inset-x-0 bottom-3 flex items-center justify-between gap-4 px-4 sm:bottom-5 sm:px-9">
+      <div className="flex items-center justify-between gap-4">
         <div className="h-3 flex-1 rounded-full bg-[var(--surface-card)]" />
         <div className="flex gap-2">
-          <div className="h-12 w-12 rounded-full bg-[var(--surface-card)]" />
-          <div className="h-12 w-12 rounded-full bg-[var(--surface-card)]" />
-          <div className="h-12 w-12 rounded-full bg-[var(--surface-card)]" />
+          <div className="h-11 w-11 rounded-full bg-[var(--surface-card)]" />
+          <div className="h-11 w-11 rounded-full bg-[var(--surface-card)]" />
         </div>
       </div>
     </div>

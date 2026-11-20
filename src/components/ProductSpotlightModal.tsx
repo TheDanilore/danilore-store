@@ -18,6 +18,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { AdaptiveSheet } from "@/components/ui/AdaptiveSheet";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
+import { SizeGuideBox } from "@/components/ui/SizeGuideBox";
 import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
 import { formatPEN } from "@/lib/format";
@@ -293,16 +294,7 @@ function SpotlightSheetContent({
                   tone="dark"
                   productName={product.name}
                 />
-                <details className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-[var(--text-secondary-on-dark)]">
-                  <summary className="cursor-pointer font-semibold text-[var(--text-on-dark)]">
-                    Guía de tallas y medidas
-                  </summary>
-                  <p className="mt-2 leading-relaxed">
-                    Prendas corte boxy: S (pecho 108 cm) · M (114 cm) · L (120
-                    cm). Calzado en horma estándar EU 40–43. Cambios sin costo
-                    en Lima dentro de los 7 días.
-                  </p>
-                </details>
+                <SizeGuideBox product={product} tone="dark" />
               </div>
             </div>
 

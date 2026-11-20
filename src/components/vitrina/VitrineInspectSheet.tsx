@@ -18,6 +18,7 @@ import { AdaptiveSheet } from "@/components/ui/AdaptiveSheet";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
+import { SizeGuideBox } from "@/components/ui/SizeGuideBox";
 import { VariantSelector } from "@/components/ui/VariantSelector";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
 import { useHotkeys } from "@/hooks/use-hotkeys";
@@ -435,6 +436,7 @@ export function VitrineInspectSheet({
                     tone="dark"
                     productName={zoomedProduct.name}
                   />
+                  <SizeGuideBox product={zoomedProduct} tone="dark" />
                 </div>
 
                 {/* Optional Customization Note (automatically silences useHotkeys) */}

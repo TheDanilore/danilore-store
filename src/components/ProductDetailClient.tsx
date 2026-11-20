@@ -25,6 +25,7 @@ import { AdaptiveSheet } from "@/components/ui/AdaptiveSheet";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
+import { SizeGuideBox } from "@/components/ui/SizeGuideBox";
 import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
 import { useHotkeys } from "@/hooks/use-hotkeys";
@@ -345,17 +346,7 @@ export function ProductDetailClient({
                       tone="dark"
                       productName={product.name}
                     />
-                    <details className="mt-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5 text-xs">
-                      <summary className="cursor-pointer font-medium text-[var(--text-on-dark)]">
-                        Guía de tallas y medidas
-                      </summary>
-                      <p className="mt-2 leading-relaxed text-[var(--text-muted-on-dark)]">
-                        Prendas con calce relajado urbano: S (pecho 96–100 cm), M
-                        (102–106 cm), L (108–114 cm). Calzado en horma europea
-                        estándar (EU 39–43); si estás entre dos tallas, elige la
-                        superior. Cambios sin costo dentro de 14 días en Lima.
-                      </p>
-                    </details>
+                    <SizeGuideBox product={product} tone="dark" />
                   </div>
 
                   {/* Optional Customization / Gift Note (auto-silences hotkeys) */}

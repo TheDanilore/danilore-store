@@ -63,8 +63,8 @@ export function Navbar({
 
     const computeHeaderState = () => {
       rafId = null;
-      const scrolled = window.scrollY > 20;
-      const probeY = window.innerWidth >= 768 ? 40 : 48;
+      const scrolled = window.scrollY > 24;
+      const probeY = window.innerWidth >= 768 ? 44 : 40;
       const darkSurfaces = document.querySelectorAll<HTMLElement>(
         '[data-surface="obsidian"]'
       );
@@ -185,18 +185,12 @@ export function Navbar({
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
-          isScrolled
-            ? `border-b px-4 py-2 sm:px-8 ${surfaceClass}`
-            : "pointer-events-none px-3 pt-3 sm:px-6 sm:pt-4"
-        }`}
-      >
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between gap-2 transition-all duration-200 ${
+          className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border px-2 py-1.5 transition-[background-color,border-color,box-shadow] duration-200 sm:px-3 ${surfaceClass} ${
             isScrolled
-              ? ""
-              : `pointer-events-auto rounded-full border px-1.5 py-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.18)] sm:px-2.5 ${surfaceClass}`
+              ? "shadow-[0_18px_44px_rgba(0,0,0,0.24)]"
+              : "shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
           }`}
         >
           {/* Left Cluster: Mobile Menu + Brand + Desktop Nav */}
@@ -304,14 +298,14 @@ export function Navbar({
                 aria-label={`Abrir bolsa de compras (${countLabel})`}
                 whileTap={{ scale: 0.96 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                className={`inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-transform duration-200 hover:scale-[1.02] sm:px-4 sm:text-sm lg:h-11 ${
+                className={`inline-flex h-12 min-w-12 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-transform duration-200 hover:scale-[1.02] sm:gap-2 sm:px-4 sm:text-sm lg:h-11 ${
                   isLight
                     ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
                     : "bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
                 }`}
               >
                 <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden min-[360px]:inline">Bolsa</span>
+                <span className="hidden sm:inline">Bolsa</span>
                 <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-1.5 text-xs font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span

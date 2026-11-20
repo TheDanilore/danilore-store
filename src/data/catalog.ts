@@ -432,26 +432,72 @@ export const MOCK_VARIANTS: ProductVariantRow[] = [
 ];
 
 export const MOCK_PRODUCT_IMAGES: ProductImageRow[] = [
-  // Chaqueta Monolito Twill (solo vistas de la misma prenda)
+  // Chaqueta Monolito Twill (frontal, detalle 3/4 y puesta en estudio)
   { id: "img-chaq-1", product_id: "prod-chaqueta-monolito", variant_id: null, image_url: "/images/prod-chaqueta-monolito.jpg", image_alt: "Chaqueta Monolito Twill en tono carbón sobre fondo piedra", caption: "Vista frontal", sort_order: 1 },
   { id: "img-chaq-2", product_id: "prod-chaqueta-monolito", variant_id: null, image_url: "/images/prod-chaqueta-monolito-detalle.jpg", image_alt: "Chaqueta Monolito Twill vista tres cuartos con detalle de bolsillos y sarga 420 g/m²", caption: "Detalle 3/4 · Sarga 420 g/m²", sort_order: 2 },
+  { id: "img-chaq-3", product_id: "prod-chaqueta-monolito", variant_id: null, image_url: "/images/runway-look-01.jpg", image_alt: "Chaqueta Monolito Twill puesta en look completo sastrería nocturna", caption: "En lookbook · Sastrería", sort_order: 3 },
 
-  // Zapatilla Runner Arena (solo ángulos de la misma zapatilla)
+  // Zapatilla Runner Arena
   { id: "img-run-1", product_id: "prod-runner-arena", variant_id: null, image_url: "/images/prod-runner-arena.jpg", image_alt: "Zapatilla Runner Arena de gamuza beige y malla gris vista lateral", caption: "Perfil lateral", sort_order: 1 },
   { id: "img-run-2", product_id: "prod-runner-arena", variant_id: null, image_url: "/images/prod-runner-arena-angulo.jpg", image_alt: "Zapatilla Runner Arena vista tres cuartos trasera mostrando estabilizador terracota y suela", caption: "Ángulo talón y suela", sort_order: 2 },
 
-  // Bolso Lino & Cuero (mismo bolso: lino/silla, interior laptop, variante obsidiana)
+  // Bolso Lino & Cuero
   { id: "img-bol-1", product_id: "prod-bolso-lino", variant_id: "var-bol-u", image_url: "/images/prod-bolso-lino.jpg", image_alt: "Bolso estructurado de lino crudo con correas de cuero oscuro", caption: "Lino / Silla", sort_order: 1 },
   { id: "img-bol-2", product_id: "prod-bolso-lino", variant_id: null, image_url: "/images/prod-bolso-lino-detalle.jpg", image_alt: "Interior abierto del Bolso Lino & Cuero con compartimento acolchado para laptop de 14 pulgadas", caption: "Interior · Laptop 14\"", sort_order: 2 },
   { id: "img-bol-3", product_id: "prod-bolso-lino", variant_id: "var-bol-n", image_url: "/images/prod-bolso-lino-obsidiana.jpg", image_alt: "Bolso Lino & Cuero en variante Obsidiana de lona negra mate y correas negras", caption: "Variante Obsidiana", sort_order: 3 },
 
-  // Lámpara Basalto Portátil (aluminio cepillado vs basalto oscuro)
+  // Lámpara Basalto Portátil
   { id: "img-lam-1", product_id: "prod-lampara-basalto", variant_id: "var-lam-p", image_url: "/images/prod-lampara-basalto.jpg", image_alt: "Lámpara portátil de aluminio cepillado con luz cálida 2700K", caption: "Plata cepillada", sort_order: 1 },
   { id: "img-lam-2", product_id: "prod-lampara-basalto", variant_id: "var-lam-b", image_url: "/images/prod-lampara-basalto-oscuro.jpg", image_alt: "Lámpara Basalto Portátil en acabado anodizado negro mate Basalto oscuro", caption: "Basalto oscuro", sort_order: 2 },
+  { id: "img-lam-3", product_id: "prod-lampara-basalto", variant_id: null, image_url: "/images/hero-look-02.jpg", image_alt: "Lámpara Basalto Portátil ambientada sobre mesa de piedra basalto en estudio", caption: "En mesa de estudio", sort_order: 3 },
 
-  // Set Dúo Nocturno Luminoso (set 2 piezas vs set con estuche de regalo)
+  // Polera Boxy Crudo
+  { id: "img-pol-1", product_id: "prod-polera-crudo", variant_id: null, image_url: "/images/prod-polera-crudo.jpg", image_alt: "Polera boxy fit color crudo sobre fondo piedra", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-pol-2", product_id: "prod-polera-crudo", variant_id: null, image_url: "/images/runway-look-02.jpg", image_alt: "Polera Boxy Crudo puesta en look de estudio combinado con denim lavado", caption: "Calce puesto · Look 02", sort_order: 2 },
+  { id: "img-pol-3", product_id: "prod-polera-crudo", variant_id: null, image_url: "/images/hero-stand-perchero.jpg", image_alt: "Polera Boxy Crudo exhibida junto a Chaqueta Monolito en perchero de estudio", caption: "En perchero", sort_order: 3 },
+
+  // Bota Vértice Cuero
+  { id: "img-bot-1", product_id: "prod-bota-vertice", variant_id: null, image_url: "/images/prod-bota-vertice.jpg", image_alt: "Botín Chelsea negro mate con suela robusta de perfil", caption: "Perfil lateral", sort_order: 1 },
+  { id: "img-bot-2", product_id: "prod-bota-vertice", variant_id: null, image_url: "/images/prod-bota-vertice-angulo.jpg", image_alt: "Par de Botas Vértice Cuero en ángulo tres cuartos trasero mostrando talón y suela dentada", caption: "Par · Ángulo 3/4 y suela", sort_order: 2 },
+
+  // Gafas Ónix Acetato
+  { id: "img-gaf-1", product_id: "prod-gafas-onix", variant_id: null, image_url: "/images/prod-gafas-onix.jpg", image_alt: "Lentes de sol negros mate en acetato grueso", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-gaf-2", product_id: "prod-gafas-onix", variant_id: null, image_url: "/images/prod-gafas-onix-rostro.jpg", image_alt: "Gafas Ónix Acetato puestas sobre rostro en primer plano con luz natural de estudio", caption: "Puestas en rostro", sort_order: 2 },
+  { id: "img-gaf-3", product_id: "prod-gafas-onix", variant_id: null, image_url: "/images/hero-look-02.jpg", image_alt: "Gafas Ónix Acetato exhibidas sobre mesa de basalto junto a lámpara de estudio", caption: "En mesa basalto", sort_order: 3 },
+
+  // Vasija Cerámica Ahumada
+  { id: "img-vas-1", product_id: "prod-vaso-ceramica", variant_id: null, image_url: "/images/prod-vaso-ceramica.jpg", image_alt: "Garrafa y vaso de cerámica artesanal en arcilla y esmalte oscuro", caption: "Set 2 piezas", sort_order: 1 },
+  { id: "img-vas-2", product_id: "prod-vaso-ceramica", variant_id: null, image_url: "/images/hero-look-02.jpg", image_alt: "Vasija Cerámica Ahumada ambientada sobre mesa de estudio en piedra basalto", caption: "Ambientación en estudio", sort_order: 2 },
+
+  // Pulsera Cadena Cubana 7 mm (estudio, en muñeca de persona y en caja regalo)
+  { id: "img-pul-1", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon.jpg", image_alt: "Pulsera de eslabón cubano plateado de 7 mm en acero inoxidable sobre piedra travertino", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-pul-2", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon-muneca.jpg", image_alt: "Pulsera Cadena Cubana 7 mm puesta en la muñeca de una persona junto a puño de camisa cruda", caption: "En muñeca", sort_order: 2 },
+  { id: "img-pul-3", product_id: "prod-pulsera-eslabon", variant_id: null, image_url: "/images/prod-pulsera-eslabon-caja.jpg", image_alt: "Pulsera Cadena Cubana 7 mm presentada dentro de su estuche rígido negro mate", caption: "En caja rígida", sort_order: 3 },
+
+  // Set Dúo Nocturno Luminoso (set 2 piezas, en muñecas de dos personas, con estuche y brillo nocturno)
   { id: "img-duo-1", product_id: "prod-pulseras-furia-duo", variant_id: "var-duo-set", image_url: "/images/prod-pulseras-furia-duo.jpg", image_alt: "Set de dos pulseras de cuentas negras con dijes blanco y negro y esferas luminosas celestes", caption: "Set 2 piezas", sort_order: 1 },
-  { id: "img-duo-2", product_id: "prod-pulseras-furia-duo", variant_id: "var-duo-regalo", image_url: "/images/prod-pulseras-furia-estuche.jpg", image_alt: "Set Dúo Nocturno Luminoso presentado dentro de su estuche rígido negro mate de regalo", caption: "Con estuche regalo", sort_order: 2 },
+  { id: "img-duo-2", product_id: "prod-pulseras-furia-duo", variant_id: null, image_url: "/images/prod-pulseras-furia-pareja.jpg", image_alt: "Set Dúo Nocturno Luminoso puesto en las muñecas de dos personas tomadas de la mano sobre piedra travertino", caption: "En muñecas de dos personas", sort_order: 2 },
+  { id: "img-duo-3", product_id: "prod-pulseras-furia-duo", variant_id: "var-duo-regalo", image_url: "/images/prod-pulseras-furia-estuche.jpg", image_alt: "Set Dúo Nocturno Luminoso presentado dentro de su estuche rígido negro mate de regalo", caption: "En estuche regalo", sort_order: 3 },
+  { id: "img-duo-4", product_id: "prod-pulseras-furia-duo", variant_id: null, image_url: "/images/prod-pulseras-furia-noche.jpg", image_alt: "Cuentas fotoluminiscentes del Set Dúo Nocturno brillando en cian sobre piedra oscura", caption: "Brillo en la oscuridad", sort_order: 4 },
+
+  // Runway Garments
+  { id: "img-pgraf-1", product_id: "prod-pantalon-grafito", variant_id: null, image_url: "/images/prod-pantalon-grafito.jpg", image_alt: "Pantalón sastre amplio color gris grafito con pinzas sobre fondo claro", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-pgraf-2", product_id: "prod-pantalon-grafito", variant_id: null, image_url: "/images/runway-look-01.jpg", image_alt: "Pantalón Sastre Grafito puesto en look de sastrería monocromática", caption: "Calce puesto · Look 01", sort_order: 2 },
+
+  { id: "img-den-1", product_id: "prod-denim-ceniza", variant_id: null, image_url: "/images/prod-denim-ceniza.jpg", image_alt: "Jean amplio en denim lavado color gris ceniza sobre fondo piedra", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-den-2", product_id: "prod-denim-ceniza", variant_id: null, image_url: "/images/runway-look-02.jpg", image_alt: "Denim Lavado Ceniza puesto en conjunto relajado de estudio", caption: "Calce puesto · Look 02", sort_order: 2 },
+
+  { id: "img-sob-1", product_id: "prod-sobrecamisa-arena", variant_id: null, image_url: "/images/prod-sobrecamisa-arena.jpg", image_alt: "Sobrecamisa de lino color arena con botones oscuros sobre fondo claro", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-sob-2", product_id: "prod-sobrecamisa-arena", variant_id: null, image_url: "/images/runway-look-03.jpg", image_alt: "Sobrecamisa Lino Arena puesta sobre pantalón sastre grafito", caption: "Calce puesto · Look 03", sort_order: 2 },
+
+  { id: "img-cter-1", product_id: "prod-chompa-terracota", variant_id: null, image_url: "/images/prod-chompa-terracota.jpg", image_alt: "Chompa tejida color terracota en punto acanalado sobre fondo piedra", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-cter-2", product_id: "prod-chompa-terracota", variant_id: null, image_url: "/images/runway-look-04.jpg", image_alt: "Chompa Tejida Terracota puesta en look de tejido peruano", caption: "Calce puesto · Look 04", sort_order: 2 },
+
+  { id: "img-coli-1", product_id: "prod-chompa-oliva", variant_id: null, image_url: "/images/prod-chompa-oliva.jpg", image_alt: "Chompa tejida con trenzas en verde oliva profundo sobre fondo claro", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-coli-2", product_id: "prod-chompa-oliva", variant_id: null, image_url: "/images/runway-look-05.jpg", image_alt: "Chompa Tejida Oliva puesta en capas urbanas sobre cargo ónix", caption: "Calce puesto · Look 05", sort_order: 2 },
+
+  { id: "img-pcar-1", product_id: "prod-pantalon-cargo", variant_id: null, image_url: "/images/prod-pantalon-cargo.jpg", image_alt: "Pantalón cargo ancho en tono ónix carbón sobre fondo claro", caption: "Vista estudio", sort_order: 1 },
+  { id: "img-pcar-2", product_id: "prod-pantalon-cargo", variant_id: null, image_url: "/images/runway-look-05.jpg", image_alt: "Pantalón Cargo Ónix puesto en conjunto urbano con punto trenzado", caption: "Calce puesto · Look 05", sort_order: 2 },
 ];
 
 export const MOCK_HERO_LOOKS: HeroLook[] = [
