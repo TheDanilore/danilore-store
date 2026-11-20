@@ -543,7 +543,8 @@ export function LookbookClient({
                     style={{ backgroundColor: "var(--studio-floor-shadow)" }}
                   />
 
-                  <div className="relative h-full w-full">
+                  {/* Aspect-locked 2:5 garment box so pins lock 1:1 to silhouettes across all heights */}
+                  <div className="relative aspect-[2/5] h-full max-w-full">
                     <Image
                       src={look.image_url}
                       alt={look.image_alt}
@@ -555,53 +556,53 @@ export function LookbookClient({
                       quality={92}
                       className="pointer-events-none object-contain object-bottom drop-shadow-[0_8px_20px_rgba(0,0,0,0.06)] select-none"
                     />
-                  </div>
 
-                  {/* Hotspot Pins on Active Focused Look */}
-                  {isCenter &&
-                    look.pins.map((pin, pinIdx) => {
-                      const isHighlighted = activePinIndex === pinIdx;
-                      return (
-                        <button
-                          key={pin.id}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedPinIndex(pinIdx);
-                            setHoveredPinIndex(-1);
-                          }}
-                          onMouseEnter={() => setHoveredPinIndex(pinIdx)}
-                          onMouseLeave={() => setHoveredPinIndex(-1)}
-                          aria-label={`Resaltar pieza ${pin.number}: ${pin.spot_label}`}
-                          style={{
-                            left: `${pin.x_percent}%`,
-                            top: `${pin.y_percent}%`,
-                            transitionDelay: isFocused
-                              ? `${0.25 + pinIdx * 0.12}s`
-                              : "0s",
-                          }}
-                          className={`group absolute z-20 -mt-4 -ml-4 grid h-8 w-8 cursor-pointer touch-manipulation place-items-center rounded-full font-mono text-xs font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-12 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] ${
-                            isFocused ? "scale-100" : "pointer-events-none scale-0"
-                          } ${
-                            isHighlighted
-                              ? "lookbook-pin-active-shadow bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                              : "border border-black/20 bg-[var(--pin-bg)] text-[var(--pin-ink)] shadow-[0_0_0_5px_var(--pin-halo),0_4px_14px_rgba(0,0,0,0.35)]"
-                          }`}
-                        >
-                          {!prefersReducedMotion && isFocused && (
-                            <span
-                              aria-hidden="true"
-                              className={`pointer-events-none absolute -inset-2 rounded-full border transition-opacity duration-300 ${
-                                isHighlighted
-                                  ? "animate-ping border-[var(--color-cta-primary)] opacity-75"
-                                  : "border-[var(--text-primary)]/30 opacity-0 group-hover:opacity-100"
-                              }`}
-                            />
-                          )}
-                          <span className="relative z-10">{pin.number}</span>
-                        </button>
-                      );
-                    })}
+                    {/* Hotspot Pins on Active Focused Look */}
+                    {isCenter &&
+                      look.pins.map((pin, pinIdx) => {
+                        const isHighlighted = activePinIndex === pinIdx;
+                        return (
+                          <button
+                            key={pin.id}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedPinIndex(pinIdx);
+                              setHoveredPinIndex(-1);
+                            }}
+                            onMouseEnter={() => setHoveredPinIndex(pinIdx)}
+                            onMouseLeave={() => setHoveredPinIndex(-1)}
+                            aria-label={`Resaltar pieza ${pin.number}: ${pin.spot_label}`}
+                            style={{
+                              left: `${pin.x_percent}%`,
+                              top: `${pin.y_percent}%`,
+                              transitionDelay: isFocused
+                                ? `${0.25 + pinIdx * 0.12}s`
+                                : "0s",
+                            }}
+                            className={`group absolute z-20 -mt-4 -ml-4 grid h-8 w-8 cursor-pointer touch-manipulation place-items-center rounded-full font-mono text-xs font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-12 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] ${
+                              isFocused ? "scale-100" : "pointer-events-none scale-0"
+                            } ${
+                              isHighlighted
+                                ? "lookbook-pin-active-shadow bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                                : "border border-black/20 bg-[var(--pin-bg)] text-[var(--pin-ink)] shadow-[0_0_0_5px_var(--pin-halo),0_4px_14px_rgba(0,0,0,0.35)]"
+                            }`}
+                          >
+                            {!prefersReducedMotion && isFocused && (
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute -inset-2 rounded-full border transition-opacity duration-300 ${
+                                  isHighlighted
+                                    ? "animate-ping border-[var(--color-cta-primary)] opacity-75"
+                                    : "border-[var(--text-primary)]/30 opacity-0 group-hover:opacity-100"
+                                }`}
+                              />
+                            )}
+                            <span className="relative z-10">{pin.number}</span>
+                          </button>
+                        );
+                      })}
+                  </div>
                 </div>
 
                 {/* Subtle Model Tag in Carousel Mode */}
