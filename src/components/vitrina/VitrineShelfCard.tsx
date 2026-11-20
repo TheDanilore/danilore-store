@@ -36,8 +36,8 @@ export function VitrineShelfCard({
     product.variants.every((variant) => variant.stock <= 0);
 
   return (
-    <li className="flex flex-col">
-      <article className="group flex h-full flex-col">
+    <li className="flex min-w-0 flex-col">
+      <article className="group flex h-full min-w-0 flex-col">
         <div className="relative">
           <button
             type="button"
@@ -131,7 +131,7 @@ export function VitrineShelfCard({
             <h2 className="font-display text-sm leading-snug font-semibold text-[var(--text-on-dark)]">
               <Link
                 href={`/producto/${product.slug}`}
-                className="line-clamp-2 transition-colors hover:text-[var(--text-accent-on-dark)] hover:underline"
+                className="line-clamp-2 inline-block py-0.5 transition-colors hover:text-[var(--text-accent-on-dark)] hover:underline"
               >
                 {product.name}
               </Link>

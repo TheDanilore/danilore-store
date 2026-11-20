@@ -9,16 +9,20 @@ export const metadata: Metadata = {
 };
 
 interface VitrinaPageProps {
-  searchParams: Promise<{ categoria?: string }>;
+  searchParams: Promise<{ categoria?: string; pieza?: string }>;
 }
 
 export default async function VitrinaPage({ searchParams }: VitrinaPageProps) {
-  const [{ categoria }, data] = await Promise.all([
+  const [{ categoria, pieza }, data] = await Promise.all([
     searchParams,
     getStorefrontBootstrap(),
   ]);
 
   return (
-    <VitrinaShowcaseClient initialData={data} initialCategory={categoria} />
+    <VitrinaShowcaseClient
+      initialData={data}
+      initialCategory={categoria}
+      initialPiece={pieza}
+    />
   );
 }

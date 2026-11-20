@@ -29,9 +29,9 @@ export function SizeGuideBox({ product, tone = "dark" }: SizeGuideBoxProps) {
     tone === "dark" ? "border-white/8" : "border-[var(--border-subtle)]";
 
   return (
-    <details className={`group mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${wrapperClass}`}>
+    <details className={`group mt-3 rounded-xl border px-3.5 py-1.5 text-xs ${wrapperClass}`}>
       <summary
-        className={`flex cursor-pointer list-none items-center justify-between gap-2 font-semibold ${titleClass} [&::-webkit-details-marker]:hidden`}
+        className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold ${titleClass} [&::-webkit-details-marker]:hidden`}
       >
         <span className="inline-flex items-center gap-2">
           <Ruler

@@ -1,6 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  type PanInfo,
+} from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
@@ -40,6 +45,7 @@ export function AdaptiveSheet({
   const isTabletOrDesktop = useMediaQuery("(min-width: 768px)", true);
   const { prefersReducedMotion } = usePointerCapabilities();
   const containerRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
 
   useDialogAccessibility(isOpen, onClose, containerRef);
 
@@ -121,6 +127,8 @@ export function AdaptiveSheet({
               ease: EASE_OUT_EXPO,
             }}
             drag={isBottomSheet && !prefersReducedMotion ? "y" : false}
+            dragControls={dragControls}
+            dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.45 }}
             onDragEnd={isBottomSheet ? handleDragEnd : undefined}
@@ -129,7 +137,12 @@ export function AdaptiveSheet({
             {isBottomSheet ? (
               <div
                 aria-hidden="true"
-                className="flex shrink-0 cursor-grab justify-center pt-2.5 pb-1 active:cursor-grabbing"
+                onPointerDown={(e) => {
+                  if (!prefersReducedMotion) {
+                    dragControls.start(e);
+                  }
+                }}
+                className="flex shrink-0 touch-none cursor-grab justify-center pt-2.5 pb-1.5 active:cursor-grabbing"
               >
                 <span className="h-1.5 w-11 rounded-full bg-current/25" />
               </div>

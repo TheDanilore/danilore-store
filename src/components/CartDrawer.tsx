@@ -128,7 +128,7 @@ export function CartDrawer() {
       maxWidthClass="max-w-md"
       ariaLabelledBy="bag-drawer-title"
       surfaceClassName="bg-[var(--surface-page)] text-[var(--text-primary)]"
-      zIndexClass="z-50"
+      zIndexClass="z-[60]"
     >
       <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden md:h-dvh">
         <div role="status" aria-live="polite" className="sr-only">

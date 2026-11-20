@@ -3,7 +3,16 @@
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { lazy, Suspense, useMemo, useState, useTransition } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { Navbar } from "@/components/Navbar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { VitrineShelfCard } from "@/components/vitrina/VitrineShelfCard";
@@ -20,6 +29,7 @@ const VitrineInspectSheet = lazy(() =>
 interface VitrinaShowcaseClientProps {
   initialData: StorefrontBootstrap;
   initialCategory?: string;
+  initialPiece?: string;
 }
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
@@ -27,10 +37,12 @@ const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 export function VitrinaShowcaseClient({
   initialData,
   initialCategory,
+  initialPiece,
 }: VitrinaShowcaseClientProps) {
   const { categories, products } = initialData;
   const { prefersReducedMotion } = usePointerCapabilities();
   const { items, openDrawer } = useCart();
+  const categoryTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const validInitialCategory = useMemo<CategorySlug | "all">(() => {
     if (!initialCategory) return "all";
@@ -38,11 +50,23 @@ export function VitrinaShowcaseClient({
     return match ? match.slug : "all";
   }, [categories, initialCategory]);
 
+  const validInitialPieceId = useMemo<string | null>(() => {
+    if (!initialPiece) return null;
+    const match = products.find(
+      (p) => p.slug === initialPiece || p.id === initialPiece
+    );
+    return match ? match.id : null;
+  }, [initialPiece, products]);
+
   const [activeCategory, setActiveCategory] = useState<CategorySlug | "all">(
     validInitialCategory
   );
-  const [zoomedProductId, setZoomedProductId] = useState<string | null>(null);
-  const [hasOpenedInspect, setHasOpenedInspect] = useState(false);
+  const [zoomedProductId, setZoomedProductId] = useState<string | null>(
+    validInitialPieceId
+  );
+  const [hasOpenedInspect, setHasOpenedInspect] = useState(
+    Boolean(validInitialPieceId)
+  );
   const [isPending, startTransition] = useTransition();
 
   const filteredProducts = useMemo(() => {
@@ -55,16 +79,94 @@ export function VitrinaShowcaseClient({
       .filter((line) => line.product.id === productId)
       .reduce((acc, line) => acc + line.quantity, 0);
 
+  const syncUrlParams = useCallback(
+    (
+      nextCat: CategorySlug | "all",
+      nextProductId: string | null,
+      historyMode: "push" | "replace"
+    ) => {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      if (nextCat === "all") url.searchParams.delete("categoria");
+      else url.searchParams.set("categoria", nextCat);
+
+      const matched = nextProductId
+        ? products.find((p) => p.id === nextProductId)
+        : null;
+      if (matched) url.searchParams.set("pieza", matched.slug);
+      else url.searchParams.delete("pieza");
+
+      const target = `${url.pathname}${url.search}${url.hash}`;
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (target !== current) {
+        if (historyMode === "push") {
+          window.history.pushState(null, "", target);
+        } else {
+          window.history.replaceState(null, "", target);
+        }
+      }
+    },
+    [products]
+  );
+
+  // Sync browser Back/Forward gestures cleanly so mobile Back closes open sheet
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const rawCat = params.get("categoria");
+      const matchedCat = categories.find((c) => c.slug === rawCat);
+      setActiveCategory(matchedCat ? matchedCat.slug : "all");
+
+      const rawPiece = params.get("pieza");
+      if (rawPiece) {
+        const matchedProduct = products.find(
+          (p) => p.slug === rawPiece || p.id === rawPiece
+        );
+        if (matchedProduct) {
+          setHasOpenedInspect(true);
+          setZoomedProductId(matchedProduct.id);
+          return;
+        }
+      }
+      setZoomedProductId(null);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [categories, products]);
+
+  // Keep active category chip centered in horizontal mobile tablist
+  useEffect(() => {
+    const activeTab = categoryTabRefs.current[activeCategory];
+    if (!activeTab) return;
+    activeTab.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeCategory, prefersReducedMotion]);
+
   const handleSelectCategory = (nextCat: CategorySlug | "all") => {
     startTransition(() => {
       setActiveCategory(nextCat);
+      setZoomedProductId(null);
     });
+    syncUrlParams(nextCat, null, "push");
   };
 
   const handleInspectProduct = (productId: string) => {
     setHasOpenedInspect(true);
     setZoomedProductId(productId);
+    syncUrlParams(activeCategory, productId, "push");
   };
+
+  const handleSelectSheetProductId = useCallback(
+    (nextId: string | null) => {
+      setZoomedProductId(nextId);
+      syncUrlParams(activeCategory, nextId, "replace");
+    },
+    [activeCategory, syncUrlParams]
+  );
 
   return (
     <div
@@ -106,6 +208,9 @@ export function VitrinaShowcaseClient({
                 className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden rounded-full border border-[var(--border-on-dark)] bg-[var(--surface-obsidian-elevated)] p-1 pr-8 sm:pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 <button
+                  ref={(el) => {
+                    categoryTabRefs.current.all = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={activeCategory === "all"}
@@ -135,6 +240,9 @@ export function VitrinaShowcaseClient({
                   const isActive = activeCategory === cat.slug;
                   return (
                     <button
+                      ref={(el) => {
+                        categoryTabRefs.current[cat.slug] = el;
+                      }}
                       key={cat.id}
                       type="button"
                       role="tab"
@@ -195,8 +303,8 @@ export function VitrinaShowcaseClient({
                 No hay piezas exhibidas en esta categoría en este momento.
               </p>
               <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted-on-dark)]">
-                Vuelve a toda la vitrina o explora las 16 piezas del catálogo
-                completo.
+                Vuelve a toda la vitrina o explora las {products.length} piezas
+                del catálogo completo.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button
@@ -238,7 +346,7 @@ export function VitrinaShowcaseClient({
           <VitrineInspectSheet
             products={filteredProducts}
             zoomedProductId={zoomedProductId}
-            onSelectProductId={setZoomedProductId}
+            onSelectProductId={handleSelectSheetProductId}
           />
         </Suspense>
       ) : null}

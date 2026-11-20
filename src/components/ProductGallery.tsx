@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
@@ -23,6 +23,8 @@ interface ProductGalleryProps {
   sizes?: string;
   /** True only when rendered above the fold as the primary LCP visual (e.g. PDP). */
   isPrimaryAboveFold?: boolean;
+  /** Renders decorative amber hairline below main gallery container. */
+  showShelfLine?: boolean;
   /** Enables silent global ArrowLeft/ArrowRight navigation when no modal/input is active. */
   enableGlobalHotkeys?: boolean;
 }
@@ -36,10 +38,12 @@ export function ProductGallery({
   layoutId,
   sizes = "(max-width: 1024px) 100vw, 560px",
   isPrimaryAboveFold = false,
+  showShelfLine = true,
   enableGlobalHotkeys = false,
 }: ProductGalleryProps) {
   const { prefersReducedMotion } = usePointerCapabilities();
   const normalizedVariantId = selectedVariantId ?? null;
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [manualSelection, setManualSelection] = useState<{
     variantId: string | null;
@@ -107,18 +111,38 @@ export function ProductGallery({
   return (
     <div
       role="region"
+      data-gallery-region="true"
       aria-label="Galería de imágenes del producto"
       onKeyDown={(e) => {
         if (lightboxOpen || total <= 1) return;
         if (e.key === "ArrowLeft") {
           e.preventDefault();
+          e.stopPropagation();
           goTo(safeIndex - 1);
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
+          e.stopPropagation();
           goTo(safeIndex + 1);
         }
       }}
-      className="w-full"
+      onTouchStart={(e) => {
+        if (total <= 1 || e.touches.length !== 1) return;
+        touchStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+        };
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        if (!start || total <= 1 || e.changedTouches.length !== 1) return;
+        const deltaX = e.changedTouches[0].clientX - start.x;
+        const deltaY = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          goTo(deltaX < 0 ? safeIndex + 1 : safeIndex - 1);
+        }
+      }}
+      className="min-w-0 w-full"
     >
       <motion.div
         layoutId={prefersReducedMotion ? undefined : layoutId}
@@ -139,7 +163,6 @@ export function ProductGallery({
               alt={activeImage.image_alt}
               fill
               preload={shouldPreloadMain}
-              loading={shouldPreloadMain ? undefined : "lazy"}
               decoding="async"
               quality={90}
               sizes={sizes}
@@ -148,14 +171,13 @@ export function ProductGallery({
           </motion.div>
         </AnimatePresence>
 
-        {/* Full-image click target to open Lightbox Zoom */}
+        {/* Pointer/touch click target to open Lightbox Zoom (keyboard uses top-right button cleanly once) */}
         <button
           type="button"
+          tabIndex={-1}
+          aria-hidden="true"
           onClick={openLightbox}
-          aria-label={`Ampliar imagen${
-            activeImage.caption ? `: ${activeImage.caption}` : ""
-          }`}
-          className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--color-cta-primary)]"
+          className="absolute inset-0 z-10 cursor-zoom-in"
         />
 
         {badge ? (
@@ -217,10 +239,12 @@ export function ProductGallery({
         ) : null}
       </motion.div>
 
-      <div
-        aria-hidden="true"
-        className="mx-10 mt-2 h-0.5 rounded-full bg-[var(--color-cta-primary)]/80"
-      />
+      {showShelfLine ? (
+        <div
+          aria-hidden="true"
+          className="mx-10 mt-2 h-0.5 rounded-full bg-[var(--color-cta-primary)]/80"
+        />
+      ) : null}
 
       {total > 1 ? (
         <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
