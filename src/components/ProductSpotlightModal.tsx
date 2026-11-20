@@ -137,7 +137,7 @@ function SpotlightSheetContent({
   };
 
   return (
-    <div className="flex max-h-[86dvh] flex-col overflow-hidden md:max-h-[90dvh]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
       </div>

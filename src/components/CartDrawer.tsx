@@ -130,7 +130,7 @@ export function CartDrawer() {
       surfaceClassName="bg-[var(--surface-page)] text-[var(--text-primary)]"
       zIndexClass="z-50"
     >
-      <div className="flex max-h-[86dvh] flex-1 flex-col justify-between overflow-hidden md:h-dvh md:max-h-none">
+      <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden md:h-dvh">
         <div role="status" aria-live="polite" className="sr-only">
           {liveStatus || `Bolsa con ${bagCountLabel}.`}
         </div>
@@ -291,7 +291,7 @@ export function CartDrawer() {
                                       );
                                     }
                                   }}
-                                  className="min-h-12 w-full min-w-0 max-w-full cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)]/70 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] lg:min-h-10"
+                                  className="min-h-12 w-full min-w-0 max-w-full cursor-pointer rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/70 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] lg:min-h-10"
                                 >
                                   {item.product.variants.map((v) => (
                                     <option

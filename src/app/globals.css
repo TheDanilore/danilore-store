@@ -33,10 +33,10 @@
   --surface-shelf-ledge: #d8d3c9;
   --studio-floor-shadow: rgba(0, 0, 0, 0.16);
   --pin-halo: rgba(243, 241, 237, 0.55);
-  --surface-pill-dark: rgba(17, 17, 19, 0.92);
-  --surface-pill-dark-blur: rgba(17, 17, 19, 0.78);
-  --surface-pill-light: rgba(243, 241, 237, 0.96);
-  --surface-pill-light-blur: rgba(243, 241, 237, 0.88);
+  --surface-pill-dark: rgba(17, 17, 19, 0.96);
+  --surface-pill-dark-blur: rgba(17, 17, 19, 0.94);
+  --surface-pill-light: rgba(243, 241, 237, 0.97);
+  --surface-pill-light-blur: rgba(243, 241, 237, 0.94);
   --surface-scrim: rgba(17, 17, 19, 0.65);
 
   /* Ink / Text tokens (WCAG AA compliant) */
@@ -88,10 +88,10 @@
   --surface-shelf-ledge: #323238;
   --studio-floor-shadow: rgba(200, 122, 75, 0.16);
   --pin-halo: rgba(21, 21, 24, 0.68);
-  --surface-pill-dark: rgba(9, 9, 11, 0.94);
-  --surface-pill-dark-blur: rgba(9, 9, 11, 0.84);
-  --surface-pill-light: rgba(30, 30, 34, 0.96);
-  --surface-pill-light-blur: rgba(30, 30, 34, 0.88);
+  --surface-pill-dark: rgba(9, 9, 11, 0.97);
+  --surface-pill-dark-blur: rgba(9, 9, 11, 0.95);
+  --surface-pill-light: rgba(30, 30, 34, 0.97);
+  --surface-pill-light-blur: rgba(30, 30, 34, 0.94);
   --surface-scrim: rgba(0, 0, 0, 0.74);
   --text-primary: #f5f3ee;
   --text-secondary: #b8b3aa;
@@ -248,4 +248,30 @@ input[type="search"]::-webkit-search-results-decoration {
   .skeleton-shimmer {
     animation: none;
   }
+}
+
+/* Illuminated Vitrine stage glow derived strictly from design tokens */
+.vitrine-ambient-spill {
+  background: radial-gradient(
+    ellipse 75% 42% at 50% 0%,
+    color-mix(in srgb, var(--color-cta-primary) 14%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.vitrine-stage-spill {
+  background: radial-gradient(
+    circle at 50% 56%,
+    color-mix(in srgb, var(--color-cta-primary) 18%, transparent) 0%,
+    transparent 55%
+  );
+}
+
+.vitrine-shelf-glow {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-cta-primary) 72%, transparent),
+    color-mix(in srgb, var(--color-cta-primary) 24%, transparent),
+    transparent
+  );
 }

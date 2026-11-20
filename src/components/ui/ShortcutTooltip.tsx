@@ -80,7 +80,15 @@ export function ShortcutTooltip({
           origMouseLeave?.(e);
         },
         onFocus: (e: FocusEvent<HTMLElement>) => {
-          show(e.currentTarget);
+          let isFocusVisible = false;
+          try {
+            isFocusVisible = e.currentTarget.matches(":focus-visible");
+          } catch {
+            isFocusVisible = false;
+          }
+          if (isFocusVisible) {
+            show(e.currentTarget);
+          }
           origFocus?.(e);
         },
         onBlur: (e: FocusEvent<HTMLElement>) => {

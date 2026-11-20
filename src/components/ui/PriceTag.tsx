@@ -39,17 +39,23 @@ export function PriceTag({
       ? "text-[var(--text-muted-on-dark)]"
       : "text-[var(--text-secondary)]";
 
+  const stackDiscountCompact = hasDiscount && size === "sm" && align === "right";
+
   return (
     <div
-      className={`flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums ${
-        align === "right" ? "justify-end text-right" : ""
-      }`}
+      className={
+        stackDiscountCompact
+          ? "flex flex-col items-end gap-0.5 text-right tabular-nums"
+          : `flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums ${
+              align === "right" ? "justify-end text-right" : ""
+            }`
+      }
     >
-      <span className={`${primaryClass} ${inkPrimary}`}>
+      <span className={`whitespace-nowrap ${primaryClass} ${inkPrimary}`}>
         {formatPEN(priceCents)}
       </span>
       {hasDiscount ? (
-        <>
+        <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
           <span className={`text-xs line-through ${inkMuted}`}>
             {formatPEN(compareAtCents!)}
           </span>
@@ -63,7 +69,7 @@ export function PriceTag({
           >
             −{discountPct}%
           </span>
-        </>
+        </span>
       ) : null}
     </div>
   );

@@ -9,6 +9,7 @@ import { PriceTag } from "@/components/ui/PriceTag";
 import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
+import { formatVariantDisplayLabel } from "@/lib/format";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
 interface ProductCardProps {
@@ -110,8 +111,11 @@ export function ProductCard({
     }
   };
 
+  const activeVariantLabel = selectedVariant
+    ? formatVariantDisplayLabel(selectedVariant, product.variants)
+    : "";
   const showVariantInCta =
-    product.variants.length > 1 && selectedVariant && selectedVariant.label;
+    product.variants.length > 1 && Boolean(activeVariantLabel);
 
   return (
     <motion.article
@@ -326,45 +330,45 @@ export function ProductCard({
                 isOutOfStock || isAtStockLimit ? undefined : { scale: 0.96 }
               }
               transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-              aria-label={
-                isOutOfStock
-                  ? `${product.name} agotado`
-                  : isAtStockLimit
-                    ? `Stock máximo alcanzado para ${product.name}`
-                    : `Agregar ${product.name}${showVariantInCta ? ` (${selectedVariant.label})` : ""} a la bolsa`
-              }
-              className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 lg:min-h-11 ${
-                isOutOfStock || isAtStockLimit
-                  ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)]"
-                  : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
-              }`}
-            >
-              {isAtStockLimit ? (
-                <span className="tabular-nums">
-                  Máx. {selectedVariant?.stock ?? 0} en bolsa
-                </span>
-              ) : (
-                <>
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {showVariantInCta
-                      ? `Agregar · ${selectedVariant.label}`
-                      : "Agregar"}
+                aria-label={
+                  isOutOfStock
+                    ? `${product.name} agotado`
+                    : isAtStockLimit
+                      ? `Stock máximo alcanzado para ${product.name}`
+                      : `Agregar ${product.name}${showVariantInCta ? ` (${activeVariantLabel})` : ""} a la bolsa`
+                }
+                className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 lg:min-h-11 ${
+                  isOutOfStock || isAtStockLimit
+                    ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)]"
+                    : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
+                }`}
+              >
+                {isAtStockLimit ? (
+                  <span className="tabular-nums">
+                    Máx. {selectedVariant?.stock ?? 0} en bolsa
                   </span>
-                </>
-              )}
-            </motion.button>
-          )}
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {showVariantInCta
+                        ? `Agregar · ${activeVariantLabel}`
+                        : "Agregar"}
+                    </span>
+                  </>
+                )}
+              </motion.button>
+            )}
+          </div>
         </div>
-      </div>
 
-      <span className="sr-only" role="status" aria-live="polite">
-        {isAtStockLimit
-          ? `Alcanzaste el máximo disponible de ${product.name} (${selectedVariant?.stock ?? 0}) en tu bolsa.`
-          : addedFeedback
-            ? `${product.name}${selectedVariant ? ` (${selectedVariant.label})` : ""} agregado a tu bolsa.`
-            : ""}
-      </span>
+        <span className="sr-only" role="status" aria-live="polite">
+          {isAtStockLimit
+            ? `Alcanzaste el máximo disponible de ${product.name} (${selectedVariant?.stock ?? 0}) en tu bolsa.`
+            : addedFeedback
+              ? `${product.name}${activeVariantLabel ? ` (${activeVariantLabel})` : ""} agregado a tu bolsa.`
+              : ""}
+        </span>
     </motion.article>
   );
 }

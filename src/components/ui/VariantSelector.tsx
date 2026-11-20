@@ -1,5 +1,6 @@
 "use client";
 
+import { formatVariantDisplayLabel } from "@/lib/format";
 import type { ProductVariantRow } from "@/types/database";
 
 interface VariantSelectorProps {
@@ -37,6 +38,7 @@ export function VariantSelector({
       {visibleVariants.map((variant) => {
         const isSelected = variant.id === selectedVariant?.id;
         const soldOut = variant.stock <= 0;
+        const displayLabel = formatVariantDisplayLabel(variant, variants);
 
         const baseStyle =
           tone === "dark"
@@ -57,7 +59,7 @@ export function VariantSelector({
             type="button"
             onClick={() => onSelect(variant)}
             aria-pressed={isSelected}
-            aria-label={`Seleccionar variante ${variant.label} (${variant.color_name})${
+            aria-label={`Seleccionar variante ${displayLabel} (${variant.color_name})${
               soldOut ? " — Agotado" : ""
             }`}
             className={`relative inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 lg:min-h-10 lg:px-3 ${baseStyle}`}
@@ -67,15 +69,15 @@ export function VariantSelector({
               className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
                 isSelected
                   ? tone === "dark"
-                    ? "border-black/25"
-                    : "border-white/35"
+                    ? "border-black/35 ring-1 ring-black/15"
+                    : "border-white/75 ring-1 ring-white/30"
                   : tone === "dark"
-                    ? "border-white/35"
-                    : "border-black/20"
+                    ? "border-white/55"
+                    : "border-black/25"
               }`}
               style={{ backgroundColor: variant.color_hex }}
             />
-            <span>{variant.label}</span>
+            <span>{displayLabel}</span>
           </button>
         );
       })}

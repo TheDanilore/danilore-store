@@ -425,6 +425,7 @@ export function CatalogClient({
                 <span className="sr-only">Ordenar catálogo</span>
                 <select
                   id="desktop-catalog-sort"
+                  name="desktop_catalog_sort"
                   value={sortBy}
                   onChange={(e) =>
                     startTransition(() =>
@@ -510,8 +511,8 @@ export function CatalogClient({
         ariaLabel="Filtrar y ordenar catálogo"
         surfaceClassName="bg-[var(--surface-page)] text-[var(--text-primary)]"
       >
-        <div className="safe-bottom-pad flex max-h-[82dvh] flex-col overflow-y-auto px-5 pt-2 pb-5">
-          <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3">
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
               Filtros y orden
             </h2>
@@ -525,34 +526,38 @@ export function CatalogClient({
             </button>
           </div>
 
-          <CatalogFiltersPanel
-            categories={categories}
-            activeCategory={activeCategory}
-            countsBySlug={countsBySlug}
-            onlyInStock={onlyInStock}
-            onlyDiscounted={onlyDiscounted}
-            sortBy={sortBy}
-            activeFiltersCount={activeFiltersCount}
-            onSelectCategory={handleSelectCategory}
-            onToggleInStock={() =>
-              startTransition(() => setOnlyInStock((v) => !v))
-            }
-            onToggleDiscounted={() =>
-              startTransition(() => setOnlyDiscounted((v) => !v))
-            }
-            onChangeSort={(s) => startTransition(() => setSortBy(s))}
-            onReset={handleResetFilters}
-            showSortInPanel
-          />
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+            <CatalogFiltersPanel
+              categories={categories}
+              activeCategory={activeCategory}
+              countsBySlug={countsBySlug}
+              onlyInStock={onlyInStock}
+              onlyDiscounted={onlyDiscounted}
+              sortBy={sortBy}
+              activeFiltersCount={activeFiltersCount}
+              onSelectCategory={handleSelectCategory}
+              onToggleInStock={() =>
+                startTransition(() => setOnlyInStock((v) => !v))
+              }
+              onToggleDiscounted={() =>
+                startTransition(() => setOnlyDiscounted((v) => !v))
+              }
+              onChangeSort={(s) => startTransition(() => setSortBy(s))}
+              onReset={handleResetFilters}
+              showSortInPanel
+            />
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setIsFilterSheetOpen(false)}
-            className="mt-6 inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-5 text-sm font-semibold text-[var(--color-cta-primary-ink)]"
-          >
-            Ver {filteredProducts.length}{" "}
-            {filteredProducts.length === 1 ? "pieza" : "piezas"}
-          </button>
+          <div className="safe-bottom-pad shrink-0 border-t border-[var(--border-subtle)] bg-[var(--surface-page)] px-5 pt-3">
+            <button
+              type="button"
+              onClick={() => setIsFilterSheetOpen(false)}
+              className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-5 text-sm font-semibold text-[var(--color-cta-primary-ink)]"
+            >
+              Ver {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "pieza" : "piezas"}
+            </button>
+          </div>
         </div>
       </AdaptiveSheet>
 
@@ -693,6 +698,7 @@ function CatalogFiltersPanel({
           </label>
           <select
             id="sheet-catalog-sort"
+            name="sheet_catalog_sort"
             value={sortBy}
             onChange={(e) => onChangeSort(e.target.value as SortOption)}
             className="min-h-12 w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-page)] px-3.5 text-xs font-semibold text-[var(--text-primary)]"

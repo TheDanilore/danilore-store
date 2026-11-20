@@ -14,7 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
-import { formatPEN } from "@/lib/format";
+import { formatPEN, formatVariantDisplayLabel } from "@/lib/format";
 import type {
   HeroLook,
   ProductVariantRow,
@@ -690,6 +690,7 @@ export function HeroStage({
                           </span>
                           <select
                             id="hero-dock-variant"
+                            name={`hero_dock_variant_${activeProduct.id}`}
                             value={activeVariant?.id ?? ""}
                             onChange={(e) => {
                               const nextVar = activeProduct.variants.find(
@@ -710,7 +711,10 @@ export function HeroStage({
                                 value={v.id}
                                 disabled={v.stock <= 0}
                               >
-                                {v.label}
+                                {formatVariantDisplayLabel(
+                                  v,
+                                  activeProduct.variants
+                                )}
                                 {v.stock <= 0 ? " (Agotado)" : ""}
                               </option>
                             ))}
