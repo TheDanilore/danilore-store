@@ -20,9 +20,10 @@ const CART_STORAGE_KEY = "danilore-store-cart-v1";
 
 interface StoredCart {
   items: CartItem[];
+  orderNote?: string;
 }
 
-const EMPTY_CART: StoredCart = { items: [] };
+const EMPTY_CART: StoredCart = { items: [], orderNote: "" };
 const listeners = new Set<() => void>();
 let cachedRaw: string | null = null;
 let cachedSnapshot: StoredCart = EMPTY_CART;
@@ -44,6 +45,7 @@ function readCartSnapshot(): StoredCart {
             (i) => i?.product?.id && i?.variant?.id && i.quantity > 0
           )
         : [],
+      orderNote: typeof parsed.orderNote === "string" ? parsed.orderNote : "",
     };
     return cachedSnapshot;
   } catch {
@@ -91,6 +93,8 @@ export interface AddBundleResult {
 
 interface CartContextValue {
   items: CartItem[];
+  orderNote: string;
+  setOrderNote: (note: string) => void;
   totalCount: number;
   subtotalCents: number;
   bundleDiscountCents: number;
@@ -139,11 +143,18 @@ export function CartProvider({
   children: ReactNode;
   heroLooks?: HeroLook[];
 }) {
-  const { items } = useSyncExternalStore(
+  const { items, orderNote = "" } = useSyncExternalStore(
     subscribeCart,
     readCartSnapshot,
     () => EMPTY_CART
   );
+
+  const setOrderNote = useCallback((note: string) => {
+    writeCartSnapshot((prev) => ({
+      ...prev,
+      orderNote: note.slice(0, 160),
+    }));
+  }, []);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [lastAddedId, setLastAddedId] = useState<string | null>(null);
@@ -315,6 +326,7 @@ export function CartProvider({
 
   const updateQuantity = useCallback((variantId: string, delta: number) => {
     writeCartSnapshot((prev) => ({
+      ...prev,
       items: prev.items
         .map((item) => {
           if (item.variant.id !== variantId) return item;
@@ -332,6 +344,7 @@ export function CartProvider({
 
   const removeItem = useCallback((variantId: string) => {
     writeCartSnapshot((prev) => ({
+      ...prev,
       items: prev.items.filter((item) => item.variant.id !== variantId),
     }));
   }, []);
@@ -398,6 +411,8 @@ export function CartProvider({
   const value = useMemo<CartContextValue>(
     () => ({
       items,
+      orderNote,
+      setOrderNote,
       totalCount,
       subtotalCents,
       bundleDiscountCents,
@@ -418,6 +433,8 @@ export function CartProvider({
     }),
     [
       items,
+      orderNote,
+      setOrderNote,
       totalCount,
       subtotalCents,
       bundleDiscountCents,

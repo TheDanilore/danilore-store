@@ -31,8 +31,20 @@ export async function generateMetadata({
   }
 
   const formattedPrice = formatPEN(product.price_cents);
+  const discountPct =
+    product.compare_at_cents && product.compare_at_cents > product.price_cents
+      ? Math.round(
+          ((product.compare_at_cents - product.price_cents) /
+            product.compare_at_cents) *
+            100
+        )
+      : 0;
+
   return {
-    title: `${product.name} (${formattedPrice})`,
+    title:
+      discountPct > 0
+        ? `${product.name} (${formattedPrice} · −${discountPct}%)`
+        : `${product.name} (${formattedPrice})`,
     description: `${product.subtitle}. ${product.description}`,
     openGraph: {
       title: `${product.name} — ${formattedPrice} | Danilore Store`,
@@ -63,13 +75,45 @@ export default async function ProductPage({
   const { standLook, standCompanions, categoryPeers } =
     await getRelatedProducts(product);
 
+  const totalStock = product.variants.reduce(
+    (sum, v) => sum + Math.max(0, v.stock),
+    0
+  );
+
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: product.gallery.map((g) => g.image_url),
+    category: product.category.name,
+    material: product.material,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "PEN",
+      price: (product.price_cents / 100).toFixed(2),
+      availability:
+        totalStock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    },
+  };
+
   return (
-    <ProductDetailClient
-      product={product}
-      initialVariantId={variante}
-      standLook={standLook}
-      standCompanions={standCompanions}
-      categoryPeers={categoryPeers}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductDetailClient
+        product={product}
+        initialVariantId={variante}
+        standLook={standLook}
+        standCompanions={standCompanions}
+        categoryPeers={categoryPeers}
+      />
+    </>
   );
 }

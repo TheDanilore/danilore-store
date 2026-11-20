@@ -23,6 +23,8 @@ const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 export function CartDrawer() {
   const {
     items,
+    orderNote,
+    setOrderNote,
     totalCount,
     subtotalCents,
     bundleDiscountCents,
@@ -77,9 +79,12 @@ export function CartDrawer() {
         )}`
       );
     }
+    if (orderNote.trim()) {
+      lines.push(`Nota / personalización: ${orderNote.trim()}`);
+    }
     lines.push(`Total estimado: ${formatPEN(finalTotalCents)}`);
     return lines.join("\n");
-  }, [items, bundleDiscountCents, appliedBundleLabels, finalTotalCents]);
+  }, [items, bundleDiscountCents, appliedBundleLabels, orderNote, finalTotalCents]);
 
   const whatsappNumber = (
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "51936081881"
@@ -396,6 +401,22 @@ export function CartDrawer() {
                 Ver política de cambios
               </Link>
             </p>
+
+            {orderNote.trim() ? (
+              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 py-2 text-xs">
+                <span className="truncate text-[var(--text-primary)]">
+                  <strong>Nota:</strong> {orderNote}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOrderNote("")}
+                  aria-label="Borrar nota del pedido"
+                  className="shrink-0 cursor-pointer font-semibold text-[var(--text-accent-accessible)] underline"
+                >
+                  Quitar
+                </button>
+              </div>
+            ) : null}
 
             {copyStatus === "error" ? (
               <p
