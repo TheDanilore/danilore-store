@@ -1,8 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,8 +9,13 @@ import {
   Plus,
   X,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
 import type {
@@ -35,7 +37,7 @@ export function LookbookClient({
 }: LookbookClientProps) {
   const { heroLooks, products } = initialData;
   const { prefersReducedMotion } = usePointerCapabilities();
-  const { items, addItem, addBundle, openDrawer } = useCart();
+  const { items, isDrawerOpen, addItem, addBundle, openDrawer } = useCart();
 
   const initialMatch = useMemo(() => {
     if (!initialLookId) return { index: 0, shouldFocus: false };
@@ -98,12 +100,13 @@ export function LookbookClient({
     }
   }, [activePinIndex]);
 
-  // Autoplay pause when hovered or focused
+  // Autoplay pause when hovered, focused, or dialog open
   useEffect(() => {
     if (
       !isAutoPlaying ||
       isFocused ||
       isHoveredOnCarousel ||
+      isDrawerOpen ||
       prefersReducedMotion ||
       heroLooks.length <= 1
     ) {
@@ -117,6 +120,7 @@ export function LookbookClient({
     isAutoPlaying,
     isFocused,
     isHoveredOnCarousel,
+    isDrawerOpen,
     prefersReducedMotion,
     heroLooks.length,
   ]);
@@ -129,8 +133,58 @@ export function LookbookClient({
       setHoveredPinIndex(-1);
       setStatusNotice(null);
     },
-    [heroLooks.length],
+    [heroLooks.length]
   );
+
+  const unfocusLook = useCallback(() => {
+    setIsFocused(false);
+    setSelectedPinIndex(-1);
+    setHoveredPinIndex(-1);
+    setStatusNotice(null);
+  }, []);
+
+  // Silent global hotkeys guarded against active dialogs & form inputs
+  useHotkeys([
+    {
+      key: "Escape",
+      enabled: isFocused && !isDrawerOpen,
+      handler: () => {
+        if (document.querySelector('[role="dialog"]')) return;
+        unfocusLook();
+      },
+    },
+    {
+      key: "ArrowRight",
+      enabled: !isDrawerOpen,
+      handler: () => {
+        if (document.querySelector('[role="dialog"]')) return;
+        goToLook(lookIndex + 1);
+      },
+    },
+    {
+      key: "ArrowLeft",
+      enabled: !isDrawerOpen,
+      handler: () => {
+        if (document.querySelector('[role="dialog"]')) return;
+        goToLook(lookIndex - 1);
+      },
+    },
+    {
+      key: "Enter",
+      enabled: !isFocused && !isDrawerOpen,
+      preventDefault: false,
+      handler: () => {
+        if (document.querySelector('[role="dialog"]')) return;
+        if (
+          document.activeElement instanceof HTMLElement &&
+          document.activeElement !== document.body
+        ) {
+          return;
+        }
+        setIsFocused(true);
+      },
+    },
+  ]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
@@ -174,12 +228,12 @@ export function LookbookClient({
       }))
       .filter(
         (entry): entry is { pin: HeroLookPin; product: ProductWithDetails } =>
-          Boolean(entry.product),
+          Boolean(entry.product)
       );
   }, [activeLook, productById]);
 
   const getChosenVariant = (
-    product: ProductWithDetails,
+    product: ProductWithDetails
   ): ProductVariantRow | undefined => {
     const chosenId = selectedVariants[product.id];
     if (chosenId) {
@@ -191,12 +245,12 @@ export function LookbookClient({
 
   const getBagQtyForVariant = (
     productId: string,
-    variantId?: string,
+    variantId?: string
   ): number => {
     const line = items.find(
       (item) =>
         item.product.id === productId &&
-        (item.variant?.id ?? "default") === (variantId ?? "default"),
+        (item.variant?.id ?? "default") === (variantId ?? "default")
     );
     return line?.quantity ?? 0;
   };
@@ -204,7 +258,7 @@ export function LookbookClient({
   const bundleTotals = useMemo(() => {
     const rawTotal = lookPieces.reduce(
       (sum, entry) => sum + entry.product.price_cents,
-      0,
+      0
     );
     const discountRate = activeLook
       ? activeLook.bundle_discount_percent / 100
@@ -213,48 +267,20 @@ export function LookbookClient({
     return { rawTotal, discountedTotal };
   }, [activeLook, lookPieces]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        document.activeElement?.tagName === "INPUT" ||
-        document.activeElement?.tagName === "SELECT" ||
-        document.activeElement?.tagName === "TEXTAREA"
-      ) {
-        return;
-      }
-      if (event.key === "Escape" && isFocused) {
-        setIsFocused(false);
-        setSelectedPinIndex(-1);
-        setHoveredPinIndex(-1);
-        setStatusNotice(null);
-        return;
-      }
-      if (event.key === "ArrowRight") {
-        goToLook(lookIndex + 1);
-      } else if (event.key === "ArrowLeft") {
-        goToLook(lookIndex - 1);
-      } else if (event.key === "Enter" && !isFocused) {
-        setIsFocused(true);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goToLook, isFocused, lookIndex]);
-
   const handleQuickAddPiece = (product: ProductWithDetails) => {
     const variant = getChosenVariant(product);
     const result = addItem(product, variant, false);
     if (result.added) {
       setJustAddedId(product.id);
       setStatusNotice(
-        `${product.name}${variant ? ` (${variant.label})` : ""} añadido a tu bolsa.`,
+        `${product.name}${variant ? ` (${variant.label})` : ""} añadido a tu bolsa.`
       );
       window.setTimeout(() => {
         setJustAddedId((curr) => (curr === product.id ? null : curr));
       }, 1300);
     } else if (result.atLimit) {
       setStatusNotice(
-        `Ya tienes el máximo disponible en stock para ${product.name}.`,
+        `Ya tienes el máximo disponible en stock para ${product.name}.`
       );
     }
   };
@@ -272,17 +298,17 @@ export function LookbookClient({
     const result = addBundle(bundleProducts, chosenMap);
     if (result.addedCount === 0) {
       setStatusNotice(
-        "Todas las piezas disponibles de este look ya están en tu bolsa.",
+        "Todas las piezas disponibles de este look ya están en tu bolsa."
       );
       return;
     }
     if (result.skippedCount > 0) {
       setStatusNotice(
-        `Se añadieron ${result.addedCount} piezas. ${result.skippedCount} alcanzó el límite de stock.`,
+        `Se añadieron ${result.addedCount} piezas. ${result.skippedCount} alcanzó el límite de stock.`
       );
     } else {
       setStatusNotice(
-        `Look completo añadido con ${activeLook?.bundle_discount_percent ?? 10}% de descuento.`,
+        `Look completo añadido con ${activeLook?.bundle_discount_percent ?? 10}% de descuento.`
       );
     }
     openDrawer();
@@ -290,81 +316,73 @@ export function LookbookClient({
 
   if (!activeLook) return null;
 
-  const isMobile = viewportSize.width < 1024;
-  const slideHeight = isMobile
-    ? Math.min(Math.round(viewportSize.height * 0.52), 480)
-    : Math.min(Math.round(viewportSize.height * 0.78), 720);
-  const slideWidth = isMobile
-    ? Math.min(Math.round(viewportSize.width * 0.68), 320)
+  const isCompactViewport = viewportSize.width < 768;
+  const slideHeight = isCompactViewport
+    ? Math.min(Math.round(viewportSize.height * 0.48), 430)
+    : Math.min(Math.round(viewportSize.height * 0.76), 700);
+  const slideWidth = isCompactViewport
+    ? Math.min(Math.round(viewportSize.width * 0.64), 290)
     : Math.min(Math.round(viewportSize.width * 0.3), 340);
-  const stepPx = isMobile ? slideWidth * 1.05 : slideWidth * 1.08;
+  const stepPx = isCompactViewport ? slideWidth * 1.04 : slideWidth * 1.08;
   const totalLooks = heroLooks.length;
   const half = Math.floor(totalLooks / 2);
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#F3F1ED] text-[#141413]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[var(--surface-page)] text-[var(--text-primary)]">
       <Navbar />
 
-      {/* Top-Left Runway Title (cross-fades to Look XX + Title in Shop mode) */}
+      {/* Top-Left Runway Title */}
       <div
-        className={`fixed left-4 top-24 z-20 max-w-md transition-opacity duration-500 sm:left-9 ${
+        className={`fixed top-20 left-4 z-20 max-w-md transition-opacity duration-500 sm:top-24 sm:left-9 ${
           isFocused ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="font-display text-3xl font-bold leading-[0.95] tracking-[-0.04em] text-[#141413] sm:text-5xl">
+        <h1 className="font-display text-3xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl">
           Prueba el look.
         </h1>
-        <p className="mt-2.5 max-w-[340px] text-xs leading-relaxed text-[#5C5852]">
+        <p className="mt-2 max-w-[340px] text-xs leading-relaxed text-[var(--text-secondary)]">
           {totalLooks} looks estilizados de pies a cabeza. Toca un look o
           marcador para ver cada pieza.
         </p>
       </div>
 
-      {/* Focused Look Editorial Title + Narrative Context + Back Link */}
+      {/* Focused Look Editorial Title + Back Link */}
       <div
-        className={`fixed left-4 top-24 z-20 max-w-sm transition-opacity duration-500 sm:left-9 ${
+        className={`fixed top-20 left-4 z-20 max-w-sm transition-opacity duration-500 sm:top-24 sm:left-9 ${
           isFocused
             ? "pointer-events-auto opacity-100 delay-150"
             : "pointer-events-none opacity-0"
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#5C5852]">
+          <span className="font-mono text-xs tracking-[0.14em] text-[var(--text-secondary)] uppercase">
             Look {activeLook.index_label}
           </span>
           <button
             type="button"
-            onClick={() => {
-              setIsFocused(false);
-              setSelectedPinIndex(-1);
-              setHoveredPinIndex(-1);
-            }}
-            className="inline-flex cursor-pointer items-center gap-1 border-b border-[#141413] pb-0.5 font-mono text-xs uppercase tracking-[0.06em] text-[#141413] transition-opacity hover:opacity-70 lg:hidden"
+            onClick={unfocusLook}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 border-b border-[var(--text-primary)] font-mono text-xs tracking-[0.06em] text-[var(--text-primary)] uppercase transition-opacity hover:opacity-70 md:hidden"
           >
             ← Volver
           </button>
         </div>
-        <h2 className="mt-1 font-display text-3xl font-bold leading-[0.95] tracking-[-0.04em] text-[#141413] sm:text-4xl lg:text-5xl">
+        <h2 className="mt-1 font-display text-3xl leading-[0.95] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
           {activeLook.title}
         </h2>
         {activeLook.headline && (
-          <p className="mt-2.5 hidden text-xs font-semibold text-[#141413] lg:block">
+          <p className="mt-2.5 hidden text-xs font-semibold text-[var(--text-primary)] md:block">
             {activeLook.headline}
           </p>
         )}
         {activeLook.subcopy && (
-          <p className="mt-1 hidden max-w-xs text-xs leading-relaxed text-[#5C5852] lg:block">
+          <p className="mt-1 hidden max-w-xs text-xs leading-relaxed text-[var(--text-secondary)] md:block">
             {activeLook.subcopy}
           </p>
         )}
         <button
           type="button"
-          onClick={() => {
-            setIsFocused(false);
-            setSelectedPinIndex(-1);
-            setHoveredPinIndex(-1);
-          }}
-          className="mt-4 hidden cursor-pointer items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs uppercase tracking-[0.06em] text-[#141413] transition-opacity hover:opacity-70 lg:inline-flex"
+          onClick={unfocusLook}
+          className="mt-4 hidden cursor-pointer items-center gap-1.5 border-b border-[var(--text-primary)] pb-0.5 font-mono text-xs tracking-[0.06em] text-[var(--text-primary)] uppercase transition-opacity hover:opacity-70 md:inline-flex"
         >
           ← Volver al lookbook
         </button>
@@ -382,7 +400,7 @@ export function LookbookClient({
         <div
           className={`absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
             isFocused
-              ? "-translate-y-[14dvh] lg:-translate-x-[14vw] lg:translate-y-0"
+              ? "-translate-y-[15dvh] md:-translate-x-[16vw] md:translate-y-0 lg:-translate-x-[14vw]"
               : "translate-x-0 translate-y-0"
           }`}
         >
@@ -395,8 +413,8 @@ export function LookbookClient({
             const isVisibleInCarousel = ad <= 2;
 
             const scale = isCenter
-              ? isFocused && isMobile
-                ? 0.76
+              ? isFocused && isCompactViewport
+                ? 0.74
                 : 1
               : 0.82 - 0.05 * (ad - 1);
             const blurPx =
@@ -420,7 +438,7 @@ export function LookbookClient({
                   left: "50%",
                   top: "50%",
                   marginLeft: `${-slideWidth / 2}px`,
-                  marginTop: `${-slideHeight / 2 + (isMobile ? 14 : 20)}px`,
+                  marginTop: `${-slideHeight / 2 + (isCompactViewport ? 6 : 20)}px`,
                   transform: `translateX(${d * stepPx}px) scale(${scale}) translateZ(${-ad * 40}px)`,
                   filter: blurPx > 0 ? `blur(${blurPx}px)` : "none",
                   opacity,
@@ -432,7 +450,7 @@ export function LookbookClient({
                 }}
                 className="absolute transition-[transform,filter,opacity] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
               >
-                {/* Backdrop Click Surface to Centering/Focusing */}
+                {/* Backdrop Click Surface to Center / Focus */}
                 <button
                   type="button"
                   tabIndex={isCenter || !isFocused ? 0 : -1}
@@ -457,7 +475,7 @@ export function LookbookClient({
                       else if (!isFocused) setIsFocused(true);
                     }
                   }}
-                  className={`absolute inset-0 z-10 select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] ${
+                  className={`absolute inset-0 z-10 select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-primary)] ${
                     isCenter
                       ? isFocused
                         ? "cursor-default"
@@ -472,24 +490,25 @@ export function LookbookClient({
                   </span>
                 </button>
 
-                <div className="relative h-full w-full select-none flex items-end justify-center">
-                  {/* Studio floor contact shadow matching Runway (1).html line 129 */}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-48 sm:w-56 h-3.5 rounded-[100%] bg-black/15 blur-[5px] pointer-events-none" />
+                <div className="relative flex h-full w-full items-end justify-center select-none">
+                  {/* Studio floor contact shadow */}
+                  <div className="pointer-events-none absolute bottom-2 left-1/2 h-3.5 w-48 -translate-x-1/2 rounded-[100%] bg-black/15 blur-[5px] sm:w-56" />
 
-                  {/* Model figure standing seamlessly on cyclorama floor */}
                   <div className="relative h-full w-full">
                     <Image
                       src={look.image_url}
                       alt={look.image_alt}
                       fill
-                      priority={ad <= 1}
-                      sizes="(max-width: 1024px) 68vw, 360px"
+                      preload={isCenter}
+                      loading={isCenter ? undefined : "lazy"}
+                      decoding="async"
+                      sizes="(max-width: 768px) 64vw, 360px"
                       quality={92}
-                      className="object-contain object-bottom pointer-events-none select-none drop-shadow-[0_8px_20px_rgba(0,0,0,0.06)]"
+                      className="pointer-events-none object-contain object-bottom drop-shadow-[0_8px_20px_rgba(0,0,0,0.06)] select-none"
                     />
                   </div>
 
-                  {/* Hotspot Pins on Active Focused Look matching Runway (1).html */}
+                  {/* Hotspot Pins on Active Focused Look */}
                   {isCenter &&
                     look.pins.map((pin, pinIdx) => {
                       const isHighlighted = activePinIndex === pinIdx;
@@ -512,22 +531,21 @@ export function LookbookClient({
                               ? `${0.25 + pinIdx * 0.12}s`
                               : "0s",
                           }}
-                          className={`group absolute z-20 -ml-4 -mt-4 grid h-8 w-8 cursor-pointer touch-manipulation place-items-center rounded-full font-mono text-xs font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141413] before:absolute before:top-1/2 before:left-1/2 before:h-11 before:w-11 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] ${
+                          className={`group absolute z-20 -mt-4 -ml-4 grid h-8 w-8 cursor-pointer touch-manipulation place-items-center rounded-full font-mono text-xs font-semibold transition-[transform,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-12 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text-primary)] ${
                             isFocused ? "scale-100" : "pointer-events-none scale-0"
                           } ${
                             isHighlighted
-                              ? "bg-[#C87A4B] text-[#111113] shadow-[0_0_0_6px_rgba(200,122,75,0.28),0_4px_14px_rgba(0,0,0,0.3)]"
-                              : "bg-[#F3F1ED] text-[#141413] shadow-[0_0_0_6px_rgba(243,241,237,0.55),0_2px_10px_rgba(0,0,0,0.2)]"
+                              ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] shadow-[0_0_0_6px_rgba(200,122,75,0.28),0_4px_14px_rgba(0,0,0,0.3)]"
+                              : "bg-[var(--surface-page)] text-[var(--text-primary)] shadow-[0_0_0_6px_rgba(243,241,237,0.55),0_2px_10px_rgba(0,0,0,0.2)]"
                           }`}
                         >
-                          {/* Living Radar Ring Pulse */}
                           {!prefersReducedMotion && isFocused && (
                             <span
                               aria-hidden="true"
                               className={`pointer-events-none absolute -inset-2 rounded-full border transition-opacity duration-300 ${
                                 isHighlighted
-                                  ? "border-[#C87A4B] animate-ping opacity-75"
-                                  : "border-[#141413]/30 opacity-0 group-hover:opacity-100"
+                                  ? "animate-ping border-[var(--color-cta-primary)] opacity-75"
+                                  : "border-[var(--text-primary)]/30 opacity-0 group-hover:opacity-100"
                               }`}
                             />
                           )}
@@ -539,7 +557,7 @@ export function LookbookClient({
 
                 {/* Subtle Model Tag in Carousel Mode */}
                 {!isFocused && (
-                  <p className="mt-2 text-center font-mono text-xs uppercase tracking-[0.08em] text-[#5C5852]">
+                  <p className="mt-2 text-center font-mono text-xs tracking-[0.08em] text-[var(--text-secondary)] uppercase">
                     Look {look.index_label}
                   </p>
                 )}
@@ -549,39 +567,37 @@ export function LookbookClient({
         </div>
       </main>
 
-      {/* Floating circular Close button on Desktop */}
-      <button
-        type="button"
-        onClick={() => {
-          setIsFocused(false);
-          setSelectedPinIndex(-1);
-          setHoveredPinIndex(-1);
-        }}
-        aria-label="Cerrar vista y volver al lookbook"
-        className={`fixed top-24 right-[calc(min(420px,100vw)+36px)] z-30 hidden h-11 w-11 cursor-pointer place-items-center rounded-full border border-[#141413]/20 bg-[#F3F1ED]/95 text-[#141413] shadow-sm backdrop-blur-sm transition-all duration-400 hover:bg-[#141413] hover:text-[#F3F1ED] lg:grid ${
-          isFocused
-            ? "pointer-events-auto opacity-100 delay-300"
-            : "pointer-events-none opacity-0"
-        }`}
-      >
-        <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+      {/* Floating circular Close button on Tablet/Desktop */}
+      <ShortcutTooltip label="Volver al lookbook" shortcut="Esc">
+        <button
+          type="button"
+          onClick={unfocusLook}
+          aria-label="Cerrar vista y volver al lookbook"
+          className={`fixed top-24 right-[calc(min(380px,100vw)+24px)] z-30 hidden h-12 w-12 cursor-pointer place-items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)]/95 text-[var(--text-primary)] shadow-sm backdrop-blur-sm transition-all duration-400 hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] md:grid lg:right-[calc(min(420px,100vw)+36px)] lg:h-11 lg:w-11 ${
+            isFocused
+              ? "pointer-events-auto opacity-100 delay-300"
+              : "pointer-events-none opacity-0"
+          }`}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </ShortcutTooltip>
 
       <p
-        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-xs uppercase tracking-[0.16em] text-[#5C5852] transition-opacity duration-300 lg:block ${
+        className={`fixed bottom-7 left-9 z-20 hidden font-mono text-xs tracking-[0.16em] text-[var(--text-secondary)] uppercase transition-opacity duration-300 lg:block ${
           isFocused ? "opacity-100 delay-300" : "pointer-events-none opacity-0"
         }`}
       >
         Toca un punto para ver la pieza
       </p>
 
-      {/* Bottom Runway Progress Scrubber & Controls */}
+      {/* Bottom Runway Scrubber & Controls (collision-free mobile 2-tier layout) */}
       <div
-        className={`fixed inset-x-0 bottom-5 z-20 flex items-center gap-3 px-4 transition-opacity duration-300 sm:gap-4 sm:px-9 ${
+        className={`safe-bottom-pad fixed inset-x-0 bottom-2 z-20 flex flex-col gap-2.5 px-4 transition-opacity duration-300 sm:bottom-5 sm:flex-row sm:items-center sm:gap-4 sm:px-9 ${
           isFocused ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
-        <div className="flex min-w-0 flex-1 items-end gap-1.5 sm:gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:items-end sm:gap-2">
           {heroLooks.map((look, idx) => {
             const isActive = idx === lookIndex;
             return (
@@ -591,89 +607,110 @@ export function LookbookClient({
                 onClick={() => goToLook(idx)}
                 aria-current={isActive ? "step" : undefined}
                 aria-label={`Ver Look ${look.index_label}: ${look.title}`}
-                className={`flex-none cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap pt-2.5 text-left font-mono text-xs uppercase tracking-[0.06em] transition-[width,color,border-color] duration-300 relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
+                className={`relative cursor-pointer touch-manipulation overflow-hidden pt-2 text-left font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase transition-[width,color,border-color] duration-300 before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] ${
                   isActive
-                    ? "w-28 border-t-2 border-[#141413] font-semibold text-[#141413] sm:w-44"
-                    : "w-6 border-t border-[#141413]/25 text-[#5C5852] hover:border-[#141413] hover:text-[#141413] sm:w-9"
+                    ? "min-w-0 flex-1 text-ellipsis border-t-2 border-[var(--text-primary)] font-semibold text-[var(--text-primary)] sm:w-44 sm:flex-none"
+                    : "w-4 flex-none border-t border-[var(--text-primary)]/25 text-transparent sm:w-9 sm:text-[var(--text-secondary)] sm:hover:border-[var(--text-primary)] sm:hover:text-[var(--text-primary)]"
                 }`}
               >
-                {isActive ? `${look.index_label} ${look.title}` : look.index_label}
+                <span className="block truncate">
+                  {isActive ? `${look.index_label} · ${look.title}` : look.index_label}
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {!prefersReducedMotion && (
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+          <div className="flex items-center gap-1.5">
+            {!prefersReducedMotion && (
+              <button
+                type="button"
+                onClick={() => setIsAutoPlaying((prev) => !prev)}
+                aria-label={isAutoPlaying ? "Pausar carrusel" : "Reproducir carrusel"}
+                aria-pressed={isAutoPlaying}
+                className="grid h-12 w-12 cursor-pointer touch-manipulation place-items-center rounded-full border border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] lg:h-11 lg:w-11"
+              >
+                {isAutoPlaying ? (
+                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            <ShortcutTooltip label="Look anterior" shortcut="←" placement="top">
+              <button
+                type="button"
+                onClick={() => goToLook(lookIndex - 1)}
+                aria-label="Look anterior"
+                className="grid h-12 w-12 cursor-pointer touch-manipulation place-items-center rounded-full border border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] lg:h-11 lg:w-11"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </ShortcutTooltip>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFocused(true)}
+            className="inline-flex h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] sm:hidden"
+          >
+            Ver {lookPieces.length} piezas
+          </button>
+
+          <ShortcutTooltip label="Siguiente look" shortcut="→" placement="top">
             <button
               type="button"
-              onClick={() => setIsAutoPlaying((prev) => !prev)}
-              aria-label={isAutoPlaying ? "Pausar carrusel" : "Reproducir carrusel"}
-              aria-pressed={isAutoPlaying}
-              className="grid h-11 w-11 cursor-pointer touch-manipulation place-items-center rounded-full border border-[#141413] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#F3F1ED]"
+              onClick={() => goToLook(lookIndex + 1)}
+              aria-label="Siguiente look"
+              className="grid h-12 w-12 cursor-pointer touch-manipulation place-items-center rounded-full border border-[var(--text-primary)] text-[var(--text-primary)] transition-colors hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)] lg:h-11 lg:w-11"
             >
-              {isAutoPlaying ? (
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => goToLook(lookIndex - 1)}
-            aria-label="Look anterior"
-            className="grid h-11 w-11 cursor-pointer touch-manipulation place-items-center rounded-full border border-[#141413] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#F3F1ED]"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => goToLook(lookIndex + 1)}
-            aria-label="Siguiente look"
-            className="grid h-11 w-11 cursor-pointer touch-manipulation place-items-center rounded-full border border-[#141413] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#F3F1ED]"
-          >
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </ShortcutTooltip>
         </div>
       </div>
 
-      {/* Right-Hand "En este look" Drawer in Estudio Monolito Cyclorama */}
+      {/* Chameleon "En este look" Bottom Sheet (Mobile) / Split Drawer (Tablet & Desktop) */}
       <aside
         aria-label="Piezas en este look"
         aria-hidden={!isFocused}
         inert={!isFocused}
-        className={`fixed bottom-0 right-0 z-35 flex h-[58dvh] w-full flex-col border-t border-[#141413]/12 bg-[#F3F1ED] shadow-[-20px_0_60px_rgba(0,0,0,0.08)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] lg:top-0 lg:h-dvh lg:w-[420px] lg:border-l lg:border-t-0 ${
+        className={`fixed right-0 bottom-0 z-35 flex max-h-[64dvh] w-full flex-col rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--surface-page)] shadow-[0_-18px_50px_rgba(0,0,0,0.16)] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:top-0 md:h-dvh md:max-h-none md:w-[380px] md:rounded-none md:border-t-0 md:border-l md:shadow-[-20px_0_60px_rgba(0,0,0,0.08)] lg:w-[420px] ${
           isFocused
-            ? "translate-x-0 translate-y-0 lg:delay-150"
-            : "pointer-events-none translate-y-[105%] lg:translate-x-[105%] lg:translate-y-0"
+            ? "translate-x-0 translate-y-0 md:delay-150"
+            : "pointer-events-none translate-y-[105%] md:translate-x-[105%] md:translate-y-0"
         }`}
       >
-        <div className="flex items-baseline justify-between border-b border-[#141413]/12 px-6 pb-3 pt-4 lg:px-7 lg:pb-3.5 lg:pt-24">
-          <h3 className="font-display text-xl font-bold tracking-[-0.03em] text-[#141413]">
+        <div
+          aria-hidden="true"
+          className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden"
+        >
+          <span className="h-1.5 w-11 rounded-full bg-[var(--text-primary)]/20" />
+        </div>
+
+        <div className="flex items-baseline justify-between border-b border-[var(--border-subtle)] px-5 pt-2 pb-3 md:px-6 md:pt-24 md:pb-3.5 lg:px-7">
+          <h3 className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
             En este look
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs uppercase tracking-[0.06em] text-[#5C5852]">
+            <span className="font-mono text-xs tracking-[0.06em] text-[var(--text-secondary)] uppercase">
               {lookPieces.length} piezas
             </span>
             <button
               type="button"
-              onClick={() => {
-                setIsFocused(false);
-                setSelectedPinIndex(-1);
-                setHoveredPinIndex(-1);
-              }}
+              onClick={unfocusLook}
               aria-label="Cerrar panel"
-              className="grid h-11 w-11 cursor-pointer touch-manipulation place-items-center rounded-full border border-[#141413]/15 text-[#141413] transition-colors hover:bg-[#E9E6DF] lg:hidden"
+              className="grid h-12 w-12 cursor-pointer touch-manipulation place-items-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-card)] md:hidden"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Pieces List with Inline Size Pills + Pin Highlight Sync */}
-        <ul className="flex-1 divide-y divide-[#141413]/12 overflow-y-auto px-6 lg:px-7">
+        {/* Pieces List with 48px mobile targets */}
+        <ul className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto overscroll-contain px-5 md:px-6 lg:px-7">
           {lookPieces.map(({ pin, product }, idx) => {
             const chosenVariant = getChosenVariant(product);
             const inBagQty = getBagQtyForVariant(product.id, chosenVariant?.id);
@@ -691,52 +728,56 @@ export function LookbookClient({
                 onClick={() => setSelectedPinIndex(idx)}
                 onMouseEnter={() => setHoveredPinIndex(idx)}
                 onMouseLeave={() => setHoveredPinIndex(-1)}
-                className={`grid grid-cols-[76px_1fr_auto] items-start gap-3.5 py-4.5 transition-colors cursor-pointer ${
+                className={`grid cursor-pointer grid-cols-[76px_1fr_auto] items-start gap-3.5 py-4.5 transition-colors ${
                   isHighlighted
-                    ? "bg-gradient-to-r from-[#E9E6DF] to-transparent -mx-3 px-3 rounded-xl"
+                    ? "-mx-3 rounded-xl bg-gradient-to-r from-[var(--surface-card)] to-transparent px-3"
                     : ""
                 }`}
               >
                 <Link
                   href={`/producto/${product.slug}`}
-                  className="relative h-[92px] w-[76px] shrink-0 overflow-hidden rounded-lg bg-[#E9E6DF] border border-[#141413]/10"
+                  className="relative h-[92px] w-[76px] shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
                   <Image
                     src={product.image_url}
                     alt={product.image_alt}
                     fill
+                    loading="lazy"
+                    decoding="async"
                     sizes="76px"
                     quality={85}
                     className="object-cover object-center"
                   />
-                  <span className="absolute right-1.5 top-1 font-mono text-xs font-semibold text-[#141413]">
+                  <span className="absolute top-1 right-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {pin.number}
                   </span>
                 </Link>
 
                 <div className="min-w-0">
-                  <p className="font-mono text-xs uppercase tracking-[0.04em] text-[#5C5852]">
+                  <p className="font-mono text-xs tracking-[0.04em] text-[var(--text-secondary)] uppercase">
                     {pin.number} · {product.category.name}
                   </p>
                   <Link
                     href={`/producto/${product.slug}`}
-                    className="mt-0.5 block truncate font-display text-base font-semibold tracking-tight text-[#141413] hover:underline"
+                    className="mt-0.5 block truncate font-display text-base font-semibold tracking-tight text-[var(--text-primary)] hover:underline"
                   >
                     {product.name}
                   </Link>
 
                   {inBagQty > 0 && (
                     <div className="mt-1 flex items-center gap-1.5 font-mono text-xs">
-                      <span className="font-medium text-[#9A552C]">
+                      <span className="font-semibold text-[var(--text-accent-accessible)]">
                         En bolsa ({inBagQty})
                       </span>
                       {atStockLimit && (
-                        <span className="text-[#5C5852]">· Máx. disponible</span>
+                        <span className="text-[var(--text-secondary)]">
+                          · Máx. disponible
+                        </span>
                       )}
                     </div>
                   )}
 
-                  {/* Inline Size / Variant Selector Chips */}
+                  {/* Inline Size / Variant Selector Chips (48px mobile touch target) */}
                   {product.variants.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {product.variants.slice(0, 4).map((variant) => {
@@ -755,12 +796,12 @@ export function LookbookClient({
                               }));
                             }}
                             aria-pressed={isSelected}
-                            className={`relative min-h-10 min-w-10 cursor-pointer touch-manipulation rounded-lg border px-2.5 font-mono text-xs transition-colors before:absolute before:-inset-1 before:content-[''] lg:min-h-8 lg:min-w-8 lg:px-2 ${
+                            className={`relative min-h-12 min-w-12 cursor-pointer touch-manipulation rounded-lg border px-3 font-mono text-xs transition-colors lg:min-h-9 lg:min-w-9 lg:px-2.5 ${
                               soldOut
-                                ? "cursor-not-allowed border-[#141413]/12 text-[#5C5852]/50 line-through"
+                                ? "cursor-not-allowed border-[var(--border-subtle)] text-[var(--text-secondary)]/55 line-through"
                                 : isSelected
-                                  ? "border-[#141413] bg-[#141413] text-[#F3F1ED]"
-                                  : "border-[#141413]/18 bg-[#E9E6DF]/50 text-[#141413] hover:border-[#141413]"
+                                  ? "border-[var(--text-primary)] bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
+                                  : "border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-primary)] hover:border-[var(--text-primary)]"
                             }`}
                           >
                             {variant.label}
@@ -771,8 +812,8 @@ export function LookbookClient({
                   )}
                 </div>
 
-                <div className="flex flex-col items-end gap-3.5">
-                  <span className="whitespace-nowrap font-mono text-sm font-semibold text-[#141413] tabular-nums">
+                <div className="flex flex-col items-end gap-3">
+                  <span className="font-mono text-sm font-semibold whitespace-nowrap text-[var(--text-primary)] tabular-nums">
                     {formatPEN(product.price_cents)}
                   </span>
                   <button
@@ -783,12 +824,12 @@ export function LookbookClient({
                     }}
                     disabled={atStockLimit}
                     aria-label={`Agregar ${product.name} a la bolsa`}
-                    className={`relative grid h-11 w-11 cursor-pointer touch-manipulation place-items-center rounded-full border transition-colors lg:h-9 lg:w-9 lg:before:absolute lg:before:-inset-1 lg:before:content-[''] ${
+                    className={`relative grid h-12 w-12 cursor-pointer touch-manipulation place-items-center rounded-full border transition-colors lg:h-10 lg:w-10 ${
                       isAdded
-                        ? "border-[#C87A4B] bg-[#C87A4B] text-[#111113]"
+                        ? "border-[var(--color-cta-primary)] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
                         : atStockLimit
-                          ? "cursor-not-allowed border-[#141413]/15 text-[#5C5852]/50"
-                          : "border-[#141413] text-[#141413] hover:bg-[#141413] hover:text-[#F3F1ED]"
+                          ? "cursor-not-allowed border-[var(--border-subtle)] text-[var(--text-secondary)]/55"
+                          : "border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[var(--color-cta-dark)] hover:text-[var(--color-cta-dark-ink)]"
                     }`}
                   >
                     {isAdded ? (
@@ -804,44 +845,47 @@ export function LookbookClient({
         </ul>
 
         {/* Complete the Look Footer CTA */}
-        <div className="border-t border-[#141413]/12 bg-[#E9E6DF]/70 px-6 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:px-7 lg:py-5">
+        <div className="safe-bottom-pad border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/75 px-5 pt-4 md:px-6 lg:px-7 lg:py-5">
           {statusNotice && (
             <p
               role="status"
               aria-live="polite"
-              className="mb-3 rounded-lg border border-[#141413]/12 bg-[#F3F1ED] px-3 py-1.5 text-xs text-[#141413] shadow-sm"
+              className="mb-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--text-primary)] shadow-sm"
             >
               {statusNotice}
             </p>
           )}
 
           <div>
-            <h4 className="text-base font-bold text-[#141413]">
+            <h4 className="text-base font-bold text-[var(--text-primary)]">
               Completa el look
             </h4>
-            <p className="mt-0.5 mb-3.5 text-sm text-[#5C5852]">
+            <p className="mt-0.5 mb-3 text-sm text-[var(--text-secondary)]">
               Lleva las {lookPieces.length} piezas y ahorra{" "}
               {activeLook.bundle_discount_percent}%
             </p>
           </div>
 
-          <div className="mb-3.5 flex items-baseline gap-3 whitespace-nowrap tabular-nums">
-            <s className="whitespace-nowrap font-mono text-sm text-[#5C5852]">
+          <div className="mb-3.5 flex items-baseline gap-2.5 whitespace-nowrap tabular-nums">
+            <s className="font-mono text-sm whitespace-nowrap text-[var(--text-secondary)]">
               {formatPEN(bundleTotals.rawTotal)}
             </s>
-            <strong className="whitespace-nowrap font-mono text-2xl font-bold text-[#141413]">
+            <strong className="font-mono text-2xl font-bold whitespace-nowrap text-[var(--text-primary)]">
               {formatPEN(bundleTotals.discountedTotal)}
             </strong>
+            <span className="rounded-md bg-[var(--badge-discount-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--badge-discount-text)]">
+              −{activeLook.bundle_discount_percent}%
+            </span>
           </div>
 
           <button
             type="button"
             onClick={handleAddFullBundle}
-            className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#C87A4B] px-5 py-4 text-sm font-semibold text-[#111113] shadow-sm transition-colors hover:bg-[#E3A77D] active:scale-[0.98]"
+            className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3.5 text-sm font-semibold text-[var(--color-cta-primary-ink)] shadow-sm transition-colors hover:bg-[var(--color-cta-primary-hover)] active:scale-[0.98]"
           >
             <span>Agregar look completo →</span>
           </button>
-          <p className="mt-2.5 text-center font-mono text-xs text-[#5C5852]">
+          <p className="mt-2.5 text-center font-mono text-xs text-[var(--text-secondary)]">
             Lima 24–48 h · 7 días para cambios y devoluciones
           </p>
         </div>
