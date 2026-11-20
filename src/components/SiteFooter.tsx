@@ -4,26 +4,26 @@ export function SiteFooter() {
   return (
     <footer
       data-surface="obsidian"
-      className="border-t border-white/10 bg-[#111113] pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-xs text-[#B8B3AA]"
+      className="safe-bottom-pad border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] pt-10 pb-10 text-xs text-[var(--text-muted-on-dark)]"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-[#F5F3EE] hover:opacity-80"
+            className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-[var(--text-on-dark)] hover:opacity-80"
           >
             Danilore Store · Lima, Perú
           </Link>
-          <p className="text-[#B8B3AA]">
+          <p className="text-[var(--text-muted-on-dark)]">
             Moda · Calzado · Accesorios · Objetos · S/ PEN
           </p>
-          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[#E3A77D]">
+          <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[var(--text-accent-on-dark)]">
             <span>WhatsApp / Pedidos:</span>
             <a
               href="https://wa.me/51936081881"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[#F5F3EE]"
+              className="underline underline-offset-2 hover:text-[var(--text-on-dark)]"
             >
               +51 936 081 881
             </a>
@@ -32,21 +32,36 @@ export function SiteFooter() {
 
         <nav
           aria-label="Enlaces de soporte y tienda"
-          className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#D4CFC6]"
+          className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[var(--text-secondary-on-dark)]"
         >
-          <Link href="/lookbook" className="inline-flex min-h-11 items-center hover:text-[#F5F3EE]">
+          <Link
+            href="/lookbook"
+            className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+          >
             Lookbook
           </Link>
-          <Link href="/vitrina" className="inline-flex min-h-11 items-center hover:text-[#F5F3EE]">
+          <Link
+            href="/vitrina"
+            className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+          >
             Vitrina
           </Link>
-          <Link href="/#catalogo" className="inline-flex min-h-11 items-center hover:text-[#F5F3EE]">
+          <Link
+            href="/#catalogo"
+            className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+          >
             Catálogo
           </Link>
-          <Link href="/cambios-y-devoluciones" className="inline-flex min-h-11 items-center hover:text-[#F5F3EE]">
+          <Link
+            href="/cambios-y-devoluciones"
+            className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+          >
             Cambios y devoluciones
           </Link>
-          <Link href="/preguntas-frecuentes" className="inline-flex min-h-11 items-center hover:text-[#F5F3EE]">
+          <Link
+            href="/preguntas-frecuentes"
+            className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+          >
             Preguntas frecuentes
           </Link>
         </nav>

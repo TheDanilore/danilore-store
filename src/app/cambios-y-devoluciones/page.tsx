@@ -11,19 +11,19 @@ export const metadata: Metadata = {
 
 export default function ReturnsPolicyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3F1ED] text-[#141413]">
+    <div className="flex min-h-screen flex-col bg-[var(--surface-page)] text-[var(--text-primary)]">
       <Navbar />
 
       <main className="flex-1">
         <section
           data-surface="obsidian"
-          className="bg-[#111113] pt-24 pb-14 text-[#F5F3EE] sm:pb-16 md:pt-32"
+          className="bg-[var(--surface-obsidian)] pt-24 pb-14 text-[var(--text-on-dark)] sm:pb-16 md:pt-32"
         >
           <div className="mx-auto max-w-4xl px-4 sm:px-8">
             <h1 className="font-display text-4xl leading-[0.95] font-bold tracking-[-0.04em] sm:text-6xl">
               Cambios en 7 días sin fricción.
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#C2BDB4] sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary-on-dark)] sm:text-base">
               Si la talla no ajusta como esperabas o prefieres otra variante en
               stock, coordinamos el cambio directo desde Lima.
             </p>
@@ -31,30 +31,30 @@ export default function ReturnsPolicyPage() {
         </section>
 
         <section className="mx-auto max-w-4xl space-y-10 px-4 py-12 sm:px-8 sm:py-16">
-          <div className="max-w-2xl space-y-3 border-b border-[#141413]/12 pb-8">
+          <div className="max-w-2xl space-y-3 border-b border-[var(--border-subtle)] pb-8">
             <h2 className="font-display text-2xl font-bold tracking-tight">
               1. Plazos y condiciones
             </h2>
-            <p className="text-sm leading-relaxed text-[#43403B]">
-              Tienes hasta <strong>7 días calendario</strong> desde la entrega
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              Tienes hasta <strong className="text-[var(--text-primary)]">7 días calendario</strong> desde la entrega
               en Lima Metropolitana o desde la recepción en agencia de
               provincias. La prenda, calzado u objeto debe conservar su empaque
               rígido, etiquetas originales y no presentar señales de uso o lavado.
             </p>
           </div>
 
-          <div className="max-w-2xl space-y-3 border-b border-[#141413]/12 pb-8">
+          <div className="max-w-2xl space-y-3 border-b border-[var(--border-subtle)] pb-8">
             <h2 className="font-display text-2xl font-bold tracking-tight">
               2. Cómo solicitar un cambio de talla
             </h2>
-            <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#43403B]">
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
               <li>
                 Escríbenos por WhatsApp (
                 <a
                   href="https://wa.me/51936081881"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-[#141413] underline underline-offset-2 hover:text-[#C87A4B]"
+                  className="font-medium text-[var(--text-primary)] underline underline-offset-2 hover:text-[var(--text-accent-accessible)]"
                 >
                   +51 936 081 881
                 </a>
@@ -76,7 +76,7 @@ export default function ReturnsPolicyPage() {
             <h2 className="font-display text-2xl font-bold tracking-tight">
               3. Fallas de origen
             </h2>
-            <p className="text-sm leading-relaxed text-[#43403B]">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
               Cada pieza se revisa antes de embalar. Si un objeto llega con
               algún defecto de fábrica o daño en tránsito, asumimos el 100% del
               costo de reposición o reembolso íntegro en Soles (S/).
@@ -86,7 +86,7 @@ export default function ReturnsPolicyPage() {
           <div className="pt-2">
             <Link
               href="/#catalogo"
-              className="inline-flex min-h-11 items-center rounded-full bg-[#141413] px-6 text-xs font-semibold text-[#F3F1ED]"
+              className="inline-flex min-h-12 items-center rounded-full bg-[var(--color-cta-dark)] px-6 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
             >
               Volver al catálogo
             </Link>

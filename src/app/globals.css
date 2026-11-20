@@ -14,7 +14,8 @@
   --color-amber-text: var(--text-accent-accessible);
 }
 
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light;
 
   /* Radius tokens */
@@ -30,6 +31,8 @@
   --surface-obsidian-elevated: #18181b;
   --surface-obsidian-soft: #161619;
   --surface-shelf-ledge: #d8d3c9;
+  --studio-floor-shadow: rgba(0, 0, 0, 0.16);
+  --pin-halo: rgba(243, 241, 237, 0.55);
   --surface-pill-dark: rgba(17, 17, 19, 0.92);
   --surface-pill-dark-blur: rgba(17, 17, 19, 0.78);
   --surface-pill-light: rgba(243, 241, 237, 0.96);
@@ -78,10 +81,18 @@
   color-scheme: dark;
   --surface-page: #111113;
   --surface-card: #18181b;
-  --surface-elevated: #202024;
-  --surface-shelf-ledge: #2b2b30;
+  --surface-elevated: #222226;
+  --surface-obsidian: #0b0b0d;
+  --surface-obsidian-elevated: #141417;
+  --surface-obsidian-soft: #141417;
+  --surface-shelf-ledge: #2d2d32;
+  --studio-floor-shadow: rgba(200, 122, 75, 0.14);
+  --pin-halo: rgba(17, 17, 19, 0.65);
+  --surface-pill-dark: rgba(11, 11, 13, 0.94);
+  --surface-pill-dark-blur: rgba(11, 11, 13, 0.82);
   --surface-pill-light: rgba(24, 24, 27, 0.96);
   --surface-pill-light-blur: rgba(24, 24, 27, 0.88);
+  --surface-scrim: rgba(0, 0, 0, 0.72);
   --text-primary: #f5f3ee;
   --text-secondary: #b8b3aa;
   --text-accent-accessible: #e3a77d;
@@ -89,6 +100,8 @@
   --color-cta-dark-ink: #111113;
   --badge-discount-bg: #c87a4b;
   --badge-discount-text: #111113;
+  --badge-oos-bg: #3f3d3a;
+  --badge-oos-text: #f5f3ee;
   --border-subtle: rgba(245, 243, 238, 0.14);
   --border-strong: rgba(245, 243, 238, 0.32);
   --scrollbar-track: #18181b;
@@ -187,14 +200,24 @@ input[type="search"]::-webkit-search-results-decoration {
   background-color: var(--surface-pill-light);
 }
 
+.studio-bar-dark {
+  background-color: var(--surface-pill-dark);
+}
+
+.studio-bar-light {
+  background-color: var(--surface-pill-light);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .studio-pill {
+  .studio-pill,
+  .studio-bar-dark {
     background-color: var(--surface-pill-dark-blur);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
-  .studio-light-pill {
+  .studio-light-pill,
+  .studio-bar-light {
     background-color: var(--surface-pill-light-blur);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);

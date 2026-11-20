@@ -238,10 +238,10 @@ export function HeroStage({
                 exit={{ opacity: 0, x: slideDir * -12 }}
                 transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
               >
-                <h1 className="font-display text-4xl leading-[0.96] font-bold tracking-[-0.04em] text-[#F5F3EE] sm:text-5xl xl:text-6xl">
+                <h1 className="font-display text-4xl leading-[0.96] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl xl:text-6xl">
                   {currentLook.headline}
                 </h1>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#C2BDB4] sm:mt-5 sm:text-base">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-secondary-on-dark)] sm:mt-5 sm:text-base">
                   {currentLook.subcopy}
                 </p>
               </motion.div>
@@ -253,7 +253,7 @@ export function HeroStage({
                 onClick={onExploreCatalog}
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-[#C87A4B] px-6 py-3 text-sm font-semibold text-[#111113] transition-transform duration-200 hover:scale-[1.02]"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-[var(--color-cta-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-transform duration-200 hover:scale-[1.02] hover:bg-[var(--color-cta-primary-hover)]"
               >
                 <span>Explorar catálogo</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -283,8 +283,8 @@ export function HeroStage({
                       aria-label={`${look.index_label} · ${look.title}`}
                       className={`min-h-11 shrink-0 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200 tabular-nums ${
                         isActive
-                          ? "border-[#F5F3EE] bg-[#F5F3EE] text-[#111113]"
-                          : "border-white/15 bg-transparent text-[#B8B3AA] hover:border-white/35 hover:text-[#F5F3EE]"
+                          ? "border-[var(--text-on-dark)] bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
+                          : "border-white/15 bg-transparent text-[var(--text-muted-on-dark)] hover:border-white/35 hover:text-[var(--text-on-dark)]"
                       }`}
                     >
                       {look.index_label} · {shortTitle}
@@ -294,14 +294,14 @@ export function HeroStage({
               </div>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#111113] via-[#111113]/85 to-transparent sm:hidden"
+                className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--surface-obsidian)] via-[var(--surface-obsidian)]/85 to-transparent sm:hidden"
               />
             </div>
           </div>
 
           {/* Right Interactive Stand / Vitrina Stage */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#18181B]">
+            <div className="overflow-hidden rounded-3xl border border-white/10 bg-[var(--surface-obsidian-elevated)]">
               {/* 4:3 Photograph Stage — 100% unobstructed so all 3 pins remain visible & clickable */}
               <div className="relative aspect-[4/3] w-full">
                 <AnimatePresence mode="wait">
@@ -367,8 +367,8 @@ export function HeroStage({
                       }}
                       className={`absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation rounded-full border text-xs font-bold tabular-nums shadow-[0_8px_22px_rgba(0,0,0,0.5)] before:absolute before:top-1/2 before:left-1/2 before:h-12 before:w-12 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:content-[''] ${
                         isPinActive
-                          ? "h-8 w-8 border-[#111113] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                          : "h-7 w-7 border-white/75 bg-[#F5F3EE] text-[#111113] ring-1 ring-black/25 sm:h-8 sm:w-8"
+                          ? "h-8 w-8 border-[var(--surface-obsidian)] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                          : "h-7 w-7 border-white/75 bg-[var(--text-on-dark)] text-[var(--surface-obsidian)] ring-1 ring-black/25 sm:h-8 sm:w-8"
                       }`}
                     >
                       {isPinActive && !prefersReducedMotion ? (
@@ -378,7 +378,7 @@ export function HeroStage({
                           initial={{ scale: 1, opacity: 0.65 }}
                           animate={{ scale: 1.9, opacity: 0 }}
                           transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-                          className="pointer-events-none absolute inset-0 rounded-full border border-[#E3A77D]"
+                          className="pointer-events-none absolute inset-0 rounded-full border border-[var(--text-accent-on-dark)]"
                         />
                       ) : null}
                       <span className="relative z-10">{pin.number}</span>
@@ -397,18 +397,18 @@ export function HeroStage({
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                     aria-label={`Piezas en ${currentLook.title}`}
-                    className="border-t border-white/12 bg-[#161619] p-4 sm:p-5"
+                    className="border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian-soft)] p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                       <div>
                         <h2
                           ref={panelHeadingRef}
                           tabIndex={-1}
-                          className="font-display text-sm font-bold text-[#F5F3EE] focus:outline-none"
+                          className="font-display text-sm font-bold text-[var(--text-on-dark)] focus:outline-none"
                         >
                           Conjunto · {currentLook.title}
                         </h2>
-                        <p className="text-xs text-[#B8B3AA]">
+                        <p className="text-xs text-[var(--text-muted-on-dark)]">
                           {bundleDiscountPercent > 0
                             ? `Elige variante de cada pieza o lleva las ${piecesLabel} con ${bundleDiscountPercent}% dto. automático.`
                             : `Elige variante de cada pieza o lleva las ${piecesLabel} juntas.`}
@@ -418,7 +418,7 @@ export function HeroStage({
                         type="button"
                         onClick={closeLookPanel}
                         aria-label="Cerrar panel de conjunto"
-                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] hover:bg-[#F5F3EE] hover:text-[#111113]"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--text-on-dark)] hover:bg-[var(--text-on-dark)] hover:text-[var(--surface-obsidian)]"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -434,7 +434,7 @@ export function HeroStage({
                             key={pin.id}
                             className={`flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
                               selected
-                                ? "border-[#C87A4B] bg-[#211E1B]"
+                                ? "border-[var(--color-cta-primary)] bg-[var(--color-cta-primary)]/12"
                                 : "border-white/10 bg-white/5"
                             }`}
                           >
@@ -443,20 +443,22 @@ export function HeroStage({
                               onClick={() => onInspectProduct(product)}
                               className="flex w-full cursor-pointer items-center gap-2.5 text-left"
                             >
-                              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#E9E6DF]">
+                              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-card)]">
                                 <Image
                                   src={product.image_url}
                                   alt={product.image_alt}
                                   fill
+                                  loading="lazy"
+                                  decoding="async"
                                   sizes="48px"
                                   className="object-cover"
                                 />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold text-[#F5F3EE]">
+                                <p className="truncate text-sm font-semibold text-[var(--text-on-dark)]">
                                   {pin.number}. {product.name}
                                 </p>
-                                <p className="mt-0.5 text-xs font-semibold text-[#E3A77D] tabular-nums">
+                                <p className="mt-0.5 text-xs font-semibold text-[var(--text-accent-on-dark)] tabular-nums">
                                   {formatPEN(product.price_cents)}
                                 </p>
                               </div>
@@ -482,7 +484,7 @@ export function HeroStage({
                                       }));
                                     }
                                   }}
-                                  className="min-h-11 w-full cursor-pointer rounded-full border border-white/15 bg-[#111113] px-3 text-xs text-[#F5F3EE]"
+                                  className="min-h-11 w-full cursor-pointer rounded-full border border-white/15 bg-[var(--surface-obsidian)] px-3 text-xs text-[var(--text-on-dark)]"
                                 >
                                   {product.variants.map((v) => (
                                     <option
@@ -497,7 +499,7 @@ export function HeroStage({
                                 </select>
                               </label>
                             ) : (
-                              <span className="truncate text-xs text-[#B8B3AA]">
+                              <span className="truncate text-xs text-[var(--text-muted-on-dark)]">
                                 {chosenVariant?.label} · {chosenVariant?.color_name}
                               </span>
                             )}
@@ -510,7 +512,7 @@ export function HeroStage({
                       <p
                         role="status"
                         aria-live="polite"
-                        className="mt-3 text-xs font-medium text-[#E3A77D]"
+                        className="mt-3 text-xs font-medium text-[var(--text-accent-on-dark)]"
                       >
                         {bundleNotice}
                       </p>
@@ -518,17 +520,17 @@ export function HeroStage({
 
                     <div className="mt-3.5 flex flex-col items-stretch justify-between gap-3 border-t border-white/10 pt-3.5 sm:flex-row sm:items-center">
                       <div className="flex items-baseline gap-2 text-xs tabular-nums">
-                        <span className="text-[#B8B3AA]">
+                        <span className="text-[var(--text-muted-on-dark)]">
                           {bundleDiscountPercent > 0
                             ? `Conjunto completo (${bundleDiscountPercent}% dto.):`
                             : "Conjunto completo:"}
                         </span>
                         {bundleDiscountPercent > 0 ? (
-                          <span className="text-[#B8B3AA] line-through">
+                          <span className="text-[var(--text-muted-on-dark)] line-through">
                             {formatPEN(rawTotalCents)}
                           </span>
                         ) : null}
-                        <span className="font-display text-base font-bold text-[#F5F3EE]">
+                        <span className="font-display text-base font-bold text-[var(--text-on-dark)]">
                           {formatPEN(bundleTotalCents)}
                         </span>
                       </div>
@@ -539,8 +541,8 @@ export function HeroStage({
                         onClick={handleBundleAdd}
                         className={`min-h-11 rounded-full px-5 py-2.5 text-xs font-semibold transition-opacity ${
                           addableLookPieces === 0
-                            ? "cursor-not-allowed bg-white/15 text-[#B8B3AA]"
-                            : "cursor-pointer bg-[#C87A4B] text-[#111113] hover:opacity-90"
+                            ? "cursor-not-allowed bg-white/15 text-[var(--text-muted-on-dark)]"
+                            : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:opacity-90"
                         }`}
                       >
                         {addableLookPieces === 0
@@ -556,14 +558,14 @@ export function HeroStage({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                    className="flex flex-col items-stretch gap-3 border-t border-white/10 bg-[#17171A] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                    className="flex flex-col items-stretch gap-3 border-t border-white/10 bg-[var(--surface-obsidian-soft)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                   >
                     <button
                       type="button"
                       onClick={() => onInspectProduct(activeProduct)}
                       className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
                     >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#E9E6DF] sm:h-14 sm:w-14">
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-card)] sm:h-14 sm:w-14">
                         <Image
                           src={activeProduct.image_url}
                           alt={activeProduct.image_alt}
@@ -576,32 +578,32 @@ export function HeroStage({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-[#F5F3EE]">
+                          <p className="truncate text-sm font-semibold text-[var(--text-on-dark)]">
                             {activePin?.number}. {activeProduct.name}
                           </p>
                           {activeInBag > 0 ? (
-                            <span className="shrink-0 whitespace-nowrap rounded-md bg-white/12 px-2 py-0.5 text-xs font-medium text-[#F5F3EE] tabular-nums">
+                            <span className="shrink-0 whitespace-nowrap rounded-md bg-white/12 px-2 py-0.5 text-xs font-medium text-[var(--text-on-dark)] tabular-nums">
                               En bolsa · {activeInBag}
                             </span>
                           ) : null}
                         </div>
-                        <p className="truncate text-xs text-[#B8B3AA]">
+                        <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
                           {activePin?.spot_label} ·{" "}
                           {activeProduct.variants.length <= 1 ? (
                             <>
-                              <strong className="font-medium text-[#F5F3EE]">
+                              <strong className="font-medium text-[var(--text-on-dark)]">
                                 {activeVariant?.label ?? "Única"}
                               </strong>{" "}
                               ·{" "}
                             </>
                           ) : null}
-                          <span className="font-semibold text-[#E3A77D] tabular-nums">
+                          <span className="font-semibold text-[var(--text-accent-on-dark)] tabular-nums">
                             {formatPEN(activeProduct.price_cents)}
                           </span>
                         </p>
                       </div>
                       <ChevronRight
-                        className="hidden h-4 w-4 shrink-0 text-[#B8B3AA] sm:block"
+                        className="hidden h-4 w-4 shrink-0 text-[var(--text-muted-on-dark)] sm:block"
                         aria-hidden="true"
                       />
                     </button>
@@ -626,7 +628,7 @@ export function HeroStage({
                                 }));
                               }
                             }}
-                            className="min-h-11 cursor-pointer rounded-lg border border-white/18 bg-[#111113] px-2.5 text-xs font-medium text-[#F5F3EE]"
+                            className="min-h-11 cursor-pointer rounded-lg border border-white/18 bg-[var(--surface-obsidian)] px-2.5 text-xs font-medium text-[var(--text-on-dark)]"
                           >
                             {activeProduct.variants.map((v) => (
                               <option
@@ -652,10 +654,10 @@ export function HeroStage({
                         }}
                         aria-expanded={isLookDrawerOpen}
                         onClick={() => setIsLookDrawerOpen(true)}
-                        className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-[#F5F3EE] transition-colors hover:bg-white/12 sm:flex-none lg:min-h-11"
+                        className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/12 sm:flex-none lg:min-h-11"
                       >
                         <Sparkles
-                          className="h-3.5 w-3.5 text-[#E3A77D]"
+                          className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
                           aria-hidden="true"
                         />
                         <span>
@@ -677,10 +679,10 @@ export function HeroStage({
                         whileTap={activeAtLimit ? undefined : { scale: 0.93 }}
                         className={`inline-flex h-12 flex-1 shrink-0 touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors sm:flex-none lg:h-11 ${
                           activeAtLimit
-                            ? "cursor-not-allowed bg-white/15 text-[#B8B3AA]"
+                            ? "cursor-not-allowed bg-white/15 text-[var(--text-muted-on-dark)]"
                             : justAddedId === activeProduct.id
-                              ? "cursor-pointer bg-[#C87A4B] text-[#111113]"
-                              : "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                              ? "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                              : "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
                         }`}
                       >
                         {activeAtLimit ? (

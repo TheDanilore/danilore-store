@@ -492,7 +492,10 @@ export function LookbookClient({
 
                 <div className="relative flex h-full w-full items-end justify-center select-none">
                   {/* Studio floor contact shadow */}
-                  <div className="pointer-events-none absolute bottom-2 left-1/2 h-3.5 w-48 -translate-x-1/2 rounded-[100%] bg-black/15 blur-[5px] sm:w-56" />
+                  <div
+                    className="pointer-events-none absolute bottom-2 left-1/2 h-3.5 w-48 -translate-x-1/2 rounded-[100%] blur-[5px] sm:w-56"
+                    style={{ backgroundColor: "var(--studio-floor-shadow)" }}
+                  />
 
                   <div className="relative h-full w-full">
                     <Image
@@ -536,7 +539,7 @@ export function LookbookClient({
                           } ${
                             isHighlighted
                               ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] shadow-[0_0_0_6px_rgba(200,122,75,0.28),0_4px_14px_rgba(0,0,0,0.3)]"
-                              : "bg-[var(--surface-page)] text-[var(--text-primary)] shadow-[0_0_0_6px_rgba(243,241,237,0.55),0_2px_10px_rgba(0,0,0,0.2)]"
+                              : "bg-[var(--surface-page)] text-[var(--text-primary)] shadow-[0_0_0_6px_var(--pin-halo),0_2px_10px_rgba(0,0,0,0.2)]"
                           }`}
                         >
                           {!prefersReducedMotion && isFocused && (

@@ -143,11 +143,11 @@ function SpotlightSheetContent({
       </div>
 
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[var(--surface-obsidian)] px-4 py-3 sm:px-6 sm:py-3.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] px-4 py-3 sm:px-6 sm:py-3.5">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:h-11"
+          className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 lg:h-11"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{useSharedLayout ? "Volver al catálogo" : "Volver"}</span>
@@ -157,15 +157,15 @@ function SpotlightSheetContent({
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 lg:h-11"
+            className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 lg:h-11"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#E3A77D]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]" aria-hidden="true" />
                 <span>Copiado</span>
               </>
             ) : copyError ? (
-              <span role="alert" className="text-[#E3A77D]">
+              <span role="alert" className="text-[var(--text-accent-on-dark)]">
                 No se pudo copiar
               </span>
             ) : (
@@ -182,7 +182,7 @@ function SpotlightSheetContent({
               type="button"
               onClick={onClose}
               aria-label="Cerrar vista rápida"
-              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113] lg:h-11 lg:w-11"
+              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-on-dark)] bg-white/5 text-[var(--text-on-dark)] transition-colors hover:bg-[var(--text-on-dark)] hover:text-[var(--surface-obsidian)] lg:h-11 lg:w-11"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -196,7 +196,7 @@ function SpotlightSheetContent({
           {/* Left Sticky Column: Title + Gallery */}
           <div className="flex flex-col gap-4 md:sticky md:top-0 md:col-span-6">
             <div>
-              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider text-[#E3A77D] uppercase">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider text-[var(--text-accent-on-dark)] uppercase">
                 <span>{product.category.name}</span>
                 <span aria-hidden="true">·</span>
                 <span>{product.origin}</span>
@@ -204,7 +204,7 @@ function SpotlightSheetContent({
                   <button
                     type="button"
                     onClick={handleGoToBag}
-                    className="inline-flex cursor-pointer items-center rounded-md bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[#111113] normal-case tabular-nums hover:opacity-90"
+                    className="inline-flex cursor-pointer items-center rounded-md bg-[var(--text-on-dark)] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[var(--surface-obsidian)] normal-case tabular-nums hover:opacity-90"
                   >
                     En tu bolsa · {inBagForVariant}
                   </button>
@@ -213,7 +213,7 @@ function SpotlightSheetContent({
 
               <h2
                 id="spotlight-title"
-                className="mt-2 font-display text-2xl leading-[0.98] font-bold tracking-[-0.035em] text-[#F5F3EE] sm:text-4xl"
+                className="mt-2 font-display text-2xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-4xl"
               >
                 {product.name}
               </h2>
@@ -231,7 +231,7 @@ function SpotlightSheetContent({
           <div className="flex flex-col justify-between gap-5 rounded-2xl border border-white/12 bg-[var(--surface-obsidian-elevated)] p-5 sm:p-6 md:col-span-6">
             <div>
               <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4">
-                <span className="text-xs font-medium tracking-wide text-[#B8B3AA] uppercase">
+                <span className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
                   Precio unitario
                 </span>
                 <PriceTag
@@ -243,31 +243,31 @@ function SpotlightSheetContent({
                 />
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#D4CFC6]">
+              <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary-on-dark)]">
                 {product.description}
               </p>
 
               <dl className="mt-5 space-y-3 border-y border-white/10 py-4 text-xs">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#B8B3AA]">Material</dt>
-                  <dd className="text-right font-medium text-[#F5F3EE]">
+                  <dt className="text-[var(--text-muted-on-dark)]">Material</dt>
+                  <dd className="text-right font-medium text-[var(--text-on-dark)]">
                     {product.material}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#B8B3AA]">SKU</dt>
-                  <dd className="font-medium text-[#F5F3EE] tabular-nums">
+                  <dt className="text-[var(--text-muted-on-dark)]">SKU</dt>
+                  <dd className="font-medium text-[var(--text-on-dark)] tabular-nums">
                     {selectedVariant?.sku ?? "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#B8B3AA]">Disponibilidad</dt>
-                  <dd className="inline-flex items-center gap-1.5 font-medium text-[#F5F3EE] tabular-nums">
+                  <dt className="text-[var(--text-muted-on-dark)]">Disponibilidad</dt>
+                  <dd className="inline-flex items-center gap-1.5 font-medium text-[var(--text-on-dark)] tabular-nums">
                     <Package
-                      className="h-3.5 w-3.5 text-[#E3A77D]"
+                      className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
                       aria-hidden="true"
                     />
-                    <span className={isLowStock ? "text-[#E3A77D]" : undefined}>
+                    <span className={isLowStock ? "text-[var(--text-accent-on-dark)]" : undefined}>
                       {isOutOfStock
                         ? "Agotado temporalmente"
                         : isLowStock && selectedVariant
@@ -280,9 +280,9 @@ function SpotlightSheetContent({
 
               {/* Variant Selector */}
               <div className="mt-5">
-                <p className="mb-3 text-xs font-medium text-[#B8B3AA]">
+                <p className="mb-3 text-xs font-medium text-[var(--text-muted-on-dark)]">
                   Variante:{" "}
-                  <span className="font-semibold text-[#F5F3EE]">
+                  <span className="font-semibold text-[var(--text-on-dark)]">
                     {selectedVariant?.label} · {selectedVariant?.color_name}
                   </span>
                 </p>
@@ -302,7 +302,7 @@ function SpotlightSheetContent({
                 <button
                   type="button"
                   onClick={() => setSelectedVariant(fallbackAvailableVariant)}
-                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-3.5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[var(--color-cta-primary)]"
+                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-3.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)]"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -316,7 +316,7 @@ function SpotlightSheetContent({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 py-3.5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:bg-white/15"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 py-3.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/15"
                 >
                   <span>Notificarme por WhatsApp cuando vuelva</span>
                 </a>
@@ -331,9 +331,9 @@ function SpotlightSheetContent({
                   transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
                   className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
                     isOutOfStock || isAtStockLimit
-                      ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
+                      ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
                       : added
-                        ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                        ? "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
                         : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
                   }`}
                 >
@@ -360,7 +360,7 @@ function SpotlightSheetContent({
                   <button
                     type="button"
                     onClick={handleGoToBag}
-                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12 tabular-nums"
+                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 tabular-nums"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ver bolsa ({totalCount})</span>
@@ -370,11 +370,11 @@ function SpotlightSheetContent({
                 <Link
                   href={detailHref}
                   onClick={onClose}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12"
                 >
                   <span>Ver ficha completa</span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 text-[#E3A77D]"
+                    className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -387,7 +387,7 @@ function SpotlightSheetContent({
                 <button
                   type="button"
                   onClick={handleGoToBag}
-                  className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] tabular-nums"
+                  className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] tabular-nums"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ver bolsa ({totalCount})</span>
@@ -396,11 +396,11 @@ function SpotlightSheetContent({
               <Link
                 href={detailHref}
                 onClick={onClose}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE]"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
               >
                 <span>Ver ficha completa</span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 text-[#E3A77D]"
+                  className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
                   aria-hidden="true"
                 />
               </Link>
@@ -413,10 +413,10 @@ function SpotlightSheetContent({
       <div className="safe-bottom-pad shrink-0 border-t border-white/12 bg-[var(--surface-obsidian)]/96 px-4 pt-3 md:hidden">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-[#B8B3AA]">
+            <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
               {selectedVariant?.label ?? "Única"}
             </p>
-            <p className="font-display text-base font-bold text-[#F5F3EE] tabular-nums">
+            <p className="font-display text-base font-bold text-[var(--text-on-dark)] tabular-nums">
               {formatPEN(product.price_cents)}
             </p>
           </div>
@@ -425,7 +425,7 @@ function SpotlightSheetContent({
             <button
               type="button"
               onClick={() => setSelectedVariant(fallbackAvailableVariant)}
-              className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[#F5F3EE]"
+              className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Usar {fallbackAvailableVariant.label}</span>
@@ -437,9 +437,9 @@ function SpotlightSheetContent({
               onClick={handleAdd}
               className={`inline-flex min-h-12 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
                 isOutOfStock || isAtStockLimit
-                  ? "cursor-not-allowed bg-white/10 text-[#B8B3AA]"
+                  ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
                   : added
-                    ? "cursor-pointer bg-[#F5F3EE] text-[#111113]"
+                    ? "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
                     : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
               }`}
             >

@@ -481,7 +481,7 @@ export function CartDrawer() {
                         setConfirmClear(false);
                         setLiveStatus("Bolsa vaciada.");
                       }}
-                      className="min-h-12 cursor-pointer touch-manipulation rounded-full bg-[var(--text-accent-accessible)] px-4 text-xs font-semibold text-[#F5F3EE] lg:min-h-11"
+                      className="min-h-12 cursor-pointer touch-manipulation rounded-full bg-[var(--text-accent-accessible)] px-4 text-xs font-semibold text-[var(--surface-page)] lg:min-h-11"
                     >
                       Confirmar
                     </button>

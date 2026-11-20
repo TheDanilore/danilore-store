@@ -5,6 +5,7 @@ import { LazyCartDrawer } from "@/components/LazyCartDrawer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { CartProvider } from "@/context/cart-context";
 import { CatalogProvider } from "@/context/catalog-context";
+import { ThemeProvider } from "@/context/theme-context";
 import {
   getAllBundleLooks,
   getAllCatalogProducts,
@@ -47,11 +48,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111113",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f1ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("danilore-theme");var d=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;}catch(e){}})();`;
 
 export default async function RootLayout({
   children,
@@ -65,16 +71,25 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="es" className={`${bricolage.variable} ${instrument.variable}`}>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`${bricolage.variable} ${instrument.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">
-        <MotionProvider>
-          <CatalogProvider categories={categories} products={catalogProducts}>
-            <CartProvider heroLooks={heroLooks}>
-              {children}
-              <LazyCartDrawer />
-            </CartProvider>
-          </CatalogProvider>
-        </MotionProvider>
+        <ThemeProvider>
+          <MotionProvider>
+            <CatalogProvider categories={categories} products={catalogProducts}>
+              <CartProvider heroLooks={heroLooks}>
+                {children}
+                <LazyCartDrawer />
+              </CartProvider>
+            </CatalogProvider>
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

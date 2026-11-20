@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, MessageCircle, X } from "lucide-react";
+import { ArrowRight, MessageCircle, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useCatalog } from "@/context/catalog-context";
+import { useTheme } from "@/context/theme-context";
 import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 
@@ -25,6 +26,7 @@ export function NavDrawer({
 }: NavDrawerProps) {
   const pathname = usePathname();
   const { categories } = useCatalog();
+  const { theme, setTheme } = useTheme();
   const { prefersReducedMotion } = usePointerCapabilities();
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -189,8 +191,41 @@ export function NavDrawer({
               ) : null}
             </div>
 
-            {/* Footer Support */}
+            {/* Footer Support & Theme Switcher */}
             <div className="border-t border-[var(--border-on-dark)] px-4 py-4">
+              <div
+                role="group"
+                aria-label="Apariencia de color"
+                className="mb-3.5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-on-dark)] bg-white/[0.04] p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => setTheme("light")}
+                  aria-pressed={theme === "light"}
+                  className={`inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${
+                    theme === "light"
+                      ? "bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
+                      : "text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Claro</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("dark")}
+                  aria-pressed={theme === "dark"}
+                  className={`inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${
+                    theme === "dark"
+                      ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                      : "text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Oscuro</span>
+                </button>
+              </div>
+
               <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-[var(--text-muted-on-dark)]">
                 <Link
                   href="/cambios-y-devoluciones"
