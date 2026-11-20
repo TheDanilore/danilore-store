@@ -31,6 +31,7 @@ import { useCart } from "@/context/cart-context";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
+import { evaluateSingleProductShipping } from "@/lib/shipping";
 import type {
   HeroLook,
   ProductVariantRow,
@@ -500,7 +501,14 @@ export function ProductDetailClient({
                         className="h-4 w-4 shrink-0 text-[var(--text-accent-on-dark)]"
                         aria-hidden="true"
                       />
-                      <span>Envíos a todo el Perú</span>
+                      <span>
+                        {(() => {
+                          const est = evaluateSingleProductShipping(product);
+                          return est.priceCents !== null
+                            ? `Shalom ${est.tier} · ${formatPEN(est.priceCents)}`
+                            : "Envíos Shalom a todo el Perú";
+                        })()}
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
                       <RefreshCw

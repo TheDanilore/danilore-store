@@ -22,6 +22,7 @@ import { VariantSelector } from "@/components/ui/VariantSelector";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { formatPEN, formatVariantDisplayLabel } from "@/lib/format";
+import { evaluateSingleProductShipping } from "@/lib/shipping";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
 interface VitrineInspectSheetProps {
@@ -575,7 +576,12 @@ export function VitrineInspectSheet({
                     <span>WhatsApp: +51 936 081 881</span>
                   </a>
                   <span className="text-[var(--text-muted-on-dark)]">
-                    Envíos a todo el Perú · Cambios 7 días
+                    {(() => {
+                      const est = evaluateSingleProductShipping(zoomedProduct);
+                      return est.priceCents !== null
+                        ? `Shalom ${est.tier} (${formatPEN(est.priceCents)}) · Cambios 7 días`
+                        : "Envíos Shalom a todo el Perú · Cambios 7 días";
+                    })()}
                   </span>
                 </div>
               </div>

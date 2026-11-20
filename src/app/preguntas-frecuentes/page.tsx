@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 const FAQS = [
   {
-    q: "¿Cómo funcionan los envíos y cuánto tardan?",
-    a: "Todos los productos se envían a nivel nacional, con entrega estimada de 2 a 4 días hábiles según destino. Al escribirnos por WhatsApp cotizamos la tarifa exacta y evaluamos envío gratis según tu pedido.",
+    q: "¿Cómo funcionan los envíos por Shalom y cuánto cuestan?",
+    a: "Enviamos a todo el Perú vía Shalom con entrega estimada de 2 a 4 días hábiles. Tu bolsa evalúa automáticamente el peso y medidas del pedido: si entra en Paquete XXS (15 × 10 × 10 cm, máx. 250 g), el envío es S/ 8.00. Si supera ese límite, escala automáticamente a XS (S/ 10), S (S/ 12), M (S/ 15) o L (S/ 18) en modalidad agencia a agencia; entregas a domicilio se coordinan por WhatsApp.",
   },
   {
     q: "¿Cómo funciona el 10% de descuento por conjunto?",
@@ -32,6 +32,7 @@ const FAQS = [
 ];
 
 const SUMMARY_ITEMS = [
+  { label: "Envío Shalom", value: "Desde S/ 8.00 (XXS)" },
   { label: "Despacho", value: "2–4 días hábiles" },
   { label: "Descuento Look", value: "10% automático" },
   { label: "Pagos", value: "Yape · Plin · Tarjeta" },

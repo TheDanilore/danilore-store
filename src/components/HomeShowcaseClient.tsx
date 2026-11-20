@@ -278,8 +278,8 @@ export function HomeShowcaseClient({
                 Envíos a todo el Perú.
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted-on-dark)] sm:text-base">
-                Confirmamos stock, coordinamos tu envío y evaluamos entrega sin
-                costo según tu pedido al escribirnos por WhatsApp.
+                Confirmamos stock y calculamos automáticamente tu tarifa Shalom
+                según el peso y tamaño del carrito (desde S/ 8.00 en paquete XXS).
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
@@ -305,7 +305,7 @@ export function HomeShowcaseClient({
                   Modalidad de entrega
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Envios a todo el Peru
+                  Agencia Shalom a todo el Perú
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
@@ -313,7 +313,7 @@ export function HomeShowcaseClient({
                   Plazo y tarifa
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  2–4 días hábiles · Tarifa o envío gratis por WhatsApp
+                  2–4 días hábiles · Desde S/ 8.00 (Paquete XXS)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">

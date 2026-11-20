@@ -241,6 +241,30 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
     ],
     note: "Requiere red WiFi de 2.4 GHz para control remoto fuera de casa.",
   },
+  "prod-conjunto-deportivo-azul": {
+    title: "Guía de tallas (Set 2 piezas)",
+    summary:
+      "Corte holgado urbano tanto en chaqueta zip-up como en pantalón recto.",
+    rows: [
+      { label: "Talla S", measure: "Pecho 108 cm · Cintura elástica 74–82 cm · Largo pant. 101 cm" },
+      { label: "Talla M", measure: "Pecho 114 cm · Cintura elástica 80–88 cm · Largo pant. 103 cm" },
+      { label: "Talla L", measure: "Pecho 120 cm · Cintura elástica 86–94 cm · Largo pant. 105 cm" },
+      { label: "Talla XL", measure: "Pecho 126 cm · Cintura elástica 92–100 cm · Largo pant. 107 cm" },
+    ],
+    note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
+  },
+  "prod-conjunto-verano-salty": {
+    title: "Guía de tallas (Polo + Short)",
+    summary:
+      "Polo oversize de caída suelta combinado con short a la rodilla con pretina elástica.",
+    rows: [
+      { label: "Talla S", measure: "Polo pecho 110 cm · Short cintura 74–82 cm · Largo 46 cm" },
+      { label: "Talla M", measure: "Polo pecho 116 cm · Short cintura 80–88 cm · Largo 48 cm" },
+      { label: "Talla L", measure: "Polo pecho 122 cm · Short cintura 86–94 cm · Largo 50 cm" },
+      { label: "Talla XL", measure: "Polo pecho 128 cm · Short cintura 92–100 cm · Largo 51 cm" },
+    ],
+    note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
+  },
 };
 
 export function getProductSizeGuide(
@@ -256,8 +280,12 @@ export function getProductSizeGuide(
   if (
     product.id.includes("pantalon") ||
     product.id.includes("denim") ||
+    product.id.includes("jean") ||
+    product.id.includes("short") ||
     product.slug.includes("pantalon") ||
-    product.slug.includes("denim")
+    product.slug.includes("denim") ||
+    product.slug.includes("jean") ||
+    product.slug.includes("short")
   ) {
     return LOWER_GARMENTS_GUIDE;
   }

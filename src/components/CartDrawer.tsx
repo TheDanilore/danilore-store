@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   MessageCircle,
+  Package,
   RotateCcw,
   ShoppingBag,
   Trash2,
@@ -23,6 +24,7 @@ import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { useCart } from "@/context/cart-context";
 import { formatPEN } from "@/lib/format";
+import { formatWeightLabel } from "@/lib/shipping";
 import type { CartItem } from "@/types/database";
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
@@ -45,6 +47,8 @@ function CartDrawerContent({
     totalCount,
     subtotalCents,
     bundleDiscountCents,
+    productsTotalCents,
+    shipping,
     finalTotalCents,
     appliedBundleLabels,
     closeDrawer,
@@ -155,12 +159,33 @@ function CartDrawerContent({
         )}`
       );
     }
+    const shippingAmountLabel =
+      shipping.shippingCents !== null
+        ? formatPEN(shipping.shippingCents)
+        : "Por cotizar en WhatsApp";
+    lines.push(
+      `Envío Shalom (${shipping.tierLabel} · ${formatWeightLabel(
+        shipping.totalWeightGrams
+      )}): ${shippingAmountLabel} (agencia a agencia)`
+    );
     if (orderNote.trim()) {
       lines.push(`Nota / personalización: ${orderNote.trim()}`);
     }
-    lines.push(`Total estimado: ${formatPEN(finalTotalCents)}`);
+    lines.push(
+      shipping.shippingCents !== null
+        ? `Total estimado (inc. envío): ${formatPEN(finalTotalCents)}`
+        : `Subtotal productos: ${formatPEN(productsTotalCents)} (+ envío por cotizar)`
+    );
     return lines.join("\n");
-  }, [items, bundleDiscountCents, appliedBundleLabels, orderNote, finalTotalCents]);
+  }, [
+    items,
+    bundleDiscountCents,
+    appliedBundleLabels,
+    shipping,
+    orderNote,
+    finalTotalCents,
+    productsTotalCents,
+  ]);
 
   const whatsappNumber = (
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "51936081881"
@@ -516,6 +541,39 @@ function CartDrawerContent({
       {/* Compact Sticky Checkout Bridge Footer (~165px default height on mobile) */}
       {items.length > 0 ? (
         <div className="safe-bottom-pad shrink-0 border-t border-[var(--border-subtle)] bg-[var(--surface-card)]/85 px-5 pt-3 sm:px-6 sm:pt-4">
+          {/* Shalom XXS (S/ 8.00) Evaluation Status */}
+          <div
+            className={`mb-2.5 flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
+              shipping.fitsInXXS
+                ? "border-[var(--border-strong)] bg-[var(--surface-page)] text-[var(--text-primary)]"
+                : "border-[var(--border-subtle)] bg-[var(--surface-page)]/85 text-[var(--text-secondary)]"
+            }`}
+          >
+            <Package
+              className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                shipping.fitsInXXS
+                  ? "text-[var(--text-accent-accessible)]"
+                  : "text-[var(--text-primary)]"
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1 leading-snug">
+              <p className="font-semibold text-[var(--text-primary)]">
+                {shipping.fitsInXXS
+                  ? "Califica para envío Shalom de S/ 8.00"
+                  : shipping.shippingCents !== null
+                    ? `Escala a ${shipping.tierLabel} · ${formatPEN(shipping.shippingCents)}`
+                    : "Supera Paquete L (10 kg) · Cotizar por WhatsApp"}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
+                {shipping.xxsStatusSummary}
+                {!shipping.fitsInXXS && shipping.maxWeightGrams
+                  ? ` · Peso est. ${formatWeightLabel(shipping.totalWeightGrams)} / ${formatWeightLabel(shipping.maxWeightGrams)}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+
           {/* Compact Totals Summary */}
           <div className="space-y-1">
             {bundleDiscountCents > 0 ? (
@@ -529,12 +587,30 @@ function CartDrawerContent({
               </div>
             ) : null}
 
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="text-[var(--text-secondary)]">
+                Envío Shalom ({shipping.tierLabel} ·{" "}
+                {formatWeightLabel(shipping.totalWeightGrams)})
+              </span>
+              <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                {shipping.shippingCents !== null
+                  ? `+${formatPEN(shipping.shippingCents)}`
+                  : "Por cotizar"}
+              </span>
+            </div>
+
             <div className="flex items-baseline justify-between gap-4">
               <span className="text-sm font-semibold text-[var(--text-primary)]">
-                Total estimado ({bagCountLabel})
+                {shipping.shippingCents !== null
+                  ? `Total estimado (${bagCountLabel})`
+                  : `Subtotal productos (${bagCountLabel})`}
               </span>
               <span className="whitespace-nowrap font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                {formatPEN(finalTotalCents)}
+                {formatPEN(
+                  shipping.shippingCents !== null
+                    ? finalTotalCents
+                    : productsTotalCents
+                )}
               </span>
             </div>
           </div>
@@ -612,9 +688,10 @@ function CartDrawerContent({
 
               <div className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 <p>
-                  {whatsappNumber
-                    ? "Envíos a todo el Perú (2–4 días hábiles); evaluamos envío gratis al confirmar por WhatsApp. Pagas por Yape, Plin o tarjeta."
-                    : "Envíos a todo el Perú (2–4 días hábiles) · Yape, Plin o tarjeta tras confirmar stock."}
+                  Envíos nacionales vía Shalom (2–4 días hábiles, tarifa
+                  referencial agencia a agencia): XXS S/ 8 (hasta 250 g ·
+                  15×10×10 cm), XS S/ 10, S S/ 12, M S/ 15 y L S/ 18. Delivery a
+                  domicilio o destinos especiales se coordinan por WhatsApp.
                 </p>
                 <Link
                   href="/cambios-y-devoluciones"

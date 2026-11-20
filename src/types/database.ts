@@ -20,6 +20,12 @@ export interface ProductVariantRow {
   is_default: boolean;
 }
 
+export interface ProductDimensionsCm {
+  length: number;
+  width: number;
+  height: number;
+}
+
 export interface ProductRow {
   id: string;
   slug: string;
@@ -31,6 +37,8 @@ export interface ProductRow {
   category_id: string;
   price_cents: number;
   compare_at_cents: number | null;
+  weight_grams: number;
+  dimensions_cm: ProductDimensionsCm;
   image_url: string;
   image_alt: string;
   badge: string | null;

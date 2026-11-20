@@ -9,6 +9,11 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useCatalog } from "@/context/catalog-context";
+import {
+  evaluateCartShipping,
+  type CartShippingEvaluation,
+} from "@/lib/shipping";
 import type {
   CartItem,
   HeroLook,
@@ -98,6 +103,9 @@ interface CartContextValue {
   totalCount: number;
   subtotalCents: number;
   bundleDiscountCents: number;
+  productsTotalCents: number;
+  shipping: CartShippingEvaluation;
+  shippingCents: number;
   finalTotalCents: number;
   appliedBundleLabels: string[];
   isDrawerOpen: boolean;
@@ -144,11 +152,34 @@ export function CartProvider({
   children: ReactNode;
   heroLooks?: HeroLook[];
 }) {
-  const { items, orderNote = "" } = useSyncExternalStore(
+  const { items: rawItems, orderNote = "" } = useSyncExternalStore(
     subscribeCart,
     readCartSnapshot,
     () => EMPTY_CART
   );
+  const { products: catalogProducts } = useCatalog();
+
+  // Rehydrate legacy localStorage items with up-to-date shipping specs from catalog
+  const items = useMemo(() => {
+    if (catalogProducts.length === 0 || rawItems.length === 0) return rawItems;
+    const byId = new Map(catalogProducts.map((p) => [p.id, p]));
+    let changed = false;
+    const next = rawItems.map((item) => {
+      const fresh = byId.get(item.product.id);
+      if (!fresh) return item;
+      if (
+        item.product.weight_grams !== fresh.weight_grams ||
+        item.product.dimensions_cm?.length !== fresh.dimensions_cm?.length ||
+        item.product.dimensions_cm?.width !== fresh.dimensions_cm?.width ||
+        item.product.dimensions_cm?.height !== fresh.dimensions_cm?.height
+      ) {
+        changed = true;
+        return { ...item, product: fresh };
+      }
+      return item;
+    });
+    return changed ? next : rawItems;
+  }, [rawItems, catalogProducts]);
 
   const setOrderNote = useCallback((note: string) => {
     writeCartSnapshot((prev) => ({
@@ -422,7 +453,10 @@ export function CartProvider({
     };
   }, [items, heroLooks]);
 
-  const finalTotalCents = Math.max(0, subtotalCents - bundleDiscountCents);
+  const shipping = useMemo(() => evaluateCartShipping(items), [items]);
+  const productsTotalCents = Math.max(0, subtotalCents - bundleDiscountCents);
+  const shippingCents = items.length > 0 ? (shipping.shippingCents ?? 0) : 0;
+  const finalTotalCents = productsTotalCents + shippingCents;
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -432,6 +466,9 @@ export function CartProvider({
       totalCount,
       subtotalCents,
       bundleDiscountCents,
+      productsTotalCents,
+      shipping,
+      shippingCents,
       finalTotalCents,
       appliedBundleLabels,
       isDrawerOpen,
@@ -455,6 +492,9 @@ export function CartProvider({
       totalCount,
       subtotalCents,
       bundleDiscountCents,
+      productsTotalCents,
+      shipping,
+      shippingCents,
       finalTotalCents,
       appliedBundleLabels,
       isDrawerOpen,

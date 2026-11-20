@@ -376,7 +376,7 @@ export function StorefrontClient({
                   Modalidad de entrega
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Envíos a todo el Perú
+                  Agencia Shalom a todo el Perú
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
@@ -384,7 +384,7 @@ export function StorefrontClient({
                   Plazo y tarifa
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  2–4 días hábiles · Evaluamos envío gratis en WhatsApp
+                  2–4 días hábiles · Desde S/ 8.00 (Shalom XXS)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
