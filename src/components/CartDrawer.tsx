@@ -185,14 +185,14 @@ export function CartDrawer() {
 
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Link
-                  href="/?categoria=moda#catalogo"
+                  href="/catalogo?categoria=moda"
                   onClick={handleClose}
                   className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                 >
                   Moda
                 </Link>
                 <Link
-                  href="/?categoria=calzado#catalogo"
+                  href="/catalogo?categoria=calzado"
                   onClick={handleClose}
                   className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                 >

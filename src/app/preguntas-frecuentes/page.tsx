@@ -65,7 +65,7 @@ export default function FaqPage() {
 
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
-              href="/#catalogo"
+              href="/catalogo"
               className="inline-flex min-h-12 items-center rounded-full bg-[var(--color-cta-dark)] px-6 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
             >
               Explorar catálogo

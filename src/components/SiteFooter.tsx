@@ -47,7 +47,7 @@ export function SiteFooter() {
             Vitrina
           </Link>
           <Link
-            href="/#catalogo"
+            href="/catalogo"
             className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
           >
             Catálogo

@@ -204,7 +204,7 @@ export function ProductDetailClient({
                 </Link>
                 <span aria-hidden="true">/</span>
                 <Link
-                  href={`/?categoria=${encodeURIComponent(product.category.slug)}#catalogo`}
+                  href={`/catalogo?categoria=${encodeURIComponent(product.category.slug)}`}
                   className="inline-flex min-h-12 items-center hover:text-[var(--text-on-dark)] lg:min-h-11"
                 >
                   {product.category.name}
@@ -626,7 +626,7 @@ export function ProductDetailClient({
                   Otras piezas en repisa
                 </h2>
                 <Link
-                  href="/#catalogo"
+                  href="/catalogo"
                   className="text-xs font-semibold text-[var(--text-accent-accessible)] underline"
                 >
                   Ver todo el catálogo

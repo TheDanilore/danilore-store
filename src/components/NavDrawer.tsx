@@ -14,16 +14,11 @@ import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 interface NavDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  onJumpToCatalog?: () => void;
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
-export function NavDrawer({
-  isOpen,
-  onClose,
-  onJumpToCatalog,
-}: NavDrawerProps) {
+export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
   const pathname = usePathname();
   const { categories } = useCatalog();
   const { theme, setTheme } = useTheme();
@@ -42,6 +37,12 @@ export function NavDrawer({
       active: pathname === "/",
     },
     {
+      href: "/catalogo",
+      label: "Catálogo completo",
+      hint: "Filtrar por categoría y precio",
+      active: pathname === "/catalogo",
+    },
+    {
       href: "/lookbook",
       label: "Lookbook",
       hint: "Conjuntos completos (−10%)",
@@ -52,12 +53,6 @@ export function NavDrawer({
       label: "Vitrina",
       hint: "Repisas iluminadas 2×5",
       active: pathname === "/vitrina",
-    },
-    {
-      href: "/#catalogo",
-      label: "Catálogo completo",
-      hint: "Filtrar por categoría y precio",
-      active: false,
     },
   ];
 
@@ -128,14 +123,8 @@ export function NavDrawer({
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        onClick={(e) => {
-                          if (item.href === "/#catalogo" && onJumpToCatalog) {
-                            e.preventDefault();
-                            onClose();
-                            window.setTimeout(onJumpToCatalog, 160);
-                          } else {
-                            onClose();
-                          }
+                        onClick={() => {
+                          onClose();
                         }}
                         aria-current={item.active ? "page" : undefined}
                         className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 transition-colors ${
@@ -175,7 +164,7 @@ export function NavDrawer({
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
-                        href={`/?categoria=${cat.slug}#catalogo`}
+                        href={`/catalogo?categoria=${cat.slug}`}
                         onClick={onClose}
                         className="inline-flex min-h-12 items-center justify-between rounded-xl border border-[var(--border-on-dark)] bg-white/[0.04] px-3.5 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)]"
                       >

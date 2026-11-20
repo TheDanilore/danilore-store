@@ -88,11 +88,11 @@ export function SearchOverlay({
   const handleApplyToCatalog = () => {
     const q = query.trim();
     onClose();
-    if (pathname === "/" && onJumpToCatalog) {
+    if (pathname === "/catalogo" && onJumpToCatalog) {
       window.setTimeout(onJumpToCatalog, 160);
       return;
     }
-    router.push(q ? `/?q=${encodeURIComponent(q)}#catalogo` : "/#catalogo");
+    router.push(q ? `/catalogo?q=${encodeURIComponent(q)}` : "/catalogo");
   };
 
   return (
@@ -199,7 +199,7 @@ export function SearchOverlay({
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
-                        href={`/?categoria=${cat.slug}#catalogo`}
+                        href={`/catalogo?categoria=${cat.slug}`}
                         onClick={onClose}
                         className="flex min-h-12 items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/65 px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                       >
@@ -249,7 +249,7 @@ export function SearchOverlay({
                   {categories.map((cat) => (
                     <Link
                       key={cat.id}
-                      href={`/?categoria=${cat.slug}#catalogo`}
+                      href={`/catalogo?categoria=${cat.slug}`}
                       onClick={onClose}
                       className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-page)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--color-cta-primary)]"
                     >

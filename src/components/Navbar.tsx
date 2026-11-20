@@ -157,6 +157,11 @@ export function Navbar({
       active: pathname === "/",
     },
     {
+      href: "/catalogo",
+      label: "Catálogo",
+      active: pathname === "/catalogo",
+    },
+    {
       href: "/lookbook",
       label: "Lookbook",
       active: pathname === "/lookbook",
@@ -165,11 +170,6 @@ export function Navbar({
       href: "/vitrina",
       label: "Vitrina",
       active: pathname === "/vitrina",
-    },
-    {
-      href: "/#catalogo",
-      label: "Catálogo",
-      active: false,
     },
   ];
 
@@ -226,12 +226,6 @@ export function Navbar({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={(e) => {
-                    if (item.href === "/#catalogo" && onJumpToCatalog) {
-                      e.preventDefault();
-                      onJumpToCatalog();
-                    }
-                  }}
                   aria-current={item.active ? "page" : undefined}
                   className={`transition-colors duration-200 ${
                     item.active
@@ -343,7 +337,6 @@ export function Navbar({
           <NavDrawer
             isOpen={isMenuOpen}
             onClose={() => setIsMenuOpen(false)}
-            onJumpToCatalog={onJumpToCatalog}
           />
         </Suspense>
       ) : null}

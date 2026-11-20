@@ -85,7 +85,7 @@ export default function ReturnsPolicyPage() {
 
           <div className="pt-2">
             <Link
-              href="/#catalogo"
+              href="/catalogo"
               className="inline-flex min-h-12 items-center rounded-full bg-[var(--color-cta-dark)] px-6 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
             >
               Volver al catálogo
