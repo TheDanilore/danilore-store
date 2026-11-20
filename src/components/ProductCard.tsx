@@ -14,6 +14,7 @@ import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 interface ProductCardProps {
   product: ProductWithDetails;
   index: number;
+  disableLayoutAnimation?: boolean;
   onInspect: (
     product: ProductWithDetails,
     selectedVariant: ProductVariantRow | null,
@@ -23,8 +24,13 @@ interface ProductCardProps {
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
-export function ProductCard({ product, index, onInspect }: ProductCardProps) {
-  const { items, addItem } = useCart();
+export function ProductCard({
+  product,
+  index,
+  disableLayoutAnimation = false,
+  onInspect,
+}: ProductCardProps) {
+  const { items, addItem, updateQuantity, openDrawer } = useCart();
   const { canHoverFine, prefersReducedMotion } = usePointerCapabilities();
 
   const defaultVariant =
@@ -36,7 +42,9 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
   const [selectedVariant, setSelectedVariant] =
     useState<ProductVariantRow | null>(defaultVariant);
   const [addedFeedback, setAddedFeedback] = useState(false);
-  const [stockNotice, setStockNotice] = useState<string | null>(null);
+  const [lastAddedVariantId, setLastAddedVariantId] = useState<string | null>(
+    null
+  );
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -81,30 +89,35 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
   );
 
   const handleQuickAdd = () => {
-    if (!selectedVariant || isOutOfStock || isAtStockLimit) {
-      setStockNotice(
-        isOutOfStock
-          ? "Variante agotada."
-          : `Máximo disponible en bolsa (${selectedVariant?.stock ?? 0}).`
-      );
-      return;
-    }
+    if (!selectedVariant || isOutOfStock || isAtStockLimit) return;
     const result = addItem(product, selectedVariant);
-    if (!result.added) {
-      setStockNotice(`Máximo disponible en bolsa (${selectedVariant.stock}).`);
-      return;
-    }
-    setStockNotice(null);
+    if (!result.added) return;
+    setLastAddedVariantId(selectedVariant.id);
     setAddedFeedback(true);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
-    timerRef.current = window.setTimeout(() => setAddedFeedback(false), 1200);
+    timerRef.current = window.setTimeout(() => setAddedFeedback(false), 2400);
   };
+
+  const handleUndoLastAdd = () => {
+    if (!lastAddedVariantId) return;
+    updateQuantity(lastAddedVariantId, -1);
+    setAddedFeedback(false);
+    setLastAddedVariantId(null);
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+  };
+
+  const showVariantInCta =
+    product.variants.length > 1 && selectedVariant && selectedVariant.label;
 
   return (
     <motion.article
-      layout={prefersReducedMotion ? false : "position"}
+      layout={
+        prefersReducedMotion || disableLayoutAnimation ? false : "position"
+      }
       initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
@@ -115,14 +128,14 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
       }}
       className="group flex h-full flex-col"
     >
-      {/* Image trigger opens Quick View */}
-      <button
-        type="button"
-        onClick={() => onInspect(product, selectedVariant, true)}
-        aria-label={`Vista rápida de ${product.name}`}
-        className="block w-full cursor-pointer text-left"
-      >
-        <div className="relative">
+      {/* Image frame + clickable En bolsa sibling (never nested buttons) */}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => onInspect(product, selectedVariant, true)}
+          aria-label={`Vista rápida de ${product.name}`}
+          className="block w-full cursor-pointer text-left"
+        >
           <motion.div
             layoutId={
               prefersReducedMotion ? undefined : `card-frame-${product.id}`
@@ -171,25 +184,20 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               </span>
             ) : null}
 
-            {/* Top-right In-Bag Status Pill */}
-            {inBagTotalQty > 0 ? (
-              <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-[var(--surface-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] tabular-nums shadow-sm">
-                En bolsa · {inBagTotalQty}
+            {/* Quick-view cue (hover-only on desktop, subtle compact pill on touch) */}
+            {!allVariantsSoldOut ? (
+              <span
+                aria-hidden="true"
+                className={`studio-light-pill pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  canHoverFine
+                    ? "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
+                    : "opacity-90"
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Vista rápida</span>
               </span>
             ) : null}
-
-            {/* Visual quick-view cue (always visible on touchscreens, hover-revealed on desktop) */}
-            <span
-              aria-hidden="true"
-              className={`studio-light-pill pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                canHoverFine
-                  ? "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
-                  : "opacity-95"
-              }`}
-            >
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Vista rápida</span>
-            </span>
           </motion.div>
 
           {/* Architectural Shelf Plinth */}
@@ -201,10 +209,24 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               />
             ) : null}
           </div>
-        </div>
-      </button>
+        </button>
 
-      {/* Title Links Directly to /producto/[slug] (semantic h3 inside article) */}
+        {/* Interactive In-Bag Pill */}
+        {inBagTotalQty > 0 ? (
+          <button
+            type="button"
+            onClick={openDrawer}
+            aria-label={`Abrir bolsa: ${inBagTotalQty} ${
+              inBagTotalQty === 1 ? "unidad" : "unidades"
+            } de ${product.name}`}
+            className="absolute top-3 right-3 z-20 cursor-pointer rounded-md bg-[var(--surface-page)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] tabular-nums shadow-sm transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
+          >
+            En bolsa · {inBagTotalQty}
+          </button>
+        ) : null}
+      </div>
+
+      {/* Title Links Directly to /producto/[slug] */}
       <div className="mt-3 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-2.5">
           <h3 className="min-w-0 flex-1 font-display text-base leading-snug font-semibold tracking-tight text-[var(--text-primary)]">
@@ -238,7 +260,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
           ) : null}
         </div>
 
-        {/* Baseline-locked Variant Chips + Dominant Conversion CTA */}
+        {/* Variant Chips + Explicit Conversion CTA */}
         <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
           <div className="overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <VariantSelector
@@ -246,7 +268,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               selectedVariant={selectedVariant}
               onSelect={(variant) => {
                 setSelectedVariant(variant);
-                setStockNotice(null);
+                setAddedFeedback(false);
               }}
               maxVisible={4}
               onOverflowClick={() => onInspect(product, selectedVariant, true)}
@@ -259,7 +281,7 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
               type="button"
               onClick={() => {
                 setSelectedVariant(fallbackAvailableVariant);
-                setStockNotice(null);
+                setAddedFeedback(false);
               }}
               className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] lg:min-h-11"
             >
@@ -277,6 +299,24 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
             >
               <span>Avísame cuando vuelva</span>
             </a>
+          ) : addedFeedback ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[var(--color-cta-primary)] px-4 text-xs font-semibold text-[var(--color-cta-primary-ink)] lg:min-h-11"
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Ver bolsa</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleUndoLastAdd}
+                className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-strong)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-current/5 lg:min-h-11"
+              >
+                Deshacer
+              </button>
+            </div>
           ) : (
             <motion.button
               type="button"
@@ -291,29 +331,26 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
                   ? `${product.name} agotado`
                   : isAtStockLimit
                     ? `Stock máximo alcanzado para ${product.name}`
-                    : `Agregar ${product.name} a la bolsa`
+                    : `Agregar ${product.name}${showVariantInCta ? ` (${selectedVariant.label})` : ""} a la bolsa`
               }
               className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 lg:min-h-11 ${
                 isOutOfStock || isAtStockLimit
                   ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)]"
-                  : addedFeedback
-                    ? "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                    : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
+                  : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
               }`}
             >
               {isAtStockLimit ? (
                 <span className="tabular-nums">
                   Máx. {selectedVariant?.stock ?? 0} en bolsa
                 </span>
-              ) : addedFeedback ? (
-                <>
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Agregado</span>
-                </>
               ) : (
                 <>
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Agregar</span>
+                  <span>
+                    {showVariantInCta
+                      ? `Agregar · ${selectedVariant.label}`
+                      : "Agregar"}
+                  </span>
                 </>
               )}
             </motion.button>
@@ -322,8 +359,8 @@ export function ProductCard({ product, index, onInspect }: ProductCardProps) {
       </div>
 
       <span className="sr-only" role="status" aria-live="polite">
-        {stockNotice
-          ? stockNotice
+        {isAtStockLimit
+          ? `Alcanzaste el máximo disponible de ${product.name} (${selectedVariant?.stock ?? 0}) en tu bolsa.`
           : addedFeedback
             ? `${product.name}${selectedVariant ? ` (${selectedVariant.label})` : ""} agregado a tu bolsa.`
             : ""}

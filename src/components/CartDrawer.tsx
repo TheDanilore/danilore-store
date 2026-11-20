@@ -391,8 +391,8 @@ export function CartDrawer() {
 
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               {whatsappNumber
-                ? "Lima 24–48 h · Provincias 2–4 días · Yape, Plin, tarjeta o transferencia · 7 días para cambios."
-                : "Lima 24–48 h · Yape, Plin o tarjeta. Usa «Copiar resumen» o elige contacto en WhatsApp."}{" "}
+                ? "Envío Lima S/ 10 (gratis desde S/ 350 · 24–48 h) · Provincias S/ 18 (2–4 días). Pagas por Yape, Plin o tarjeta tras confirmar stock."
+                : "Lima 24–48 h (S/ 10) · Yape, Plin o tarjeta tras confirmar stock. Usa «Copiar resumen» o elige contacto en WhatsApp."}{" "}
               <Link
                 href="/cambios-y-devoluciones"
                 onClick={handleClose}
@@ -402,21 +402,21 @@ export function CartDrawer() {
               </Link>
             </p>
 
-            {orderNote.trim() ? (
-              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 py-2 text-xs">
-                <span className="truncate text-[var(--text-primary)]">
-                  <strong>Nota:</strong> {orderNote}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setOrderNote("")}
-                  aria-label="Borrar nota del pedido"
-                  className="shrink-0 cursor-pointer font-semibold text-[var(--text-accent-accessible)] underline"
-                >
-                  Quitar
-                </button>
-              </div>
-            ) : null}
+            <div className="mt-2.5">
+              <label htmlFor="cart-order-note" className="sr-only">
+                Nota o personalización para tu pedido
+              </label>
+              <input
+                id="cart-order-note"
+                type="text"
+                value={orderNote}
+                onChange={(e) => setOrderNote(e.target.value)}
+                data-hotkey-ignore="true"
+                maxLength={160}
+                placeholder="Nota opcional (ej. regalo o referencia de entrega)..."
+                className="min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--color-cta-primary)] focus:outline-none"
+              />
+            </div>
 
             {copyStatus === "error" ? (
               <p

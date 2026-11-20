@@ -58,7 +58,6 @@ export function HomeShowcaseClient({
     setInspected({ product, variant, fromCard });
   };
 
-  // 4 Category Editorial Cards with real counts & lead photography
   const categoryCards = useMemo(() => {
     return categories.map((cat) => {
       const catProducts = allProducts.filter((p) => p.category_id === cat.id);
@@ -66,13 +65,12 @@ export function HomeShowcaseClient({
       return {
         category: cat,
         count: catProducts.length,
-        imageUrl: lead?.image_url ?? "/images/hero-stand-perchero.jpg",
+        imageUrl: lead?.image_url ?? "/images/prod-chaqueta-monolito.jpg",
         imageAlt: lead?.image_alt ?? cat.name,
       };
     });
   }, [categories, allProducts]);
 
-  // Curated 4 signature pieces for the Home showcase row
   const signaturePieces = useMemo(
     () => allProducts.filter((p) => p.is_featured).slice(0, 4),
     [allProducts]
@@ -80,7 +78,7 @@ export function HomeShowcaseClient({
 
   return (
     <div className="min-h-dvh bg-[var(--surface-page)] text-[var(--text-primary)]">
-      <Navbar onJumpToCatalog={() => router.push("/catalogo")} />
+      <Navbar />
 
       <main>
         <HeroStage
@@ -100,7 +98,7 @@ export function HomeShowcaseClient({
         >
           <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
             <li>Yape · Plin · tarjeta · transferencia</li>
-            <li>Stock verificado en Lima</li>
+            <li>Envío Lima S/ 10 (gratis desde S/ 350)</li>
             <li>Cambios en 7 días</li>
             <li>Pedido directo por WhatsApp</li>
           </ul>
@@ -180,7 +178,7 @@ export function HomeShowcaseClient({
           </div>
         </section>
 
-        {/* Curated Signature Pieces (4-item row) + Direct CTA to /catalogo */}
+        {/* Curated Signature Pieces (4-item row) */}
         <section
           aria-labelledby="home-featured-heading"
           className="bg-[var(--surface-page)] py-12 sm:py-16"
@@ -201,9 +199,9 @@ export function HomeShowcaseClient({
               </div>
               <Link
                 href="/catalogo"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[var(--text-accent-accessible)] underline"
               >
-                <span>Ir al catálogo ({allProducts.length})</span>
+                <span>Explorar catálogo completo</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -214,24 +212,25 @@ export function HomeShowcaseClient({
                   key={product.id}
                   product={product}
                   index={idx}
+                  disableLayoutAnimation
                   onInspect={openSpotlight}
                 />
               ))}
             </div>
 
-            {/* Editorial Vitrina & Lookbook Showcase Banner */}
+            {/* Editorial Vitrina & Lookbook Showcase Banner (distinct runway photo) */}
             <div className="mt-12 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 text-[var(--text-primary)] sm:p-7">
               <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] md:col-span-5 lg:col-span-4">
                   <Image
-                    src="/images/hero-stand-perchero.jpg"
-                    alt="Prendas y accesorios en exhibición de estudio Danilore"
+                    src="/images/runway-look-01.jpg"
+                    alt="Lookbook editorial de estudio Danilore con sastrería nocturna"
                     fill
                     loading="lazy"
                     decoding="async"
                     sizes="(max-width: 768px) 100vw, 420px"
                     quality={85}
-                    className="object-cover object-center"
+                    className="object-cover object-top"
                   />
                 </div>
                 <div className="flex flex-col justify-between gap-5 md:col-span-7 lg:col-span-8">
@@ -248,17 +247,17 @@ export function HomeShowcaseClient({
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Link
-                      href="/vitrina"
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 py-2.5 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
+                      href="/lookbook"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)] px-5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] lg:min-h-11"
                     >
-                      Ver Vitrina
+                      Ver Lookbook (−10%)
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                     <Link
-                      href="/lookbook"
-                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-current/5 lg:min-h-11"
+                      href="/vitrina"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-current/5 lg:min-h-11"
                     >
-                      Ver Lookbook
+                      Ver Vitrina
                     </Link>
                   </div>
                 </div>
@@ -267,7 +266,7 @@ export function HomeShowcaseClient({
           </div>
         </section>
 
-        {/* Monolith Closing Dispatch & Studio Guarantees Band */}
+        {/* Monolith Closing Dispatch & Transparent Courier Tariffs */}
         <section
           id="envios"
           data-surface="obsidian"
@@ -279,8 +278,9 @@ export function HomeShowcaseClient({
                 Despacho real desde Lima.
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-muted-on-dark)] sm:text-base">
-                Cada prenda, par o pieza de estudio sale en tiraje corto con
-                empaque protector rígido y talla verificada antes del envío.
+                Cada pieza sale verificada y con empaque protector rígido.
+                Confirmamos disponibilidad antes del pago por Yape, Plin o
+                enlace con tarjeta.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
@@ -289,13 +289,13 @@ export function HomeShowcaseClient({
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-transform duration-150 hover:scale-[1.02] lg:min-h-11"
                 >
-                  Pedir por WhatsApp
+                  Consultar por WhatsApp
                 </a>
                 <Link
-                  href="/catalogo"
+                  href="/cambios-y-devoluciones"
                   className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/10 lg:min-h-11"
                 >
-                  Explorar catálogo
+                  Política de cambios
                 </Link>
               </div>
             </div>
@@ -306,7 +306,7 @@ export function HomeShowcaseClient({
                   Lima Metropolitana
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Entrega 24–48 h
+                  24–48 h · S/ 10 (gratis desde S/ 350)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
@@ -314,15 +314,15 @@ export function HomeShowcaseClient({
                   Todo el Perú
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-on-dark)] tabular-nums min-[380px]:text-right">
-                  Embalaje rígido · 2–4 días
+                  2–4 días · S/ 18 (Olva / Shalom)
                 </dd>
               </div>
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
-                  Cambios y tallas
+                  Cambios y pago seguro
                 </dt>
                 <dd className="font-display text-base font-semibold text-[var(--text-accent-on-dark)] tabular-nums min-[380px]:text-right">
-                  7 días sin fricción
+                  7 días · Yape / Plin / Tarjeta
                 </dd>
               </div>
             </dl>

@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
 import type {
@@ -39,7 +40,7 @@ export function HeroStage({
   onExploreCatalog,
   onInspectProduct,
 }: HeroStageProps) {
-  const { items, addItem, addBundle } = useCart();
+  const { items, addItem, addBundle, openDrawer } = useCart();
   const { canHoverFine, prefersReducedMotion } = usePointerCapabilities();
 
   const resolvedLookIndex = Math.max(
@@ -56,6 +57,7 @@ export function HeroStage({
   const [isLookDrawerOpen, setIsLookDrawerOpen] = useState(false);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const [bundleNotice, setBundleNotice] = useState<string | null>(null);
+  const [heroNotice, setHeroNotice] = useState("");
   const [bundleVariants, setBundleVariants] = useState<
     Record<string, ProductVariantRow>
   >({});
@@ -135,6 +137,50 @@ export function HeroStage({
     [rawTotalCents, bundleDiscountPercent]
   );
 
+  const selectPinWithNotice = (pinId: string) => {
+    setActivePinId(pinId);
+    const pin = currentLook?.pins.find((p) => p.id === pinId);
+    const pinProd = pin ? productMap.get(pin.product_id) : undefined;
+    if (pin) {
+      setHeroNotice(
+        `${pin.number}. ${pinProd?.name ?? pin.spot_label} seleccionada.`
+      );
+    }
+  };
+
+  useHotkeys([
+    {
+      key: "1",
+      enabled: Boolean(currentLook),
+      handler: () => {
+        const pin = currentLook?.pins[0];
+        if (pin && !document.querySelector('[role="dialog"]')) {
+          selectPinWithNotice(pin.id);
+        }
+      },
+    },
+    {
+      key: "2",
+      enabled: Boolean(currentLook),
+      handler: () => {
+        const pin = currentLook?.pins[1];
+        if (pin && !document.querySelector('[role="dialog"]')) {
+          selectPinWithNotice(pin.id);
+        }
+      },
+    },
+    {
+      key: "3",
+      enabled: Boolean(currentLook),
+      handler: () => {
+        const pin = currentLook?.pins[2];
+        if (pin && !document.querySelector('[role="dialog"]')) {
+          selectPinWithNotice(pin.id);
+        }
+      },
+    },
+  ]);
+
   if (!currentLook) return null;
 
   const getChosenVariant = (product: ProductWithDetails) =>
@@ -181,13 +227,21 @@ export function HeroStage({
   };
 
   const handlePinClick = (pinId: string) => {
-    setActivePinId(pinId);
+    selectPinWithNotice(pinId);
   };
 
   const handleQuickAdd = (product: ProductWithDetails) => {
     const chosen = getChosenVariant(product);
     const result = addItem(product, chosen);
-    if (!result.added) return;
+    if (!result.added) {
+      setHeroNotice(
+        `Stock máximo alcanzado para ${product.name} (${chosen?.label ?? "Única"}).`
+      );
+      return;
+    }
+    setHeroNotice(
+      `${product.name} (${chosen?.label ?? "Única"}) agregado a tu bolsa.`
+    );
     setJustAddedId(product.id);
     if (addTimerRef.current !== null) {
       window.clearTimeout(addTimerRef.current);
@@ -216,6 +270,11 @@ export function HeroStage({
       data-surface="obsidian"
       className="relative overflow-hidden bg-[var(--surface-obsidian)] pt-24 pb-12 text-[var(--text-on-dark)] sm:pb-16 md:pt-28"
     >
+      {/* Screen-reader live region for pin selection & quick-add feedback */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {heroNotice}
+      </div>
+
       {/* Subtle static studio radial warmth */}
       <div
         aria-hidden="true"
@@ -250,36 +309,46 @@ export function HeroStage({
             <div className="flex flex-wrap items-center gap-3">
               <motion.button
                 type="button"
-                onClick={onExploreCatalog}
+                aria-expanded={isLookDrawerOpen}
+                onClick={() => setIsLookDrawerOpen(true)}
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-[var(--color-cta-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-transform duration-200 hover:scale-[1.02] hover:bg-[var(--color-cta-primary-hover)]"
               >
-                <span>Explorar catálogo</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {bundleDiscountPercent > 0
+                    ? `Ver conjunto (−${bundleDiscountPercent}%)`
+                    : `Ver ${piecesLabel}`}
+                </span>
               </motion.button>
 
+              <button
+                type="button"
+                onClick={onExploreCatalog}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:border-white/40 hover:bg-white/10"
+              >
+                <span>Explorar catálogo</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
 
-            {/* Look switcher: one row of labeled pills with mobile scroll cue */}
+            {/* Look switcher: accessible tablist with full look labels */}
             <div className="relative sm:static">
               <div
-                role="group"
-                aria-label="Elegir escena"
+                role="tablist"
+                aria-label="Elegir look del estudio"
                 className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 pt-1 pr-8 sm:pr-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {looks.map((look, idx) => {
                   const isActive = idx === lookIndex;
-                  const shortTitle = look.title
-                    .replace(/^Look\s+/i, "")
-                    .replace(/^Stand\s+/i, "")
-                    .replace(/^Mesa\s+/i, "");
                   return (
                     <button
                       key={look.id}
                       type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       onClick={() => handleSelectLook(idx)}
-                      aria-pressed={isActive}
                       aria-label={`${look.index_label} · ${look.title}`}
                       className={`min-h-11 shrink-0 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200 tabular-nums ${
                         isActive
@@ -287,7 +356,7 @@ export function HeroStage({
                           : "border-white/15 bg-transparent text-[var(--text-muted-on-dark)] hover:border-white/35 hover:text-[var(--text-on-dark)]"
                       }`}
                     >
-                      {look.index_label} · {shortTitle}
+                      {look.index_label} · {look.title}
                     </button>
                   );
                 })}
@@ -484,7 +553,7 @@ export function HeroStage({
                                       }));
                                     }
                                   }}
-                                  className="min-h-11 w-full cursor-pointer rounded-full border border-white/15 bg-[var(--surface-obsidian)] px-3 text-xs text-[var(--text-on-dark)]"
+                                  className="min-h-11 w-full cursor-pointer rounded-xl border border-white/15 bg-[var(--surface-obsidian)] px-3 text-xs text-[var(--text-on-dark)]"
                                 >
                                   {product.variants.map((v) => (
                                     <option
@@ -560,53 +629,58 @@ export function HeroStage({
                     transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                     className="flex flex-col items-stretch gap-3 border-t border-white/10 bg-[var(--surface-obsidian-soft)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onInspectProduct(activeProduct)}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
-                    >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-card)] sm:h-14 sm:w-14">
-                        <Image
-                          src={activeProduct.image_url}
-                          alt={activeProduct.image_alt}
-                          fill
-                          loading="lazy"
-                          decoding="async"
-                          sizes="56px"
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onInspectProduct(activeProduct)}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                      >
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-card)] sm:h-14 sm:w-14">
+                          <Image
+                            src={activeProduct.image_url}
+                            alt={activeProduct.image_alt}
+                            fill
+                            loading="lazy"
+                            decoding="async"
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-[var(--text-on-dark)]">
                             {activePin?.number}. {activeProduct.name}
                           </p>
-                          {activeInBag > 0 ? (
-                            <span className="shrink-0 whitespace-nowrap rounded-md bg-white/12 px-2 py-0.5 text-xs font-medium text-[var(--text-on-dark)] tabular-nums">
-                              En bolsa · {activeInBag}
+                          <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
+                            {activePin?.spot_label} ·{" "}
+                            {activeProduct.variants.length <= 1 ? (
+                              <>
+                                <strong className="font-medium text-[var(--text-on-dark)]">
+                                  {activeVariant?.label ?? "Única"}
+                                </strong>{" "}
+                                ·{" "}
+                              </>
+                            ) : null}
+                            <span className="font-semibold text-[var(--text-accent-on-dark)] tabular-nums">
+                              {formatPEN(activeProduct.price_cents)}
                             </span>
-                          ) : null}
+                          </p>
                         </div>
-                        <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
-                          {activePin?.spot_label} ·{" "}
-                          {activeProduct.variants.length <= 1 ? (
-                            <>
-                              <strong className="font-medium text-[var(--text-on-dark)]">
-                                {activeVariant?.label ?? "Única"}
-                              </strong>{" "}
-                              ·{" "}
-                            </>
-                          ) : null}
-                          <span className="font-semibold text-[var(--text-accent-on-dark)] tabular-nums">
-                            {formatPEN(activeProduct.price_cents)}
-                          </span>
-                        </p>
-                      </div>
-                      <ChevronRight
-                        className="hidden h-4 w-4 shrink-0 text-[var(--text-muted-on-dark)] sm:block"
-                        aria-hidden="true"
-                      />
-                    </button>
+                        <ChevronRight
+                          className="hidden h-4 w-4 shrink-0 text-[var(--text-muted-on-dark)] sm:block"
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {activeInBag > 0 ? (
+                        <button
+                          type="button"
+                          onClick={openDrawer}
+                          className="shrink-0 cursor-pointer whitespace-nowrap rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/20 tabular-nums"
+                        >
+                          En bolsa · {activeInBag}
+                        </button>
+                      ) : null}
+                    </div>
 
                     <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0 sm:flex-nowrap">
                       {activeProduct.variants.length > 1 ? (
@@ -628,7 +702,7 @@ export function HeroStage({
                                 }));
                               }
                             }}
-                            className="min-h-11 cursor-pointer rounded-lg border border-white/18 bg-[var(--surface-obsidian)] px-2.5 text-xs font-medium text-[var(--text-on-dark)]"
+                            className="min-h-11 cursor-pointer rounded-xl border border-white/18 bg-[var(--surface-obsidian)] px-2.5 text-xs font-medium text-[var(--text-on-dark)]"
                           >
                             {activeProduct.variants.map((v) => (
                               <option

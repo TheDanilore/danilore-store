@@ -203,9 +203,10 @@ export function CartProvider({
             ...existing,
             quantity: Math.min(existing.quantity + 1, maxStock),
           };
-          return { items: nextItems };
+          return { ...prev, items: nextItems };
         }
         return {
+          ...prev,
           items: [
             ...prev.items,
             { product, variant: targetVariant, quantity: 1 },
@@ -263,7 +264,7 @@ export function CartProvider({
           }
         }
 
-        return { items: nextItems };
+        return { ...prev, items: nextItems };
       });
 
       if (addedCount > 0) {
@@ -316,7 +317,7 @@ export function CartProvider({
               };
             });
 
-        return { items: nextItems };
+        return { ...prev, items: nextItems };
       });
 
       return { clamped };

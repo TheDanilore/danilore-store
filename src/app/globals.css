@@ -79,20 +79,20 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --surface-page: #111113;
-  --surface-card: #18181b;
-  --surface-elevated: #222226;
-  --surface-obsidian: #0b0b0d;
-  --surface-obsidian-elevated: #141417;
-  --surface-obsidian-soft: #141417;
-  --surface-shelf-ledge: #2d2d32;
-  --studio-floor-shadow: rgba(200, 122, 75, 0.14);
-  --pin-halo: rgba(17, 17, 19, 0.65);
-  --surface-pill-dark: rgba(11, 11, 13, 0.94);
-  --surface-pill-dark-blur: rgba(11, 11, 13, 0.82);
-  --surface-pill-light: rgba(24, 24, 27, 0.96);
-  --surface-pill-light-blur: rgba(24, 24, 27, 0.88);
-  --surface-scrim: rgba(0, 0, 0, 0.72);
+  --surface-page: #151518;
+  --surface-card: #1e1e22;
+  --surface-elevated: #27272c;
+  --surface-obsidian: #09090b;
+  --surface-obsidian-elevated: #121215;
+  --surface-obsidian-soft: #0f0f12;
+  --surface-shelf-ledge: #323238;
+  --studio-floor-shadow: rgba(200, 122, 75, 0.16);
+  --pin-halo: rgba(21, 21, 24, 0.68);
+  --surface-pill-dark: rgba(9, 9, 11, 0.94);
+  --surface-pill-dark-blur: rgba(9, 9, 11, 0.84);
+  --surface-pill-light: rgba(30, 30, 34, 0.96);
+  --surface-pill-light-blur: rgba(30, 30, 34, 0.88);
+  --surface-scrim: rgba(0, 0, 0, 0.74);
   --text-primary: #f5f3ee;
   --text-secondary: #b8b3aa;
   --text-accent-accessible: #e3a77d;

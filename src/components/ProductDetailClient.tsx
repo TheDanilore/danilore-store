@@ -345,6 +345,17 @@ export function ProductDetailClient({
                       tone="dark"
                       productName={product.name}
                     />
+                    <details className="mt-3 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5 text-xs">
+                      <summary className="cursor-pointer font-medium text-[var(--text-on-dark)]">
+                        Guía de tallas y medidas
+                      </summary>
+                      <p className="mt-2 leading-relaxed text-[var(--text-muted-on-dark)]">
+                        Prendas con calce relajado urbano: S (pecho 96–100 cm), M
+                        (102–106 cm), L (108–114 cm). Calzado en horma europea
+                        estándar (EU 39–43); si estás entre dos tallas, elige la
+                        superior. Cambios sin costo dentro de 14 días en Lima.
+                      </p>
+                    </details>
                   </div>
 
                   {/* Optional Customization / Gift Note (auto-silences hotkeys) */}
@@ -685,7 +696,7 @@ export function ProductDetailClient({
             aria-label="Cambiar variante o agregar nota"
             className="flex min-h-12 min-w-0 max-w-[44%] cursor-pointer touch-manipulation flex-col justify-center rounded-xl border border-white/15 bg-white/5 px-3 text-left"
           >
-            <span className="inline-flex items-center gap-1 truncate text-[11px] text-[var(--text-muted-on-dark)]">
+            <span className="inline-flex items-center gap-1 truncate text-xs text-[var(--text-muted-on-dark)]">
               <span className="truncate">{selectedVariant?.label ?? "Única"}</span>
               <ChevronUp className="h-3 w-3 shrink-0" aria-hidden="true" />
             </span>
@@ -694,7 +705,18 @@ export function ProductDetailClient({
             </span>
           </button>
 
-          {inBagForVariant > 0 && selectedVariant ? (
+          {allVariantsSoldOut ? (
+            <a
+              href={`https://wa.me/51936081881?text=${encodeURIComponent(
+                `Hola Danilore Store, deseo que me avisen cuando vuelva "${product.name}".`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
+            >
+              <span>Avísame por WhatsApp</span>
+            </a>
+          ) : inBagForVariant > 0 && selectedVariant ? (
             <div className="flex flex-1 items-center justify-end gap-2">
               <QuantityStepper
                 tone="dark"

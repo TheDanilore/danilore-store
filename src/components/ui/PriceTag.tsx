@@ -55,7 +55,7 @@ export function PriceTag({
           </span>
           <span
             aria-label={`${discountPct}% de descuento`}
-            className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ${
+            className={`rounded-md px-1.5 py-0.5 text-xs font-semibold tracking-wide ${
               tone === "dark"
                 ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
                 : "bg-[var(--badge-discount-bg)] text-[var(--badge-discount-text)]"

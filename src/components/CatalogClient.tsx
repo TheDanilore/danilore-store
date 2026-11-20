@@ -352,7 +352,7 @@ export function CatalogClient({
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Filtros</span>
                 {activeFiltersCount > 0 ? (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-1.5 text-[11px] font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-1.5 text-xs font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
                     {activeFiltersCount}
                   </span>
                 ) : null}

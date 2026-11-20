@@ -101,7 +101,7 @@ export function ShortcutTooltip({
             >
               <span>{label}</span>
               {shortcut ? (
-                <kbd className="ml-1.5 rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-accent-on-dark)]">
+                <kbd className="ml-1.5 rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--text-accent-on-dark)]">
                   {shortcut}
                 </kbd>
               ) : null}
