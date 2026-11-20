@@ -36,29 +36,40 @@ export function QuantityStepper({
       : "text-[var(--text-secondary)]";
 
   return (
-    <div className={`inline-flex items-center rounded-full border ${wrapperClass}`}>
+    <div
+      role="group"
+      aria-label={
+        itemName ? `Cantidad de ${itemName}` : "Control de cantidad"
+      }
+      className={`inline-flex items-center rounded-full border ${wrapperClass}`}
+    >
       <button
         type="button"
         onClick={onDecrement}
         aria-label={
-          itemName ? `Disminuir cantidad de ${itemName}` : "Disminuir cantidad"
+          quantity <= 1
+            ? itemName
+              ? `Quitar ${itemName} de la bolsa`
+              : "Quitar de la bolsa"
+            : itemName
+              ? `Disminuir cantidad de ${itemName}`
+              : "Disminuir cantidad"
         }
         className={`inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-l-full transition-colors ${hoverClass}`}
       >
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
 
-      <span
-        aria-live="polite"
-        className="min-w-6 px-1 text-center text-xs font-semibold tabular-nums"
-      >
+      <span className="min-w-6 px-1 text-center text-xs font-semibold tabular-nums">
         {quantity}
       </span>
 
       <button
         type="button"
-        disabled={atMax}
-        onClick={onIncrement}
+        aria-disabled={atMax}
+        onClick={() => {
+          if (!atMax) onIncrement();
+        }}
         aria-label={
           atMax
             ? `Stock máximo alcanzado (${maxStock})`

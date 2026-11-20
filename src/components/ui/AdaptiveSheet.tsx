@@ -6,7 +6,7 @@ import {
   useDragControls,
   type PanInfo,
 } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { createContext, useContext, useRef, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -25,6 +25,18 @@ interface AdaptiveSheetProps {
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+
+const SheetDragContext = createContext<((e: PointerEvent<HTMLElement>) => void) | null>(
+  null
+);
+
+/**
+ * Allows sheet headers on mobile bottom sheets to initiate swipe-to-dismiss cleanly
+ * without interfering with inner scrollable lists or interactive controls.
+ */
+export function useSheetHeaderDrag() {
+  return useContext(SheetDragContext);
+}
 
 /**
  * Chameleon overlay primitive:
@@ -93,7 +105,12 @@ export function AdaptiveSheet({
     ? "w-full max-h-[90dvh] rounded-t-2xl border-t border-[var(--border-subtle)] shadow-[0_-18px_50px_rgba(0,0,0,0.28)]"
     : desktopMode === "drawer"
       ? `h-dvh w-full ${maxWidthClass} shadow-[-20px_0_60px_rgba(0,0,0,0.28)]`
-      : `w-full ${maxWidthClass} max-h-[90dvh] rounded-3xl border border-white/12 shadow-[0_32px_90px_rgba(0,0,0,0.55)]`;
+      : `w-full ${maxWidthClass} max-h-[90dvh] rounded-3xl border border-[var(--border-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.55)]`;
+
+  const startBottomSheetDrag =
+    isBottomSheet && !prefersReducedMotion
+      ? (e: PointerEvent<HTMLElement>) => dragControls.start(e)
+      : null;
 
   return createPortal(
     <AnimatePresence>
@@ -138,9 +155,7 @@ export function AdaptiveSheet({
               <div
                 aria-hidden="true"
                 onPointerDown={(e) => {
-                  if (!prefersReducedMotion) {
-                    dragControls.start(e);
-                  }
+                  startBottomSheetDrag?.(e);
                 }}
                 className="flex shrink-0 touch-none cursor-grab justify-center pt-2.5 pb-1.5 active:cursor-grabbing"
               >
@@ -148,7 +163,9 @@ export function AdaptiveSheet({
               </div>
             ) : null}
 
-            {children}
+            <SheetDragContext.Provider value={startBottomSheetDrag}>
+              {children}
+            </SheetDragContext.Provider>
           </motion.div>
         </div>
       ) : null}

@@ -118,10 +118,11 @@ interface CartContextValue {
   changeVariant: (
     oldVariantId: string,
     newVariant: ProductVariantRow
-  ) => { clamped: boolean };
+  ) => { clamped: boolean; merged: boolean };
   updateQuantity: (variantId: string, delta: number) => void;
   removeItem: (variantId: string) => void;
   clearCart: () => void;
+  restoreSnapshot: (items: CartItem[], orderNote?: string) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -280,12 +281,13 @@ export function CartProvider({
     (
       oldVariantId: string,
       newVariant: ProductVariantRow
-    ): { clamped: boolean } => {
+    ): { clamped: boolean; merged: boolean } => {
       if (oldVariantId === newVariant.id || newVariant.stock <= 0) {
-        return { clamped: false };
+        return { clamped: false, merged: false };
       }
 
       let clamped = false;
+      let merged = false;
       writeCartSnapshot((prev) => {
         const oldItem = prev.items.find((i) => i.variant.id === oldVariantId);
         if (!oldItem) return prev;
@@ -294,6 +296,7 @@ export function CartProvider({
         const existingTarget = prev.items.find(
           (i) => i.variant.id === newVariant.id
         );
+        merged = Boolean(existingTarget);
 
         const nextItems = existingTarget
           ? prev.items
@@ -320,7 +323,7 @@ export function CartProvider({
         return { ...prev, items: nextItems };
       });
 
-      return { clamped };
+      return { clamped, merged };
     },
     []
   );
@@ -333,10 +336,11 @@ export function CartProvider({
           if (item.variant.id !== variantId) return item;
           const maxStock = Math.max(0, item.variant.stock);
           const nextQty = item.quantity + delta;
-          if (nextQty <= 0 || maxStock <= 0) return null;
+          if (nextQty <= 0) return null;
+          if (delta > 0 && maxStock <= 0) return item;
           return {
             ...item,
-            quantity: Math.min(nextQty, maxStock),
+            quantity: maxStock > 0 ? Math.min(nextQty, maxStock) : nextQty,
           };
         })
         .filter((item): item is CartItem => item !== null),
@@ -353,6 +357,17 @@ export function CartProvider({
   const clearCart = useCallback(() => {
     writeCartSnapshot(() => EMPTY_CART);
   }, []);
+
+  const restoreSnapshot = useCallback(
+    (nextItems: CartItem[], nextOrderNote?: string) => {
+      writeCartSnapshot((prev) => ({
+        items: nextItems,
+        orderNote:
+          typeof nextOrderNote === "string" ? nextOrderNote : prev.orderNote,
+      }));
+    },
+    []
+  );
 
   const totalCount = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
@@ -431,6 +446,7 @@ export function CartProvider({
       updateQuantity,
       removeItem,
       clearCart,
+      restoreSnapshot,
     }),
     [
       items,
@@ -453,6 +469,7 @@ export function CartProvider({
       updateQuantity,
       removeItem,
       clearCart,
+      restoreSnapshot,
     ]
   );
 
