@@ -199,7 +199,7 @@ function SpotlightSheet({
       </div>
 
       {/* Main Immersive Stage inside its own scroll container below the top bar */}
-      <div className="relative z-10 flex flex-1 overflow-y-auto overscroll-contain">
+      <div className="flex flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 px-4 py-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-6">
         {/* Left Monumental Title + Center Product Pedestal */}
         <div className="flex flex-col gap-5 lg:col-span-7">

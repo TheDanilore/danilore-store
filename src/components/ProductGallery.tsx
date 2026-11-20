@@ -11,6 +11,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import type { ProductImageRow } from "@/types/database";
 
@@ -63,6 +64,7 @@ export function ProductGallery({
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const triggerEl = zoomTriggerRef.current;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => {
@@ -99,7 +101,7 @@ export function ProductGallery({
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown, { capture: true });
       document.body.style.overflow = prevOverflow;
-      zoomTriggerRef.current?.focus({ preventScroll: true });
+      triggerEl?.focus({ preventScroll: true });
     };
   }, [lightboxOpen, normalizedVariantId, safeIndex, total]);
 
@@ -277,145 +279,152 @@ export function ProductGallery({
         </div>
       ) : null}
 
-      {/* Full-Screen Zoom Lightbox */}
-      <AnimatePresence>
-        {lightboxOpen ? (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Vista ampliada: ${activeImage.image_alt}`}
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            className="fixed inset-0 z-[70] flex flex-col bg-[#0B0B0D]/96 text-[#F5F3EE] backdrop-blur-md"
-          >
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-8">
-              <div className="flex min-w-0 items-center gap-3 text-xs">
-                {total > 1 ? (
-                  <span className="shrink-0 rounded-md bg-white/10 px-2.5 py-1 font-medium tabular-nums">
-                    {safeIndex + 1} / {total}
-                  </span>
-                ) : null}
-                <span className="truncate text-[#C2BDB4]">
-                  {activeImage.caption ?? activeImage.image_alt}
-                </span>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsZoomed((z) => !z)}
-                  aria-pressed={isZoomed}
-                  aria-label={isZoomed ? "Alejar imagen" : "Acercar imagen"}
-                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+      {/* Full-Screen Zoom Lightbox (portaled to body so outer modal stacking contexts never cover it) */}
+      {typeof document !== "undefined"
+        ? createPortal(
+            <AnimatePresence>
+              {lightboxOpen ? (
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Vista ampliada: ${activeImage.image_alt}`}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                  className="fixed inset-0 z-[70] flex flex-col bg-[#0B0B0D]/96 text-[#F5F3EE] backdrop-blur-md"
                 >
-                  {isZoomed ? (
-                    <>
-                      <ZoomOut className="h-4 w-4" aria-hidden="true" />
-                      <span>1×</span>
-                    </>
-                  ) : (
-                    <>
-                      <ZoomIn className="h-4 w-4" aria-hidden="true" />
-                      <span>2×</span>
-                    </>
-                  )}
-                </button>
+                  <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-8">
+                    <div className="flex min-w-0 items-center gap-3 text-xs">
+                      {total > 1 ? (
+                        <span className="shrink-0 rounded-md bg-white/10 px-2.5 py-1 font-medium tabular-nums">
+                          {safeIndex + 1} / {total}
+                        </span>
+                      ) : null}
+                      <span className="truncate text-[#C2BDB4]">
+                        {activeImage.caption ?? activeImage.image_alt}
+                      </span>
+                    </div>
 
-                <button
-                  ref={lightboxCloseRef}
-                  type="button"
-                  onClick={() => {
-                    setLightboxOpen(false);
-                    setIsZoomed(false);
-                  }}
-                  aria-label="Cerrar imagen ampliada"
-                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsZoomed((z) => !z)}
+                        aria-pressed={isZoomed}
+                        aria-label={isZoomed ? "Alejar imagen" : "Acercar imagen"}
+                        className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/12"
+                      >
+                        {isZoomed ? (
+                          <>
+                            <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                            <span>1×</span>
+                          </>
+                        ) : (
+                          <>
+                            <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                            <span>2×</span>
+                          </>
+                        )}
+                      </button>
 
-            <div className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8">
-              {total > 1 && !isZoomed ? (
-                <button
-                  type="button"
-                  onClick={() => goTo(safeIndex - 1)}
-                  aria-label="Imagen anterior"
-                  className="absolute left-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:left-6"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                </button>
-              ) : null}
+                      <button
+                        ref={lightboxCloseRef}
+                        type="button"
+                        onClick={() => {
+                          setLightboxOpen(false);
+                          setIsZoomed(false);
+                        }}
+                        aria-label="Cerrar imagen ampliada"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F5F3EE] transition-colors hover:bg-[#F5F3EE] hover:text-[#111113]"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => setIsZoomed((z) => !z)}
-                aria-label={
-                  isZoomed ? "Volver a tamaño completo" : "Acercar detalle 2×"
-                }
-                className={`relative shrink-0 overflow-hidden rounded-2xl bg-[#E9E6DF] transition-all duration-200 ${
-                  isZoomed
-                    ? "h-[min(150dvh,1120px)] w-[min(150vw,1120px)] cursor-zoom-out"
-                    : "h-[min(74dvh,760px)] w-[min(90vw,760px)] cursor-zoom-in"
-                }`}
-              >
-                <Image
-                  src={activeImage.image_url}
-                  alt={activeImage.image_alt}
-                  fill
-                  quality={90}
-                  sizes={isZoomed ? "1120px" : "760px"}
-                  className="object-contain"
-                />
-              </button>
+                  <div className="relative flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8">
+                    {total > 1 && !isZoomed ? (
+                      <button
+                        type="button"
+                        onClick={() => goTo(safeIndex - 1)}
+                        aria-label="Imagen anterior"
+                        className="absolute left-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:left-6"
+                      >
+                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    ) : null}
 
-              {total > 1 && !isZoomed ? (
-                <button
-                  type="button"
-                  onClick={() => goTo(safeIndex + 1)}
-                  aria-label="Siguiente imagen"
-                  className="absolute right-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:right-6"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
-
-            {total > 1 ? (
-              <div className="flex shrink-0 items-center justify-center gap-2.5 overflow-x-auto border-t border-white/10 px-4 py-3">
-                {gallery.map((img, idx) => {
-                  const isActive = idx === safeIndex;
-                  return (
                     <button
-                      key={`lb-${img.id}`}
                       type="button"
-                      onClick={() => selectIndex(idx)}
-                      aria-current={isActive ? "true" : undefined}
-                      aria-label={`Ampliar imagen ${idx + 1} de ${total}`}
-                      className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#E9E6DF] transition-all ${
-                        isActive
-                          ? "border-[#C87A4B] opacity-100"
-                          : "border-white/15 opacity-65 hover:opacity-100"
+                      onClick={() => setIsZoomed((z) => !z)}
+                      aria-label={
+                        isZoomed
+                          ? "Volver a tamaño completo"
+                          : "Acercar detalle 2×"
+                      }
+                      className={`relative shrink-0 overflow-hidden rounded-2xl bg-[#E9E6DF] transition-all duration-200 ${
+                        isZoomed
+                          ? "h-[min(150dvh,1120px)] w-[min(150vw,1120px)] cursor-zoom-out"
+                          : "h-[min(74dvh,760px)] w-[min(90vw,760px)] cursor-zoom-in"
                       }`}
                     >
                       <Image
-                        src={img.image_url}
-                        alt=""
+                        src={activeImage.image_url}
+                        alt={activeImage.image_alt}
                         fill
-                        sizes="56px"
-                        className="object-cover"
+                        quality={90}
+                        sizes={isZoomed ? "1120px" : "760px"}
+                        className="object-contain"
                       />
                     </button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+
+                    {total > 1 && !isZoomed ? (
+                      <button
+                        type="button"
+                        onClick={() => goTo(safeIndex + 1)}
+                        aria-label="Siguiente imagen"
+                        className="absolute right-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#111113]/85 text-[#F5F3EE] transition-colors hover:bg-[#111113] sm:right-6"
+                      >
+                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {total > 1 ? (
+                    <div className="flex shrink-0 items-center justify-center gap-2.5 overflow-x-auto border-t border-white/10 px-4 py-3">
+                      {gallery.map((img, idx) => {
+                        const isActive = idx === safeIndex;
+                        return (
+                          <button
+                            key={`lb-${img.id}`}
+                            type="button"
+                            onClick={() => selectIndex(idx)}
+                            aria-current={isActive ? "true" : undefined}
+                            aria-label={`Ampliar imagen ${idx + 1} de ${total}`}
+                            className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#E9E6DF] transition-all ${
+                              isActive
+                                ? "border-[#C87A4B] opacity-100"
+                                : "border-white/15 opacity-65 hover:opacity-100"
+                            }`}
+                          >
+                            <Image
+                              src={img.image_url}
+                              alt=""
+                              fill
+                              sizes="56px"
+                              className="object-cover"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </motion.div>
+              ) : null}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
     </div>
   );
 }
