@@ -3,9 +3,9 @@ import { VitrinaShowcaseClient } from "@/components/VitrinaShowcaseClient";
 import { getStorefrontBootstrap } from "@/lib/supabase/queries";
 
 export const metadata: Metadata = {
-  title: "Vitrina — Repisas iluminadas | Danilore Store",
+  title: "Vitrina — Destacados | Danilore Store",
   description:
-    "Explora nuestras piezas sobre repisas iluminadas. Toca cualquier diseño para hacer zoom inmersivo, elegir talla y agregarlo al instante.",
+    "Explora nuestros productos destacados en vitrina. Toca cualquier diseño para hacer zoom, elegir variante y agregarlo al instante.",
 };
 
 interface VitrinaPageProps {

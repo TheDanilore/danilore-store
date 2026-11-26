@@ -20,7 +20,14 @@ interface SearchOverlayProps {
   onJumpToCatalog?: () => void;
 }
 
-const SUGGESTED_TERMS = ["Chaqueta", "Cuero", "Algodón", "Acero", "Alpaca"];
+const SUGGESTED_TERMS = [
+  "Pulsera",
+  "Collar",
+  "Pareja",
+  "Peluche",
+  "Bluetooth",
+  "Acero",
+];
 
 export function SearchOverlay({
   isOpen,
@@ -126,7 +133,7 @@ export function SearchOverlay({
                 enterKeyHint="search"
                 value={query}
                 onChange={(e) => onChangeQuery(e.target.value)}
-                placeholder="Buscar pieza, material o categoría..."
+                placeholder="Buscar producto, material o categoría..."
                 aria-label="Buscar productos en Danilore Store"
                 className="search-input-clean min-h-12 w-full bg-transparent text-base font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm"
               />
@@ -219,7 +226,7 @@ export function SearchOverlay({
                       className="h-3.5 w-3.5 text-[var(--text-accent-accessible)]"
                       aria-hidden="true"
                     />
-                    <span>Piezas destacadas</span>
+                    <span>Productos destacados</span>
                   </p>
                   <ul className="divide-y divide-[var(--border-subtle)]">
                     {featuredRecovery.map((product) => (
@@ -239,11 +246,11 @@ export function SearchOverlay({
             <div className="space-y-6 py-2">
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 p-5 text-center">
                 <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                  No encontramos piezas para “{deferredQuery.trim()}”.
+                  No encontramos productos para “{deferredQuery.trim()}”.
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Prueba otro término (material, categoría) o explora nuestras
-                  piezas destacadas:
+                  Prueba otro término (material, categoría) o explora nuestros
+                  productos destacados:
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {categories.map((cat) => (
@@ -283,8 +290,8 @@ export function SearchOverlay({
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                   {matches.length === 1
-                    ? "1 pieza encontrada"
-                    : `${matches.length} piezas encontradas`}
+                    ? "1 producto encontrado"
+                    : `${matches.length} productos encontrados`}
                 </p>
                 <button
                   type="button"

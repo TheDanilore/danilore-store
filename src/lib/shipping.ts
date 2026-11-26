@@ -81,21 +81,21 @@ const FALLBACK_SPECS_BY_CATEGORY: Record<
   CategorySlug,
   { weight_grams: number; dimensions_cm: ProductDimensionsCm }
 > = {
-  moda: {
-    weight_grams: 600,
-    dimensions_cm: { length: 28, width: 20, height: 8 },
+  joyeria: {
+    weight_grams: 75,
+    dimensions_cm: { length: 11, width: 8, height: 3 },
   },
-  calzado: {
-    weight_grams: 1300,
-    dimensions_cm: { length: 33, width: 24, height: 12 },
+  regalos: {
+    weight_grams: 220,
+    dimensions_cm: { length: 20, width: 14, height: 10 },
   },
-  accesorios: {
-    weight_grams: 90,
-    dimensions_cm: { length: 12, width: 9, height: 3 },
+  juegos: {
+    weight_grams: 250,
+    dimensions_cm: { length: 16, width: 12, height: 4 },
   },
-  objetos: {
-    weight_grams: 450,
-    dimensions_cm: { length: 22, width: 16, height: 10 },
+  tecnologia: {
+    weight_grams: 120,
+    dimensions_cm: { length: 12, width: 9, height: 6 },
   },
 };
 
@@ -129,9 +129,9 @@ export interface SingleProductShippingEstimate {
 export function getProductShippingSpecs(
   product: Pick<ProductWithDetails, "weight_grams" | "dimensions_cm" | "category">
 ): { weightGrams: number; dimensions: ProductDimensionsCm } {
-  const categorySlug = product.category?.slug ?? "objetos";
+  const categorySlug = product.category?.slug ?? "regalos";
   const fallback =
-    FALLBACK_SPECS_BY_CATEGORY[categorySlug] ?? FALLBACK_SPECS_BY_CATEGORY.objetos;
+    FALLBACK_SPECS_BY_CATEGORY[categorySlug] ?? FALLBACK_SPECS_BY_CATEGORY.regalos;
 
   const weightGrams =
     typeof product.weight_grams === "number" &&

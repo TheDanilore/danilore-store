@@ -173,8 +173,8 @@ export function ProductGrid({
                 <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] md:col-span-5 lg:col-span-4">
                     <Image
-                      src="/images/hero-stand-perchero.jpg"
-                      alt="Prendas y accesorios en exhibición de estudio Danilore"
+                      src="/images/prod-pulsera-eslabon-caja.jpg"
+                      alt="Productos seleccionados de Danilore Store en presentación de regalo"
                       fill
                       loading="lazy"
                       decoding="async"
@@ -186,12 +186,11 @@ export function ProductGrid({
                   <div className="flex flex-col justify-between gap-5 md:col-span-7 lg:col-span-8">
                     <div>
                       <h3 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                        Explora en Vitrina o Lookbook.
+                        Explora en Vitrina o arma tu Combo.
                       </h3>
                       <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                        Visualiza las piezas sobre repisas iluminadas en la
-                        vitrina o arma conjuntos completos con 10% de ahorro en
-                        el lookbook.
+                        Revisa nuestros productos destacados en vitrina o combina
+                        3 piezas seleccionadas con 10% de ahorro automático.
                       </p>
                     </div>
 
@@ -204,10 +203,10 @@ export function ProductGrid({
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link
-                        href="/lookbook"
+                        href="/#combos"
                         className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-card)] lg:min-h-11"
                       >
-                        Ver Lookbook
+                        Ver Combos (−10%)
                       </Link>
                     </div>
                   </div>

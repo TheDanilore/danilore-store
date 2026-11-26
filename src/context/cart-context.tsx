@@ -159,25 +159,49 @@ export function CartProvider({
   );
   const { products: catalogProducts } = useCatalog();
 
-  // Rehydrate legacy localStorage items with up-to-date shipping specs from catalog
+  // Rehydrate localStorage items against active catalog and remove obsolete SKUs
   const items = useMemo(() => {
     if (catalogProducts.length === 0 || rawItems.length === 0) return rawItems;
     const byId = new Map(catalogProducts.map((p) => [p.id, p]));
     let changed = false;
-    const next = rawItems.map((item) => {
+    const next: CartItem[] = [];
+
+    for (const item of rawItems) {
       const fresh = byId.get(item.product.id);
-      if (!fresh) return item;
+      if (!fresh) {
+        changed = true;
+        continue;
+      }
+
+      const matchedVariant =
+        fresh.variants.find((v) => v.id === item.variant.id) ??
+        resolveDefaultVariant(fresh);
+
+      if (!matchedVariant || matchedVariant.stock <= 0) {
+        changed = true;
+        continue;
+      }
+
+      const clampedQty = Math.min(item.quantity, matchedVariant.stock);
       if (
+        matchedVariant.id !== item.variant.id ||
+        clampedQty !== item.quantity ||
         item.product.weight_grams !== fresh.weight_grams ||
         item.product.dimensions_cm?.length !== fresh.dimensions_cm?.length ||
         item.product.dimensions_cm?.width !== fresh.dimensions_cm?.width ||
         item.product.dimensions_cm?.height !== fresh.dimensions_cm?.height
       ) {
         changed = true;
-        return { ...item, product: fresh };
+        next.push({
+          product: fresh,
+          variant: matchedVariant,
+          quantity: clampedQty,
+        });
+      } else {
+        next.push(item);
       }
-      return item;
-    });
+    }
+
     return changed ? next : rawItems;
   }, [rawItems, catalogProducts]);
 

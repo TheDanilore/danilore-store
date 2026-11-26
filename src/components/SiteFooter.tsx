@@ -15,7 +15,7 @@ export function SiteFooter() {
             Danilore Store · Perú
           </Link>
           <p className="text-[var(--text-muted-on-dark)]">
-            Moda · Calzado · Accesorios · Objetos · S/ PEN
+            Joyería · Regalos · Juegos · Tech · S/ PEN
           </p>
           <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-[var(--text-accent-on-dark)]">
             <span>WhatsApp / Pedidos:</span>
@@ -35,10 +35,10 @@ export function SiteFooter() {
           className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[var(--text-secondary-on-dark)]"
         >
           <Link
-            href="/lookbook"
+            href="/catalogo?oferta=1"
             className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
           >
-            Lookbook
+            Ofertas
           </Link>
           <Link
             href="/vitrina"

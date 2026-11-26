@@ -8,7 +8,7 @@ import { getAllCatalogProducts, getCategories } from "@/lib/supabase/queries";
 export const metadata: Metadata = {
   title: "Catálogo completo",
   description:
-    "Explora todas las piezas curadas de Danilore Store: moda contemporánea, calzado técnico, accesorios y objetos de estudio con envío en Lima y todo el Perú.",
+    "Explora todos los productos de Danilore Store: joyería en acero, regalos para pareja, peluches, juegos y tecnología con envío a todo el Perú.",
 };
 
 interface CatalogPageProps {
@@ -22,8 +22,11 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     searchParams,
   ]);
 
+  const filterKey = `${resolvedParams.categoria ?? ""}|${resolvedParams.q ?? ""}|${resolvedParams.orden ?? ""}|${resolvedParams.stock ?? ""}|${resolvedParams.oferta ?? ""}`;
+
   return (
     <CatalogClient
+      key={filterKey}
       categories={categories}
       products={products}
       initialFilters={resolvedParams}

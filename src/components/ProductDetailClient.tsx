@@ -536,22 +536,22 @@ export function ProductDetailClient({
               <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                   <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                    Combina en {standLook.title}
+                    Completa el combo · {standLook.title}
                   </h2>
                   <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                    Lleva las {standAllProducts.length} piezas del stand y obtén{" "}
-                    {standLook.bundle_discount_percent}% de descuento automático
-                    en tu bolsa.
+                    Lleva los {standAllProducts.length} productos de este combo y
+                    obtén {standLook.bundle_discount_percent}% de descuento
+                    automático en tu bolsa.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2.5">
                   <Link
-                    href={`/lookbook?look=${encodeURIComponent(standLook.id)}`}
+                    href="/#combos"
                     className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] lg:min-h-11"
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Ver escena en lookbook</span>
+                    <span>Ver combos (−10%)</span>
                   </Link>
                   <button
                     type="button"
@@ -560,14 +560,14 @@ export function ProductDetailClient({
                         addBundle(standAllProducts);
                       if (addedCount === 0) {
                         setBundleNotice(
-                          "Todas las piezas de este conjunto ya están en su stock máximo."
+                          "Todos los productos de este combo ya están en su stock máximo."
                         );
                         setLiveStatus(
-                          "Todas las piezas del conjunto ya están en tu bolsa."
+                          "Todos los productos del combo ya están en tu bolsa."
                         );
                       } else if (skippedCount > 0) {
                         setBundleNotice(
-                          `Se agregaron ${addedCount} piezas (${skippedCount} en stock máximo).`
+                          `Se agregaron ${addedCount} productos (${skippedCount} en stock máximo).`
                         );
                       } else {
                         setBundleNotice(null);
@@ -576,7 +576,7 @@ export function ProductDetailClient({
                     className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] hover:opacity-90 lg:min-h-11"
                   >
                     <span>
-                      Agregar conjunto (-{standLook.bundle_discount_percent}%)
+                      Agregar combo (−{standLook.bundle_discount_percent}%)
                     </span>
                   </button>
                 </div>
@@ -636,7 +636,7 @@ export function ProductDetailClient({
             <div className="mx-auto max-w-7xl px-4 sm:px-8">
               <div className="mb-8 flex items-end justify-between gap-4">
                 <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  Otras piezas en repisa
+                  También te puede interesar
                 </h2>
                 <Link
                   href="/catalogo"

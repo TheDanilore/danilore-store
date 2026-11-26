@@ -12,43 +12,15 @@ export interface ProductSizeGuide {
   note: string;
 }
 
-const UPPER_GARMENTS_GUIDE: ProductSizeGuide = {
-  title: "Guía de tallas y medidas",
+const DEFAULT_PRODUCT_GUIDE: ProductSizeGuide = {
+  title: "Medidas y especificaciones",
   summary:
-    "Corte boxy / relajado de estudio. Elige tu talla habitual para caída amplia o una menos para fit clásico.",
+    "Dimensiones verificadas de empaque y producto para despacho seguro por agencia Shalom.",
   rows: [
-    { label: "Talla S", measure: "Pecho 106–110 cm · Hombro 50 cm · Largo 66 cm" },
-    { label: "Talla M", measure: "Pecho 112–116 cm · Hombro 52 cm · Largo 69 cm" },
-    { label: "Talla L", measure: "Pecho 118–122 cm · Hombro 54 cm · Largo 72 cm" },
-    { label: "Talla XL", measure: "Pecho 124–128 cm · Hombro 56 cm · Largo 74 cm" },
+    { label: "Presentación", measure: "Producto revisado y sellado antes de enviar" },
+    { label: "Empaque", measure: "Protección rígida / acolchada para tránsito nacional" },
   ],
-  note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
-};
-
-const LOWER_GARMENTS_GUIDE: ProductSizeGuide = {
-  title: "Guía de tallas y medidas",
-  summary:
-    "Tiro medio-alto con pierna recta amplia. Mide el contorno de tu cintura o compáralo con tu talla de pantalón.",
-  rows: [
-    { label: "Talla S (28–30)", measure: "Cintura 76–80 cm · Cadera 102 cm · Largo 102 cm" },
-    { label: "Talla M (31–32)", measure: "Cintura 82–86 cm · Cadera 107 cm · Largo 104 cm" },
-    { label: "Talla L (33–34)", measure: "Cintura 88–92 cm · Cadera 112 cm · Largo 106 cm" },
-    { label: "Talla XL (36)", measure: "Cintura 94–98 cm · Cadera 117 cm · Largo 108 cm" },
-  ],
-  note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
-};
-
-const FOOTWEAR_GUIDE: ProductSizeGuide = {
-  title: "Guía de tallas (Calzado EU)",
-  summary:
-    "Horma europea estándar. Mide tu pie descalzo del talón a la punta del dedo mayor y suma 0.5 cm.",
-  rows: [
-    { label: "EU 40", measure: "Plantilla interior 25.5 cm" },
-    { label: "EU 41", measure: "Plantilla interior 26.3 cm" },
-    { label: "EU 42", measure: "Plantilla interior 27.0 cm" },
-    { label: "EU 43", measure: "Plantilla interior 27.8 cm" },
-  ],
-  note: "Si estás entre dos tallas, elige la superior. Cambios en 7 días calendario.",
+  note: "Cambios y devoluciones dentro de los 7 días calendario desde la recepción.",
 };
 
 const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
@@ -72,48 +44,6 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
       { label: "Estuche regalo (opc.)", measure: "Caja rígida negro mate de 9.5 × 9.5 × 3.5 cm" },
     ],
     note: "Recarga las cuentas luminosas 20 s bajo luz natural o linterna. Cambios en 7 días.",
-  },
-  "prod-bolso-lino": {
-    title: "Dimensiones y capacidad",
-    summary:
-      "Formato tote diario estructurado con base rígida y compartimento interno acolchado.",
-    rows: [
-      { label: "Cuerpo exterior", measure: "38 cm ancho × 32 cm alto × 13 cm profundidad" },
-      { label: "Capacidad tecnológica", measure: "Laptop de hasta 14\" + cuaderno A4 / cargador" },
-      { label: "Caída de asas", measure: "26 cm libre para llevar cómodamente al hombro" },
-    ],
-    note: "Incluye bolsa guardapolvo de algodón. Cambios dentro de los 7 días.",
-  },
-  "prod-gafas-onix": {
-    title: "Medidas de montura (Óptica)",
-    summary:
-      "Talla única de puente anatómico y frente escultórico en acetato vegetal fresado de 8 mm.",
-    rows: [
-      { label: "Calibre / Puente", measure: "Lente 50 mm ancho · Puente nasal 21 mm" },
-      { label: "Varillas / Frente", measure: "Largo varilla 145 mm · Ancho frontal 142 mm" },
-    ],
-    note: "Ajuste medio a amplio compatible con rostro ovalado o cuadrado. Cambios en 7 días.",
-  },
-  "prod-lampara-basalto": {
-    title: "Dimensiones y especificaciones",
-    summary:
-      "Luminaria inalámbrica portátil con regulador táctil de 3 niveles de brillo en base superior.",
-    rows: [
-      { label: "Dimensiones", measure: "Altura 28 cm · Pantalla Ø 12 cm · Base Ø 9 cm" },
-      { label: "Luz y autonomía", measure: "LED cálido 2700K · Hasta 24 h (USB-C incluido)" },
-      { label: "Peso", measure: "780 g en aluminio anodizado balanceado" },
-    ],
-    note: "Garantía local de estudio por 6 meses y cambios en 7 días calendario.",
-  },
-  "prod-vaso-ceramica": {
-    title: "Dimensiones y capacidad",
-    summary:
-      "Set artesanal de 2 piezas torneado a mano en gres de alta temperatura; medidas aproximadas.",
-    rows: [
-      { label: "Garrafa / Jarra", measure: "22 cm alto × Ø 9 cm · Capacidad 750 ml" },
-      { label: "Vaso", measure: "9.5 cm alto × Ø 8 cm · Capacidad 280 ml" },
-    ],
-    note: "Interior vitrificado apto para consumo diario. Cambios por daño en tránsito inmediatos.",
   },
   "prod-set-cruz-acero": {
     title: "Medidas del set (4 piezas)",
@@ -156,13 +86,23 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
     ],
     note: "Ajusta suavemente una sola vez para conservar la forma del acero.",
   },
+  "prod-llaveros-arana-pareja": {
+    title: "Medidas del set (Dúo)",
+    summary:
+      "Par de llaveros con minifiguras tipo bloque y placas corazón acoplables entre sí.",
+    rows: [
+      { label: "Minifiguras", measure: "4.5 cm de altura aprox. en PVC/ABS de alta densidad" },
+      { label: "Bloques corazón", measure: "2 piezas acoplables de 3.2 × 2.8 cm con argolla metálica" },
+    ],
+    note: "Listos para llaves, mochila o detalle de pareja. Cambios dentro de los 7 días.",
+  },
   "prod-cadena-cuerda-torcida": {
     title: "Guía de grosores y largos",
     summary:
       "Acero quirúrgico 316L impermeable que no oxida ni oscurece la piel.",
     rows: [
       { label: "2 mm / 3 mm (50 cm)", measure: "Caída sutil a la clavícula, ideal con o sin dije" },
-      { label: "4 mm (55 cm)", measure: "Presencia media sobre cuello de polera o camisa" },
+      { label: "4 mm (55 cm)", measure: "Presencia media con caída equilibrada al pecho" },
       { label: "5 mm (60 cm)", measure: "Caída protagonista por debajo de la clavícula" },
     ],
     note: "Broche mosquetón reforzado. Cambios dentro de los 7 días calendario.",
@@ -219,6 +159,26 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
     ],
     note: "Recomendado a partir de 4 años bajo supervisión para piezas pequeñas.",
   },
+  "prod-bloques-bricks-heroes": {
+    title: "Dimensiones y contenido",
+    summary:
+      "Microbloques de construcción tipo pixel-art con guía ilustrada paso a paso para armar.",
+    rows: [
+      { label: "Figura armada", measure: "7 a 9 cm de altura aprox. según personaje" },
+      { label: "Material / Piezas", measure: "Bloques ABS de precisión + manual ilustrado" },
+    ],
+    note: "Recomendado para mayores de 8 años o coleccionistas de escritorio.",
+  },
+  "prod-juego-cartas-conoces": {
+    title: "Contenido y formato",
+    summary:
+      "Juego de cartas en español diseñado para reuniones, viajes o noches en pareja.",
+    rows: [
+      { label: "Dimensiones de caja", measure: "14 × 10 × 4 cm en cartulina laminada" },
+      { label: "Jugadores / Idioma", measure: "2 o más jugadores · Edición 100% en español" },
+    ],
+    note: "Empaque sellado. Cambios dentro de los 7 días calendario.",
+  },
   "prod-auriculares-bt53": {
     title: "Especificaciones técnicas",
     summary:
@@ -241,64 +201,10 @@ const SPECIFIC_GUIDES: Record<string, ProductSizeGuide> = {
     ],
     note: "Requiere red WiFi de 2.4 GHz para control remoto fuera de casa.",
   },
-  "prod-conjunto-deportivo-azul": {
-    title: "Guía de tallas (Set 2 piezas)",
-    summary:
-      "Corte holgado urbano tanto en chaqueta zip-up como en pantalón recto.",
-    rows: [
-      { label: "Talla S", measure: "Pecho 108 cm · Cintura elástica 74–82 cm · Largo pant. 101 cm" },
-      { label: "Talla M", measure: "Pecho 114 cm · Cintura elástica 80–88 cm · Largo pant. 103 cm" },
-      { label: "Talla L", measure: "Pecho 120 cm · Cintura elástica 86–94 cm · Largo pant. 105 cm" },
-      { label: "Talla XL", measure: "Pecho 126 cm · Cintura elástica 92–100 cm · Largo pant. 107 cm" },
-    ],
-    note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
-  },
-  "prod-conjunto-verano-salty": {
-    title: "Guía de tallas (Polo + Short)",
-    summary:
-      "Polo oversize de caída suelta combinado con short a la rodilla con pretina elástica.",
-    rows: [
-      { label: "Talla S", measure: "Polo pecho 110 cm · Short cintura 74–82 cm · Largo 46 cm" },
-      { label: "Talla M", measure: "Polo pecho 116 cm · Short cintura 80–88 cm · Largo 48 cm" },
-      { label: "Talla L", measure: "Polo pecho 122 cm · Short cintura 86–94 cm · Largo 50 cm" },
-      { label: "Talla XL", measure: "Polo pecho 128 cm · Short cintura 92–100 cm · Largo 51 cm" },
-    ],
-    note: "Cambios de talla dentro de los 7 días calendario desde la recepción.",
-  },
 };
 
 export function getProductSizeGuide(
   product: Pick<ProductWithDetails, "id" | "slug" | "variants" | "category">
 ): ProductSizeGuide {
-  const exact = SPECIFIC_GUIDES[product.id];
-  if (exact) return exact;
-
-  if (product.category.slug === "calzado") {
-    return FOOTWEAR_GUIDE;
-  }
-
-  if (
-    product.id.includes("pantalon") ||
-    product.id.includes("denim") ||
-    product.id.includes("jean") ||
-    product.id.includes("short") ||
-    product.slug.includes("pantalon") ||
-    product.slug.includes("denim") ||
-    product.slug.includes("jean") ||
-    product.slug.includes("short")
-  ) {
-    return LOWER_GARMENTS_GUIDE;
-  }
-
-  // Filter rows to match actual available upper sizes (e.g. if no XL, keep S/M/L cleanly)
-  const labels = new Set(product.variants.map((v) => v.label.toUpperCase()));
-  const filteredRows = UPPER_GARMENTS_GUIDE.rows.filter((r) => {
-    const sizeCode = r.label.replace("Talla ", "").trim().toUpperCase();
-    return labels.size === 0 || labels.has(sizeCode);
-  });
-
-  return {
-    ...UPPER_GARMENTS_GUIDE,
-    rows: filteredRows.length > 0 ? filteredRows : UPPER_GARMENTS_GUIDE.rows,
-  };
+  return SPECIFIC_GUIDES[product.id] ?? DEFAULT_PRODUCT_GUIDE;
 }

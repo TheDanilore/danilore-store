@@ -33,7 +33,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
     {
       href: "/",
       label: "Inicio",
-      hint: "Escaparate y looks curados",
+      hint: "Destacados, categorías y combos",
       active: pathname === "/",
     },
     {
@@ -43,15 +43,15 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
       active: pathname === "/catalogo",
     },
     {
-      href: "/lookbook",
-      label: "Lookbook",
-      hint: "Conjuntos completos (−10%)",
-      active: pathname === "/lookbook",
+      href: "/catalogo?oferta=1",
+      label: "Ofertas",
+      hint: "Productos con descuento activo",
+      active: false,
     },
     {
       href: "/vitrina",
       label: "Vitrina",
-      hint: "Repisas iluminadas 2×5",
+      hint: "Exhibición rápida de destacados",
       active: pathname === "/vitrina",
     },
   ];
@@ -99,7 +99,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                     Danilore Store
                   </h2>
                   <p className="text-xs text-[var(--text-muted-on-dark)]">
-                    Concept Store · Envíos a todo el Perú
+                    Tienda Online · Envíos a todo el Perú
                   </p>
                 </div>
 

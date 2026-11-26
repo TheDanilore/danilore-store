@@ -268,8 +268,8 @@ export function CatalogClient({
                   {activeCategoryName}.
                 </h1>
                 <p className="mt-2.5 max-w-xl text-sm text-[var(--text-secondary-on-dark)]">
-                  Moda, calzado técnico, accesorios y objetos de estudio en
-                  stock verificado con envío a todo el Perú.
+                  Joyería en acero, regalos para pareja, juegos y tecnología en
+                  stock real con envío Shalom a todo el Perú.
                 </p>
               </div>
 
@@ -363,8 +363,8 @@ export function CatalogClient({
                 className="text-xs font-medium text-[var(--text-secondary)] tabular-nums"
               >
                 {filteredProducts.length === 1
-                  ? "1 pieza"
-                  : `${filteredProducts.length} piezas`}
+                  ? "1 producto"
+                  : `${filteredProducts.length} productos`}
               </span>
             </div>
           </div>
@@ -410,7 +410,7 @@ export function CatalogClient({
                 <strong className="text-[var(--text-primary)]">
                   {filteredProducts.length}
                 </strong>{" "}
-                {filteredProducts.length === 1 ? "pieza" : "piezas"}
+                {filteredProducts.length === 1 ? "producto" : "productos"}
                 {searchQuery.trim() ? ` para “${searchQuery.trim()}”` : ""}
               </p>
 
@@ -445,11 +445,11 @@ export function CatalogClient({
               <div className="space-y-8">
                 <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/65 p-8 text-center sm:p-10">
                   <p className="font-display text-xl font-semibold text-[var(--text-primary)]">
-                    No encontramos piezas con los filtros actuales.
+                    No encontramos productos con los filtros actuales.
                   </p>
                   <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-secondary)]">
-                    Restablece los filtros o explora nuestras piezas más
-                    solicitadas del estudio.
+                    Restablece los filtros o explora nuestros productos más
+                    solicitados de la tienda.
                   </p>
                   <button
                     type="button"
@@ -463,7 +463,7 @@ export function CatalogClient({
                 {recoveryBestsellers.length > 0 ? (
                   <div>
                     <h2 className="mb-5 font-display text-lg font-semibold text-[var(--text-primary)]">
-                      Piezas destacadas disponibles
+                      Productos destacados disponibles
                     </h2>
                     <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:grid-cols-3">
                       {recoveryBestsellers.map((product, idx) => (
@@ -555,7 +555,7 @@ export function CatalogClient({
               className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-5 text-sm font-semibold text-[var(--color-cta-primary-ink)]"
             >
               Ver {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "pieza" : "piezas"}
+              {filteredProducts.length === 1 ? "producto" : "productos"}
             </button>
           </div>
         </div>

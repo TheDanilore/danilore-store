@@ -186,7 +186,7 @@ export function VitrinaShowcaseClient({
         <header className="mb-6 flex flex-col gap-3 border-b border-[var(--border-on-dark)] pb-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col items-start gap-1">
             <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-4xl">
-              Vitrina de piezas.
+              Vitrina destacada.
             </h1>
             <p
               aria-live="polite"
@@ -194,8 +194,8 @@ export function VitrinaShowcaseClient({
             >
               {filteredProducts.length}{" "}
               {filteredProducts.length === 1
-                ? "pieza en repisa"
-                : "piezas en repisas iluminadas"}
+                ? "producto en exhibición"
+                : "productos en exhibición"}
             </p>
           </div>
 
@@ -281,10 +281,10 @@ export function VitrinaShowcaseClient({
             </div>
 
             <Link
-              href="/lookbook"
+              href="/catalogo"
               className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[var(--border-on-dark)] px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)] hover:text-[var(--text-accent-on-dark)] sm:self-auto lg:min-h-11"
             >
-              <span>Ver Lookbook</span>
+              <span>Ver Catálogo</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

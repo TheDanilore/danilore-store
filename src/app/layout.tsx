@@ -32,18 +32,18 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Danilore Store — Concept Store Curado en Perú",
+    default: "Danilore Store — Tienda Online en Perú",
     template: "%s | Danilore Store",
   },
   description:
-    "Moda contemporánea, calzado técnico, accesorios y objetos de estudio seleccionados con envíos a todo el Perú.",
+    "Joyería en acero, regalos para pareja, peluches, juegos y tecnología con envío Shalom a todo el Perú.",
   openGraph: {
     type: "website",
     locale: "es_PE",
     siteName: "Danilore Store",
-    title: "Danilore Store — Concept Store Curado en Perú",
+    title: "Danilore Store — Tienda Online en Perú",
     description:
-      "Moda contemporánea, calzado técnico, accesorios y objetos de estudio en S/ PEN.",
+      "Joyería en acero, regalos para pareja, peluches, juegos y tecnología en S/ PEN.",
   },
 };
 

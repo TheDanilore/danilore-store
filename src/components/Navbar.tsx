@@ -162,9 +162,9 @@ export function Navbar({
       active: pathname === "/catalogo",
     },
     {
-      href: "/lookbook",
-      label: "Lookbook",
-      active: pathname === "/lookbook",
+      href: "/catalogo?oferta=1",
+      label: "Ofertas",
+      active: false,
     },
     {
       href: "/vitrina",
@@ -173,8 +173,7 @@ export function Navbar({
     },
   ];
 
-  const defaultTone: "dark" | "light" =
-    pathname === "/lookbook" ? "light" : "dark";
+  const defaultTone: "dark" | "light" = "dark";
   const isScrolled = scrollState?.scrolled ?? false;
   const activeTone = scrollState?.tone ?? defaultTone;
   const isLight = activeTone === "light";

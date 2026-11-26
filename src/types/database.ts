@@ -1,4 +1,4 @@
-export type CategorySlug = "moda" | "calzado" | "accesorios" | "objetos";
+export type CategorySlug = "joyeria" | "regalos" | "juegos" | "tecnologia";
 
 export interface CategoryRow {
   id: string;

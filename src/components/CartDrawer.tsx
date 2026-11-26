@@ -220,11 +220,12 @@ function CartDrawerContent({
     }
   };
 
-  const bagCountLabel = totalCount === 1 ? "1 pieza" : `${totalCount} piezas`;
+  const bagCountLabel =
+    totalCount === 1 ? "1 producto" : `${totalCount} productos`;
   const compactDiscountLabel =
     appliedBundleLabels.length === 1
       ? appliedBundleLabels[0]
-      : `${appliedBundleLabels.length} looks (−10%)`;
+      : `${appliedBundleLabels.length} combos (−10%)`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden md:h-dvh">
@@ -345,31 +346,31 @@ function CartDrawerContent({
               Tu bolsa está vacía
             </p>
             <p className="mt-1.5 max-w-xs text-sm text-[var(--text-secondary)]">
-              Explora las categorías destacadas o arma un look completo con 10%
-              de descuento automático.
+              Explora nuestras categorías o arma un combo de 3 productos con
+              10% de descuento automático.
             </p>
 
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link
-                href="/catalogo?categoria=moda"
+                href="/catalogo?categoria=joyeria"
                 onClick={handleClose}
                 className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
               >
-                Moda
+                Joyería &amp; Acero
               </Link>
               <Link
-                href="/catalogo?categoria=calzado"
+                href="/catalogo?categoria=regalos"
                 onClick={handleClose}
                 className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
               >
-                Calzado
+                Parejas &amp; Regalos
               </Link>
               <Link
-                href="/lookbook"
+                href="/catalogo?oferta=1"
                 onClick={handleClose}
                 className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
               >
-                Lookbook (−10%)
+                Ofertas (−%)
               </Link>
             </div>
 
@@ -662,7 +663,7 @@ function CartDrawerContent({
               {bundleDiscountCents > 0 && appliedBundleLabels.length > 0 ? (
                 <p className="text-xs leading-relaxed text-[var(--text-accent-accessible)]">
                   Incluye {appliedBundleLabels.join(" + ")} (10% sobre 1 unidad
-                  por cada pieza que completa un look).
+                  por cada producto que completa un combo).
                 </p>
               ) : null}
 
