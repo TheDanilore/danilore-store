@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useCatalog } from "@/context/catalog-context";
 import { useTheme } from "@/context/theme-context";
 import { useDialogAccessibility } from "@/hooks/use-dialog-accessibility";
@@ -91,16 +92,19 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-[var(--border-on-dark)] px-5 py-4">
-                <div>
-                  <h2
-                    id="mobile-nav-title"
-                    className="font-display text-base font-bold tracking-tight text-[var(--text-on-dark)]"
-                  >
-                    Danilore Store
-                  </h2>
-                  <p className="text-xs text-[var(--text-muted-on-dark)]">
-                    Tienda Online · Envíos a todo el Perú
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  <BrandLogo size={32} />
+                  <div>
+                    <h2
+                      id="mobile-nav-title"
+                      className="font-display text-base font-bold tracking-tight text-[var(--text-on-dark)]"
+                    >
+                      Danilore Store
+                    </h2>
+                    <p className="text-xs text-[var(--text-muted-on-dark)]">
+                      Tienda Online · Envíos a todo el Perú
+                    </p>
+                  </div>
                 </div>
 
                 <button
@@ -236,7 +240,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                 href="https://wa.me/51936081881"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-4 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)]"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-whatsapp)] px-4 text-xs font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>WhatsApp · +51 936 081 881</span>

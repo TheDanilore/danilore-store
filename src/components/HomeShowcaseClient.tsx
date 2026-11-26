@@ -3,21 +3,35 @@
 import {
   ArrowRight,
   ArrowUpDown,
+  ArrowUpRight,
   Check,
+  MessageCircle,
   Plus,
+  RefreshCw,
   Search,
+  ShieldCheck,
   Sparkles,
+  Truck,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type { CategoryFilter, SortOption } from "@/components/CategoryBar";
 import { Navbar } from "@/components/Navbar";
 import { ProductCard } from "@/components/ProductCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PriceTag } from "@/components/ui/PriceTag";
+import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { resolveDefaultVariant, useCart } from "@/context/cart-context";
 import { usePointerCapabilities } from "@/hooks/use-pointer-capabilities";
 import { formatPEN } from "@/lib/format";
@@ -43,24 +57,52 @@ interface HomeShowcaseClientProps {
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
+const SHORT_HERO_LABELS: Record<string, string> = {
+  "prod-pulsera-eslabon": "Cadena 7 mm",
+  "prod-pulseras-furia-duo": "Dúo Nocturno",
+  "prod-koala-respiracion-luz": "Koala Luz",
+  "prod-auriculares-bt53": "Audífonos BT",
+};
+
+const PURCHASE_STEPS = [
+  {
+    step: "1",
+    title: "Elige tus productos o combos",
+    description:
+      "Explora joyería en acero 316L, regalos para pareja, juegos y tecnología en stock real con precios claros en Soles.",
+  },
+  {
+    step: "2",
+    title: "Calculamos tu envío Shalom al instante",
+    description:
+      "Tu bolsa evalúa automáticamente peso y medidas para aplicar Paquete XXS desde S/ 8.00 o el tramo exacto a tu agencia.",
+  },
+  {
+    step: "3",
+    title: "Paga fácil y recibe en todo el Perú",
+    description:
+      "Confirma tu pedido por WhatsApp con Yape, Plin, transferencia o tarjeta, con cambios garantizados dentro de 7 días.",
+  },
+] as const;
+
 export function HomeShowcaseClient({
   categories,
   allProducts,
   heroLooks,
 }: HomeShowcaseClientProps) {
-  const router = useRouter();
   const { items, addItem, addBundle, openDrawer } = useCart();
   const { prefersReducedMotion } = usePointerCapabilities();
 
-  const [heroSearch, setHeroSearch] = useState("");
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroAddedId, setHeroAddedId] = useState<string | null>(null);
   const [comboFeedback, setComboFeedback] = useState<Record<string, string>>(
     {}
   );
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const [storeSearch, setStoreSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [showAllProducts, setShowAllProducts] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const [inspected, setInspected] = useState<{
     product: ProductWithDetails;
@@ -123,19 +165,39 @@ export function HomeShowcaseClient({
   }, [categories, allProducts]);
 
   const countsBySlug = useMemo(() => {
-    const counts: Record<string, number> = { all: allProducts.length };
+    const q = storeSearch.trim().toLowerCase();
+    const matched = q
+      ? allProducts.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.subtitle.toLowerCase().includes(q) ||
+            p.material.toLowerCase().includes(q) ||
+            p.category.name.toLowerCase().includes(q)
+        )
+      : allProducts;
+
+    const counts: Record<string, number> = { all: matched.length };
     for (const c of categories) counts[c.slug] = 0;
-    for (const p of allProducts) {
+    for (const p of matched) {
       counts[p.category.slug] = (counts[p.category.slug] ?? 0) + 1;
     }
     return counts as Record<CategoryFilter, number>;
-  }, [categories, allProducts]);
+  }, [categories, allProducts, storeSearch]);
 
   const filteredGridProducts = useMemo(() => {
-    const list =
-      activeCategory === "all"
-        ? [...allProducts]
-        : allProducts.filter((p) => p.category.slug === activeCategory);
+    const q = storeSearch.trim().toLowerCase();
+    const list = allProducts.filter((p) => {
+      if (activeCategory !== "all" && p.category.slug !== activeCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.material.toLowerCase().includes(q) ||
+        p.category.name.toLowerCase().includes(q)
+      );
+    });
 
     if (sortBy === "price-asc") {
       list.sort((a, b) => a.price_cents - b.price_cents);
@@ -145,14 +207,14 @@ export function HomeShowcaseClient({
       list.sort((a, b) => a.sort_order - b.sort_order);
     }
     return list;
-  }, [allProducts, activeCategory, sortBy]);
+  }, [allProducts, activeCategory, sortBy, storeSearch]);
 
   const visibleGridProducts = useMemo(() => {
-    if (activeCategory !== "all" || showAllProducts) {
+    if (activeCategory !== "all" || storeSearch.trim() || showAllProducts) {
       return filteredGridProducts;
     }
     return filteredGridProducts.slice(0, 8);
-  }, [filteredGridProducts, activeCategory, showAllProducts]);
+  }, [filteredGridProducts, activeCategory, storeSearch, showAllProducts]);
 
   const comboCards = useMemo(() => {
     return heroLooks
@@ -177,15 +239,21 @@ export function HomeShowcaseClient({
       .filter((entry) => entry.products.length > 0);
   }, [heroLooks, productById]);
 
-  const handleHeroSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = heroSearch.trim();
-    router.push(q ? `/catalogo?q=${encodeURIComponent(q)}` : "/catalogo");
-  };
-
   const handleJumpToStore = () => {
     const el = document.getElementById("tienda");
     el?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+  };
+
+  const handleSelectCategory = (nextCat: CategoryFilter) => {
+    startTransition(() => {
+      setActiveCategory(nextCat);
+    });
+  };
+
+  const handleChangeSort = (nextSort: SortOption) => {
+    startTransition(() => {
+      setSortBy(nextSort);
+    });
   };
 
   const handleHeroQuickAdd = (product: ProductWithDetails) => {
@@ -224,98 +292,96 @@ export function HomeShowcaseClient({
     }
   };
 
+  const heroWhatsappHref = `https://wa.me/51936081881?text=${encodeURIComponent(
+    "Hola Danilore Store, quiero consultar o hacer un pedido."
+  )}`;
+
   return (
     <div className="min-h-dvh bg-[var(--surface-page)] text-[var(--text-primary)]">
       <Navbar />
 
       <main>
-        {/* E-commerce Obsidian Hero */}
+        {/* Luminous Cobalt-Tinted Hero Stage */}
         <section
-          data-surface="obsidian"
-          className="relative overflow-hidden bg-[var(--surface-obsidian)] pt-22 pb-12 text-[var(--text-on-dark)] sm:pb-14 md:pt-26 lg:pb-14"
+          aria-labelledby="home-hero-heading"
+          className="hero-tint-glow relative overflow-hidden bg-[var(--surface-tint)] pt-24 pb-12 text-[var(--text-primary)] sm:pb-14 md:pt-28 md:pb-16"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 72% 36%, rgba(200, 122, 75, 0.16) 0%, rgba(17, 17, 19, 0) 56%)",
-            }}
-          />
-
           <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-              {/* Left Column: Store Headline, Inline Search & CTAs */}
-              <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-6">
-                <div>
-                  <h1 className="font-display text-4xl leading-[0.96] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl xl:text-6xl">
-                    Accesorios, regalos y tech en un solo lugar.
+              {/* Left Column: Direct Value Prop + 2-CTA Hierarchy + Trust Signals */}
+              <div className="flex flex-col justify-center gap-5 lg:col-span-5">
+                <div className="space-y-3">
+                  <h1
+                    id="home-hero-heading"
+                    className="font-display text-4xl leading-[0.98] font-bold tracking-[-0.035em] text-balance text-[var(--text-primary)] sm:text-5xl xl:text-[3.5rem]"
+                  >
+                    Accesorios, regalos y tech listos para enviar.
                   </h1>
-                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-secondary-on-dark)] sm:mt-5 sm:text-base">
+                  <p className="max-w-lg text-sm leading-relaxed text-pretty text-[var(--text-secondary)] sm:text-base lg:text-lg">
                     Joyería en acero 316L, sets para pareja, peluches virales,
-                    juegos y tecnología en stock real. Envíos a todo el Perú por
-                    Shalom desde S/ 8.00.
+                    juegos y tecnología en stock real con envío a todo el Perú.
                   </p>
                 </div>
 
-                <form
-                  onSubmit={handleHeroSearchSubmit}
-                  className="flex max-w-lg items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] p-1.5 pl-4 focus-within:border-[var(--color-cta-primary)]"
-                >
-                  <Search
-                    className="h-4 w-4 shrink-0 text-[var(--text-muted-on-dark)]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={heroSearch}
-                    onChange={(e) => setHeroSearch(e.target.value)}
-                    data-hotkey-ignore="true"
-                    placeholder="Buscar pulsera, koala, auriculares, regalo..."
-                    aria-label="Buscar productos en la tienda"
-                    className="search-input-clean min-h-11 w-full bg-transparent text-base text-[var(--text-on-dark)] placeholder:text-[var(--text-muted-on-dark)] sm:text-sm"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)]"
-                  >
-                    Buscar
-                  </button>
-                </form>
-
-                <div className="flex flex-wrap items-center gap-3">
+                {/* Clear 2-Action Hierarchy */}
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                   <button
                     type="button"
                     onClick={handleJumpToStore}
-                    className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full bg-[var(--text-on-dark)] px-6 py-3 text-sm font-semibold text-[var(--surface-obsidian)] transition-transform duration-200 hover:scale-[1.02] lg:min-h-11"
+                    className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-6 text-sm font-semibold text-[var(--color-cta-primary-ink)] shadow-sm transition-colors hover:bg-[var(--color-cta-primary-hover)]"
                   >
                     <span>Explorar productos</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </button>
 
-                  <Link
-                    href="/catalogo?oferta=1"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)] hover:bg-white/10 lg:min-h-11"
-                  >
-                    <span>Ver ofertas (−%)</span>
-                  </Link>
+                  <ShortcutTooltip label="Consultar directo por WhatsApp">
+                    <a
+                      href={heroWhatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-5 text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--color-whatsapp)] hover:text-[var(--text-whatsapp-accessible)]"
+                    >
+                      <MessageCircle
+                        className="h-4 w-4 shrink-0 text-[var(--text-whatsapp-accessible)]"
+                        aria-hidden="true"
+                      />
+                      <span>Pedir por WhatsApp</span>
+                    </a>
+                  </ShortcutTooltip>
                 </div>
+
+                <ul
+                  aria-label="Beneficios y envíos"
+                  className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  <li className="flex items-center gap-1.5 whitespace-nowrap">
+                    <ShieldCheck
+                      className="h-4 w-4 shrink-0 text-[var(--text-accent-accessible)]"
+                      aria-hidden="true"
+                    />
+                    <span>Yape · Plin · Tarjeta</span>
+                  </li>
+                  <li className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Truck
+                      className="h-4 w-4 shrink-0 text-[var(--text-accent-accessible)]"
+                      aria-hidden="true"
+                    />
+                    <span>Shalom desde S/ 8.00</span>
+                  </li>
+                  <li className="flex items-center gap-1.5 whitespace-nowrap">
+                    <RefreshCw
+                      className="h-4 w-4 shrink-0 text-[var(--text-accent-accessible)]"
+                      aria-hidden="true"
+                    />
+                    <span>Cambios en 7 días</span>
+                  </li>
+                </ul>
               </div>
 
-              {/* Right Column: Destacado de la tienda (4-Product Interactive Spotlight) */}
+              {/* Right Column: Elevated White Spotlight Stage */}
               {activeHeroProduct ? (
-                <div className="lg:col-span-6">
-                  <div className="overflow-hidden rounded-3xl border border-white/12 bg-[var(--surface-obsidian-elevated)] p-4 sm:p-5">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold tracking-wider text-[var(--text-accent-on-dark)] uppercase">
-                        Destacado de la tienda
-                      </span>
-                      <span className="font-mono text-xs text-[var(--text-muted-on-dark)] tabular-nums">
-                        {String(heroIndex + 1).padStart(2, "0")} /{" "}
-                        {String(heroProducts.length).padStart(2, "0")}
-                      </span>
-                    </div>
-
+                <div className="lg:col-span-7">
+                  <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 shadow-[var(--shadow-stage)] sm:p-5">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeHeroProduct.id}
@@ -331,7 +397,7 @@ export function HomeShowcaseClient({
                             : { opacity: 0, y: -6 }
                         }
                         transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                        className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12"
+                        className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12"
                       >
                         <button
                           type="button"
@@ -339,7 +405,7 @@ export function HomeShowcaseClient({
                             openSpotlight(activeHeroProduct, null, false)
                           }
                           aria-label={`Ver detalles de ${activeHeroProduct.name}`}
-                          className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-card)] sm:col-span-6"
+                          className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-[calc(var(--radius-stage)-0.35rem)] border border-[var(--border-subtle)] bg-[var(--surface-tint)] sm:col-span-6"
                         >
                           <Image
                             src={activeHeroProduct.image_url}
@@ -348,8 +414,8 @@ export function HomeShowcaseClient({
                             preload={heroIndex === 0}
                             decoding="async"
                             quality={85}
-                            sizes="(max-width: 640px) 90vw, 280px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            sizes="(max-width: 640px) 90vw, 320px"
+                            className="studio-photo-adapt object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
                           {activeHeroProduct.badge ? (
                             <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-[var(--badge-editorial-bg)] px-2.5 py-1 text-xs font-medium text-[var(--badge-editorial-text)]">
@@ -360,10 +426,17 @@ export function HomeShowcaseClient({
 
                         <div className="flex flex-col justify-between gap-4 sm:col-span-6">
                           <div>
-                            <p className="text-xs font-semibold text-[var(--text-accent-on-dark)]">
-                              {activeHeroProduct.category.name}
-                            </p>
-                            <h2 className="mt-1 font-display text-2xl leading-tight font-bold tracking-tight text-[var(--text-on-dark)]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[var(--text-accent-accessible)]">
+                                {activeHeroProduct.category.name}
+                              </span>
+                              <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                                {String(heroIndex + 1).padStart(2, "0")} /{" "}
+                                {String(heroProducts.length).padStart(2, "0")}
+                              </span>
+                            </div>
+
+                            <h2 className="mt-1.5 font-display text-2xl leading-tight font-bold tracking-tight text-[var(--text-primary)]">
                               <Link
                                 href={`/producto/${activeHeroProduct.slug}`}
                                 className="hover:underline"
@@ -371,7 +444,7 @@ export function HomeShowcaseClient({
                                 {activeHeroProduct.name}
                               </Link>
                             </h2>
-                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary-on-dark)]">
+                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                               {activeHeroProduct.subtitle}
                             </p>
 
@@ -382,7 +455,7 @@ export function HomeShowcaseClient({
                                   activeHeroProduct.compare_at_cents
                                 }
                                 size="lg"
-                                tone="dark"
+                                tone="light"
                               />
                             </div>
                           </div>
@@ -396,9 +469,9 @@ export function HomeShowcaseClient({
                               }
                               className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold transition-colors lg:min-h-11 ${
                                 activeHeroAtLimit
-                                  ? "cursor-not-allowed bg-white/15 text-[var(--text-muted-on-dark)]"
+                                  ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
                                   : heroAddedId === activeHeroProduct.id
-                                    ? "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
+                                    ? "cursor-pointer bg-[var(--color-whatsapp)] text-[var(--color-whatsapp-ink)]"
                                     : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
                               }`}
                             >
@@ -426,7 +499,7 @@ export function HomeShowcaseClient({
                                 onClick={() =>
                                   openSpotlight(activeHeroProduct, null, false)
                                 }
-                                className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 px-3 text-xs font-semibold text-[var(--text-on-dark)] hover:bg-white/10"
+                                className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-page)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] hover:text-[var(--text-accent-accessible)]"
                               >
                                 Vista rápida
                               </button>
@@ -434,7 +507,7 @@ export function HomeShowcaseClient({
                                 <button
                                   type="button"
                                   onClick={openDrawer}
-                                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-[var(--color-cta-primary)]/50 bg-[var(--color-cta-primary)]/15 px-3.5 text-xs font-semibold text-[var(--text-accent-on-dark)] tabular-nums"
+                                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-[var(--color-cta-primary)] bg-[var(--surface-tint)] px-3.5 text-xs font-semibold text-[var(--text-accent-accessible)] tabular-nums"
                                 >
                                   Bolsa ({activeHeroInBag})
                                 </button>
@@ -445,14 +518,16 @@ export function HomeShowcaseClient({
                       </motion.div>
                     </AnimatePresence>
 
-                    {/* 4-Item Thumbnail Switcher */}
+                    {/* Clean 4-Item Product Switcher with crisp short labels */}
                     <div
                       role="tablist"
                       aria-label="Productos destacados de portada"
-                      className="mt-4 grid grid-cols-4 gap-2 border-t border-white/10 pt-3.5"
+                      className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3.5 sm:grid-cols-4"
                     >
                       {heroProducts.map((prod, idx) => {
                         const isSelected = idx === heroIndex;
+                        const shortLabel =
+                          SHORT_HERO_LABELS[prod.id] ?? prod.name;
                         return (
                           <button
                             key={prod.id}
@@ -460,24 +535,29 @@ export function HomeShowcaseClient({
                             role="tab"
                             aria-selected={isSelected}
                             onClick={() => setHeroIndex(idx)}
-                            className={`flex min-h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-xl border p-1.5 text-left transition-colors ${
+                            className={`flex min-h-12 cursor-pointer touch-manipulation items-center gap-2.5 rounded-xl border p-2 text-left transition-colors ${
                               isSelected
-                                ? "border-[var(--color-cta-primary)] bg-[var(--color-cta-primary)]/15"
-                                : "border-white/10 bg-white/[0.03] hover:border-white/25"
+                                ? "border-[var(--color-cta-primary)] bg-[var(--surface-tint)]"
+                                : "border-[var(--border-subtle)] bg-[var(--surface-page)] hover:border-[var(--border-strong)]"
                             }`}
                           >
-                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-card)]">
+                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-elevated)]">
                               <Image
                                 src={prod.image_url}
-                                alt={prod.image_alt}
+                                alt=""
                                 fill
                                 sizes="36px"
                                 className="object-cover"
                               />
                             </div>
-                            <span className="hidden min-w-0 truncate text-xs font-medium text-[var(--text-on-dark)] sm:block">
-                              {prod.name}
-                            </span>
+                            <div className="min-w-0">
+                              <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
+                                {shortLabel}
+                              </span>
+                              <span className="block text-xs font-medium text-[var(--text-accent-accessible)] tabular-nums">
+                                {formatPEN(prod.price_cents)}
+                              </span>
+                            </div>
                           </button>
                         );
                       })}
@@ -489,35 +569,21 @@ export function HomeShowcaseClient({
           </div>
         </section>
 
-        {/* Semantic Trust Strip */}
-        <section
-          aria-label="Pagos, envíos y garantías"
-          data-surface="obsidian"
-          className="border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian-soft)] px-4 py-3.5 text-xs text-[var(--text-secondary-on-dark)] sm:px-8"
-        >
-          <ul className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2">
-            <li>Yape · Plin · Tarjeta · Transferencia</li>
-            <li>Envío Shalom desde S/ 8.00</li>
-            <li>Cambios en 7 días</li>
-            <li>Pedido rápido por WhatsApp</li>
-          </ul>
-        </section>
-
         {/* Category Discovery Cards */}
         <section
           aria-labelledby="home-categories-heading"
-          className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)] py-12 sm:py-16"
+          className="border-y border-[var(--border-subtle)] bg-[var(--surface-page)] py-12 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2
                   id="home-categories-heading"
-                  className="font-display text-3xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl"
+                  className="font-display text-3xl font-bold tracking-[-0.03em] text-balance text-[var(--text-primary)] sm:text-4xl"
                 >
                   Explora por categoría.
                 </h2>
-                <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+                <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
                   Cuatro líneas esenciales pensadas para regalar, usar a diario y
                   equipar tu espacio.
                 </p>
@@ -536,9 +602,9 @@ export function HomeShowcaseClient({
                 <Link
                   key={category.id}
                   href={`/catalogo?categoria=${encodeURIComponent(category.slug)}`}
-                  className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-card)]/65 transition-colors hover:border-[var(--color-cta-primary)]"
+                  className="group flex flex-col rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2.5 shadow-[var(--shadow-card)] transition-all hover:border-[var(--color-cta-primary)] sm:p-3"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--surface-card)]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius-card)-0.3rem)] bg-[var(--surface-tint)]">
                     <Image
                       src={imageUrl}
                       alt={imageAlt}
@@ -549,26 +615,18 @@ export function HomeShowcaseClient({
                       className="studio-photo-adapt object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-2 p-4">
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-display text-base font-bold text-[var(--text-primary)] sm:text-lg">
-                          {category.name}
-                        </h3>
-                        <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
-                          {count}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">
+                  <div className="mt-3 flex flex-1 items-center justify-between gap-2 px-1 pb-1">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-base leading-tight font-bold text-[var(--text-primary)] sm:text-lg">
+                        {category.name}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                        {count} {count === 1 ? "producto" : "productos"} ·{" "}
                         {category.description}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[var(--text-accent-accessible)]">
-                      <span>Explorar</span>
-                      <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-tint)] text-[var(--text-accent-accessible)] transition-colors group-hover:bg-[var(--color-cta-primary)] group-hover:text-[var(--color-cta-primary-ink)]">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>
@@ -577,22 +635,23 @@ export function HomeShowcaseClient({
           </div>
         </section>
 
-        {/* Shoppable Store Grid directly on Homepage */}
+        {/* Shoppable Store Grid on Tinted Canvas */}
         <section
           id="tienda"
           aria-labelledby="home-store-heading"
-          className="scroll-mt-24 border-b border-[var(--border-subtle)] bg-[var(--surface-page)] py-12 sm:py-16"
+          aria-busy={isPending}
+          className="scroll-mt-24 bg-[var(--surface-tint)] py-12 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2
                   id="home-store-heading"
-                  className="font-display text-3xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl"
+                  className="font-display text-3xl font-bold tracking-[-0.03em] text-balance text-[var(--text-primary)] sm:text-4xl"
                 >
                   Nuestros productos.
                 </h2>
-                <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+                <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
                   Compra directo con envío automático Shalom o abre la vista
                   rápida para revisar variantes y medidas.
                 </p>
@@ -606,8 +665,8 @@ export function HomeShowcaseClient({
               </Link>
             </div>
 
-            {/* Category Filter Pills + Sort */}
-            <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            {/* Category Pills + Quick Filter Search + Sort */}
+            <div className="mb-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div
                 role="group"
                 aria-label="Filtrar productos en tienda"
@@ -616,11 +675,11 @@ export function HomeShowcaseClient({
                 <button
                   type="button"
                   aria-pressed={activeCategory === "all"}
-                  onClick={() => setActiveCategory("all")}
+                  onClick={() => handleSelectCategory("all")}
                   className={`min-h-11 shrink-0 cursor-pointer touch-manipulation rounded-full px-4 text-xs font-semibold transition-colors ${
                     activeCategory === "all"
-                      ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
-                      : "border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                      ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                      : "border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--color-cta-primary)]"
                   }`}
                 >
                   Todos ({countsBySlug.all ?? 0})
@@ -632,11 +691,11 @@ export function HomeShowcaseClient({
                       key={cat.id}
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setActiveCategory(cat.slug)}
+                      onClick={() => handleSelectCategory(cat.slug)}
                       className={`min-h-11 shrink-0 cursor-pointer touch-manipulation rounded-full px-4 text-xs font-semibold transition-colors ${
                         isActive
-                          ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
-                          : "border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                          ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                          : "border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--color-cta-primary)]"
                       }`}
                     >
                       {cat.name} ({countsBySlug[cat.slug] ?? 0})
@@ -645,49 +704,112 @@ export function HomeShowcaseClient({
                 })}
               </div>
 
-              <label
-                htmlFor="home-store-sort"
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 px-4 text-xs font-medium text-[var(--text-primary)] md:self-auto"
-              >
-                <ArrowUpDown
-                  className="h-3.5 w-3.5 text-[var(--text-secondary)]"
-                  aria-hidden="true"
-                />
-                <span className="sr-only">Ordenar productos</span>
-                <select
-                  id="home-store-sort"
-                  name="home_store_sort"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="cursor-pointer bg-transparent text-xs font-semibold text-[var(--text-primary)] focus:outline-none"
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 focus-within:border-[var(--color-cta-primary)] sm:w-56 sm:flex-none">
+                  <Search
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={storeSearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      startTransition(() => setStoreSearch(val));
+                    }}
+                    data-hotkey-ignore="true"
+                    placeholder="Filtrar por nombre..."
+                    aria-label="Filtrar productos por texto"
+                    className="search-input-clean min-h-11 w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-xs"
+                  />
+                  {storeSearch ? (
+                    <button
+                      type="button"
+                      onClick={() => startTransition(() => setStoreSearch(""))}
+                      aria-label="Limpiar filtro"
+                      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+
+                <label
+                  htmlFor="home-store-sort"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--text-primary)]"
                 >
-                  <option value="featured">Destacados</option>
-                  <option value="price-asc">Menor precio</option>
-                  <option value="price-desc">Mayor precio</option>
-                </select>
-              </label>
+                  <ArrowUpDown
+                    className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only">Ordenar productos</span>
+                  <select
+                    id="home-store-sort"
+                    name="home_store_sort"
+                    value={sortBy}
+                    onChange={(e) =>
+                      handleChangeSort(e.target.value as SortOption)
+                    }
+                    className="cursor-pointer bg-transparent text-xs font-semibold text-[var(--text-primary)] focus:outline-none"
+                  >
+                    <option value="featured">Destacados</option>
+                    <option value="price-asc">Menor precio</option>
+                    <option value="price-desc">Mayor precio</option>
+                  </select>
+                </label>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {visibleGridProducts.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  disableLayoutAnimation
-                  onInspect={openSpotlight}
-                />
-              ))}
-            </div>
+            {visibleGridProducts.length === 0 ? (
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-8 text-center shadow-[var(--shadow-card)] sm:p-10">
+                <p className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                  No encontramos productos para esa búsqueda.
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-secondary)]">
+                  Restablece el filtro para ver los {allProducts.length}{" "}
+                  productos disponibles en stock.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    startTransition(() => {
+                      setActiveCategory("all");
+                      setStoreSearch("");
+                      setSortBy("featured");
+                    })
+                  }
+                  className="mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-6 text-xs font-semibold text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
+                >
+                  Ver todos los productos
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 gap-5 transition-opacity duration-200 sm:grid-cols-2 lg:grid-cols-4 ${
+                  isPending ? "opacity-70" : "opacity-100"
+                }`}
+              >
+                {visibleGridProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={idx}
+                    disableLayoutAnimation
+                    onInspect={openSpotlight}
+                  />
+                ))}
+              </div>
+            )}
 
             {activeCategory === "all" &&
+            !storeSearch.trim() &&
             !showAllProducts &&
             filteredGridProducts.length > 8 ? (
               <div className="mt-10 flex justify-center">
                 <button
                   type="button"
                   onClick={() => setShowAllProducts(true)}
-                  className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-6 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)] lg:min-h-11"
+                  className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-7 text-xs font-semibold text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--color-cta-primary)] hover:text-[var(--text-accent-accessible)] lg:min-h-11"
                 >
                   <span>
                     Ver todos los productos ({filteredGridProducts.length})
@@ -698,23 +820,23 @@ export function HomeShowcaseClient({
           </div>
         </section>
 
-        {/* E-commerce Combos (−10% Automatic Bundle Discount) */}
+        {/* E-commerce Combos (−10% Automatic Bundle Discount) on Warm Solar Surface */}
         {comboCards.length > 0 ? (
           <section
             id="combos"
             aria-labelledby="home-combos-heading"
-            className="scroll-mt-24 bg-[var(--surface-page)] py-12 sm:py-16"
+            className="scroll-mt-24 border-y border-[var(--border-subtle)] bg-[var(--surface-warm)] py-12 sm:py-16"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-8">
               <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2
                     id="home-combos-heading"
-                    className="font-display text-3xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl"
+                    className="font-display text-3xl font-bold tracking-[-0.03em] text-balance text-[var(--text-primary)] sm:text-4xl"
                   >
                     Combos con 10% de ahorro.
                   </h2>
-                  <p className="mt-1.5 max-w-lg text-sm text-[var(--text-secondary)]">
+                  <p className="mt-1.5 max-w-lg text-sm text-[var(--text-secondary)] sm:text-base">
                     Arma combinaciones listas para regalar o usar. El descuento
                     se aplica automáticamente al reunir las 3 piezas en tu bolsa.
                   </p>
@@ -733,7 +855,7 @@ export function HomeShowcaseClient({
                   ({ combo, products, rawTotalCents, finalTotalCents }) => (
                     <article
                       key={combo.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/70 p-5"
+                      className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-card)]"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3">
@@ -745,7 +867,7 @@ export function HomeShowcaseClient({
                               {combo.subcopy}
                             </p>
                           </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-cta-primary)] px-2.5 py-1 text-xs font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--badge-discount-bg)] px-2.5 py-1 text-xs font-bold text-[var(--badge-discount-text)] tabular-nums">
                             <Sparkles className="h-3 w-3" aria-hidden="true" />
                             <span>−{combo.bundle_discount_percent}%</span>
                           </span>
@@ -759,7 +881,7 @@ export function HomeShowcaseClient({
                                 onClick={() => openSpotlight(item, null, false)}
                                 className="flex w-full cursor-pointer items-center gap-3 py-2.5 text-left transition-opacity hover:opacity-80"
                               >
-                                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-page)]">
+                                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-tint)]">
                                   <Image
                                     src={item.image_url}
                                     alt={item.image_alt}
@@ -814,7 +936,7 @@ export function HomeShowcaseClient({
                         <button
                           type="button"
                           onClick={() => handleAddCombo(combo.id, products)}
-                          className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
+                          className="inline-flex min-h-12 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
@@ -830,7 +952,48 @@ export function HomeShowcaseClient({
           </section>
         ) : null}
 
-        {/* Monolith Closing Dispatch & Transparent Courier Tariffs */}
+        {/* 3-Step Purchase Confidence Section */}
+        <section
+          aria-labelledby="home-steps-heading"
+          className="bg-[var(--surface-page)] py-12 sm:py-16"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2
+                id="home-steps-heading"
+                className="font-display text-3xl font-bold tracking-[-0.03em] text-balance text-[var(--text-primary)] sm:text-4xl"
+              >
+                Compra fácil y segura en 3 pasos.
+              </h2>
+              <p className="mt-2 text-sm text-pretty text-[var(--text-secondary)] sm:text-base">
+                Sin procesos complicados ni costos ocultos al momento de enviar.
+              </p>
+            </div>
+
+            <div className="mt-8 grid gap-5 md:grid-cols-3 md:gap-6">
+              {PURCHASE_STEPS.map((item) => (
+                <article
+                  key={item.step}
+                  className="flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-card)]"
+                >
+                  <div>
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-tint)] font-display text-base font-bold text-[var(--text-accent-accessible)] tabular-nums">
+                      {item.step}
+                    </span>
+                    <h3 className="mt-4 font-display text-lg font-bold text-balance text-[var(--text-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-pretty text-[var(--text-secondary)]">
+                      {item.description}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Deep Pacific Navy Closing Dispatch & Transparent Courier Tariffs */}
         <section
           id="envios"
           data-surface="obsidian"
@@ -850,20 +1013,21 @@ export function HomeShowcaseClient({
                   href="https://wa.me/51936081881"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-transform duration-150 hover:scale-[1.02] lg:min-h-11"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-whatsapp)] px-5 py-3 text-sm font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)] lg:min-h-11"
                 >
-                  Consultar por WhatsApp
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Consultar por WhatsApp</span>
                 </a>
                 <Link
                   href="/cambios-y-devoluciones"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/10 lg:min-h-11"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-medium text-[var(--text-on-dark)] transition-colors hover:bg-white/10 lg:min-h-11"
                 >
                   Política de cambios
                 </Link>
               </div>
             </div>
 
-            <dl className="divide-y divide-white/12 border-y border-white/12 lg:col-span-6">
+            <dl className="divide-y divide-white/15 border-y border-white/15 lg:col-span-6">
               <div className="flex flex-col gap-1 py-4 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:justify-between min-[380px]:gap-6">
                 <dt className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
                   Modalidad de entrega

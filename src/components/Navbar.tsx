@@ -1,10 +1,11 @@
 "use client";
 
-import { Menu, Moon, Search, ShoppingBag, Sun } from "lucide-react";
+import { Menu, MessageCircle, Moon, Search, ShoppingBag, Sun } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { useCart } from "@/context/cart-context";
 import { useTheme } from "@/context/theme-context";
@@ -173,7 +174,7 @@ export function Navbar({
     },
   ];
 
-  const defaultTone: "dark" | "light" = "dark";
+  const defaultTone: "dark" | "light" = pathname === "/" ? "light" : "dark";
   const isScrolled = scrollState?.scrolled ?? false;
   const activeTone = scrollState?.tone ?? defaultTone;
   const isLight = activeTone === "light";
@@ -192,12 +193,12 @@ export function Navbar({
         <div
           className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border px-2 py-1.5 transition-[background-color,border-color,box-shadow] duration-200 sm:px-3 ${surfaceClass} ${
             isScrolled
-              ? "shadow-[0_18px_44px_rgba(0,0,0,0.24)]"
-              : "shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+              ? "shadow-[0_18px_44px_rgba(14,31,64,0.22)]"
+              : "shadow-[0_12px_32px_rgba(14,31,64,0.12)]"
           }`}
         >
           {/* Left Cluster: Mobile Menu + Brand + Desktop Nav */}
-          <div className="flex min-w-0 items-center gap-1 sm:gap-3 md:gap-6">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3 md:gap-5">
             <button
               type="button"
               onClick={openMenu}
@@ -210,28 +211,27 @@ export function Navbar({
 
             <Link
               href="/"
-              className="truncate px-1 font-display text-sm font-bold tracking-tight transition-opacity hover:opacity-85 sm:px-2 sm:text-lg"
+              className="inline-flex min-w-0 items-center gap-2 rounded-full px-1 py-0.5 font-display text-sm font-bold tracking-tight transition-opacity hover:opacity-85 sm:px-1.5 sm:text-lg"
             >
-              Danilore Store
+              <BrandLogo size={32} />
+              <span className="truncate">Danilore Store</span>
             </Link>
 
             <nav
               aria-label="Navegación principal"
-              className="hidden items-center gap-5 pl-2 text-sm md:flex"
+              className="hidden items-center gap-1 pl-1 text-sm md:flex"
             >
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={item.active ? "page" : undefined}
-                  className={`transition-colors duration-200 ${
+                  className={`inline-flex min-h-10 items-center rounded-full px-3.5 font-medium whitespace-nowrap transition-colors duration-200 ${
                     item.active
-                      ? isLight
-                        ? "font-semibold text-[var(--text-accent-accessible)]"
-                        : "font-semibold text-[var(--text-accent-on-dark)]"
+                      ? "bg-[var(--color-cta-primary)] font-semibold text-[var(--color-cta-primary-ink)]"
                       : isLight
-                        ? "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        : "text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                        ? "text-[var(--text-secondary)] hover:bg-[var(--surface-tint)] hover:text-[var(--text-primary)]"
+                        : "text-[var(--text-muted-on-dark)] hover:bg-white/10 hover:text-[var(--text-on-dark)]"
                   }`}
                 >
                   {item.label}
@@ -240,7 +240,7 @@ export function Navbar({
             </nav>
           </div>
 
-          {/* Right Cluster: Search + Theme Toggle (sm+) + Bag */}
+          {/* Right Cluster: Search + Theme Toggle (sm+) + WhatsApp (md+) + Bag */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ShortcutTooltip label="Buscar productos" shortcut="/">
               <motion.button
@@ -252,12 +252,12 @@ export function Navbar({
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                 className={`inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors lg:h-11 lg:w-auto lg:gap-2 lg:border lg:px-4 ${
                   isLight
-                    ? "hover:bg-current/10 lg:border-[var(--border-subtle)] lg:bg-current/[0.04]"
+                    ? "hover:bg-[var(--surface-tint)] lg:border-[var(--border-subtle)] lg:bg-[var(--surface-tint)]/70"
                     : "hover:bg-white/10 lg:border-white/15 lg:bg-white/[0.05]"
                 }`}
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden text-xs font-medium opacity-80 lg:inline">
+                <span className="hidden text-xs font-medium opacity-85 lg:inline">
                   Buscar...
                 </span>
               </motion.button>
@@ -283,7 +283,7 @@ export function Navbar({
                 whileTap={{ scale: 0.94 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                 className={`hidden h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-colors sm:inline-flex ${
-                  isLight ? "hover:bg-current/10" : "hover:bg-white/10"
+                  isLight ? "hover:bg-[var(--surface-tint)]" : "hover:bg-white/10"
                 }`}
               >
                 {theme === "dark" ? (
@@ -294,6 +294,22 @@ export function Navbar({
               </motion.button>
             </ShortcutTooltip>
 
+            <ShortcutTooltip label="Consultar por WhatsApp">
+              <a
+                href="https://wa.me/51936081881"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Consultar por WhatsApp"
+                className={`hidden h-11 w-11 items-center justify-center rounded-full transition-colors md:inline-flex ${
+                  isLight
+                    ? "text-[var(--text-whatsapp-accessible)] hover:bg-[var(--surface-tint)]"
+                    : "text-[var(--text-on-dark)] hover:bg-white/10"
+                }`}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </ShortcutTooltip>
+
             <ShortcutTooltip label="Abrir bolsa" shortcut="B">
               <motion.button
                 type="button"
@@ -301,15 +317,11 @@ export function Navbar({
                 aria-label={`Abrir bolsa de compras (${countLabel})`}
                 whileTap={{ scale: 0.96 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                className={`inline-flex h-12 min-w-12 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-transform duration-200 hover:scale-[1.02] sm:gap-2 sm:px-4 sm:text-sm lg:h-11 ${
-                  isLight
-                    ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
-                    : "bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
-                }`}
+                className="inline-flex h-12 min-w-12 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[var(--color-cta-primary)] px-2.5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors duration-200 hover:bg-[var(--color-cta-primary-hover)] sm:gap-2 sm:px-4 sm:text-sm lg:h-11"
               >
                 <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Bolsa</span>
-                <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-1.5 text-xs font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
+                <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--text-accent-on-dark)] px-1.5 text-xs font-bold text-[var(--surface-obsidian)] tabular-nums">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={totalCount}

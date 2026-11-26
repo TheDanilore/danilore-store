@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { LazyCartDrawer } from "@/components/LazyCartDrawer";
 import { MotionProvider } from "@/components/MotionProvider";
+import { StickyOrderBar } from "@/components/StickyOrderBar";
 import { CartProvider } from "@/context/cart-context";
 import { CatalogProvider } from "@/context/catalog-context";
 import { ThemeProvider } from "@/context/theme-context";
@@ -49,8 +50,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f1ed" },
-    { media: "(prefers-color-scheme: dark)", color: "#111113" },
+    { media: "(prefers-color-scheme: light)", color: "#ebf2ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1221" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -85,6 +86,7 @@ export default async function RootLayout({
             <CatalogProvider categories={categories} products={catalogProducts}>
               <CartProvider heroLooks={heroLooks}>
                 {children}
+                <StickyOrderBar />
                 <LazyCartDrawer />
               </CartProvider>
             </CatalogProvider>

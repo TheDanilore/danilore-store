@@ -1,111 +1,54 @@
 ---
-name: Danilore Store — Estudio Monolito
-description: Concept store editorial con ciclorama claro, vitrina oscura interactiva y movimiento acelerado por GPU.
+name: Danilore Store — Cobalto Pacífico & Ámbar Solar
+description: Tienda online en Perú con identidad luminosa en bruma azul, tarjetas elevadas blancas, acento cobalto vibrante, ámbar solar para ofertas y cierre en marino profundo.
 colors:
-  cyclorama: "#f3f1ed"
-  limestone: "#e9e6df"
-  obsidian: "#111113"
-  ink: "#141413"
-  ink-muted: "#5c5852"
-  amber-studio: "#c87a4b"
-  amber-soft: "#e3a77d"
-  amber-text: "#9a552c"
-  shelf-ledge: "#d8d3c9"
-  scrollbar: "#b5afa4"
-  scrollbar-hover: "#7c756b"
+  page: "#f7f9fc"
+  tint: "#ebf2ff"
+  warm: "#fff7ed"
+  card: "#eef3fa"
+  elevated: "#ffffff"
+  navy-deep: "#0e1f40"
+  ink: "#0f1b33"
+  ink-muted: "#475569"
+  cobalt-primary: "#1b4fd8"
+  cobalt-hover: "#153eb0"
+  amber-offer-bg: "#fef3c7"
+  amber-offer-ink: "#92400e"
+  amber-on-dark: "#fbbf24"
+  whatsapp: "#0f7a3f"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "4.5rem"
+    fontSize: "3.5rem"
     fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "-0.04em"
-  display-mobile:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "-0.04em"
-  body-lead:
-    fontFamily: "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: "0em"
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
   body:
     fontFamily: "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0em"
-  badge:
-    fontFamily: "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "12px"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "0.02em"
 rounded:
   md: "16px"
   lg: "24px"
   pill: "9999px"
-spacing:
-  sm: "12px"
-  md: "20px"
-  lg: "48px"
-components:
-  button-primary:
-    backgroundColor: "{colors.amber-studio}"
-    textColor: "{colors.obsidian}"
-    rounded: "{rounded.pill}"
-    padding: "14px 24px"
-  pill-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.cyclorama}"
-    rounded: "{rounded.pill}"
-    padding: "8px 16px"
 ---
 
 ## Overview
 
-**Estudio Monolito** combina un escenario focal en obsidiana (`#111113`) para el lookbook interactivo con pines numerados y un archivo de catálogo luminoso en piedra caliza (`#f3f1ed` / `#e9e6df`). Todas las transiciones animan exclusivamente `transform` y `opacity`, y desactivan efectos de hover o desenfoque en pantallas táctiles.
+**Danilore Store** es una tienda online curada de joyería en acero 316L, regalos para pareja, peluches, juegos y tecnología con envío Shalom a todo el Perú. La interfaz alterna superficies luminosas (`#ebf2ff` bruma azul, `#f7f9fc` porcelana y `#fff7ed` crema solar cálida) con tarjetas blancas elevadas y un cierre en marino profundo (`#0e1f40`), reservando el azul cobalto (`#1b4fd8`) para la acción principal, el ámbar solar (`#fef3c7` / `#fbbf24`) para descuentos y combos, y el verde semántico (`#0f7a3f`) para WhatsApp y confirmación de compra.
 
-## Colors
+## Brand Identity (D-Spark)
 
-- **Cyclorama (`#f3f1ed`)**: Fondo principal de catálogo, barra de categorías, drawer de bolsa y modal focal.
-- **Limestone (`#e9e6df`)**: Tarimas de producto, fichas de vitrina y controles secundarios.
-- **Obsidian (`#111113`)**: Escenario del Hero principal y fondos de alto contraste.
-- **Ink (`#141413`)** / **Ink Muted (`#5c5852`)**: Tipografía primaria y metadatos secundarios.
-- **Amber Studio (`#c87a4b`)** / **Amber Soft (`#e3a77d`)**: Acción principal del hero, foco activo de pines y acentos de selección.
+- **Logo (`src/components/BrandLogo.tsx`, `src/app/icon.svg`, `src/app/apple-icon.tsx`)**: Squircle cobalto (`#1b4fd8`) con monograma geométrico `D`, asa sutil de tienda y destello solar de 4 puntas en ámbar (`#fbbf24`).
 
-## Typography
+## Layout & Ergonomics
 
-- **Display (`Bricolage Grotesque`)**: Titulares principales (`h1` hasta `4.5rem`, tracking `-0.04em`), títulos de sección y nombres de pieza.
-- **Body (`Instrument Sans`)**: Descripciones, controles, etiquetas de variantes y precios con `font-variant-numeric: tabular-nums`.
-
-## Layout
-
-- **Navbar flotante**: Píldora oscura fija arriba a la izquierda + píldora clara de `Bolsa` con contador animado a la derecha.
-- **Hero Stage**: Grilla asimétrica de 12 columnas (5 columnas editoriales + 7 columnas de escenario 4:3 con pines numerados `(1)(2)(3)` y selector de look `01`/`02`).
-- **Catálogo**: Barra de categorías con `layoutId` compartido seguida de retícula modular de 1 / 2 / 4 columnas.
-
-## Elevation & Depth
-
-La profundidad se construye por contraste tonal (`#111113` vs `#f3f1ed` vs `#e9e6df`) y sombras suaves desplazadas en píldoras flotantes y modales, sin halos ni sombras duras.
-
-## Shapes
-
-Tarimas de producto con radio `16px` (`rounded-2xl`), escenario principal `24px` (`rounded-3xl`), botones primarios en píldora (`9999px`), filtros y selectores de variante en chips suaves (`8px–12px`) y etiquetas de estado en `6px` (`rounded-md`).
-
-## Components
-
-- `Navbar` (`src/components/Navbar.tsx`)
-- `HeroStage` (`src/components/HeroStage.tsx`)
-- `CategoryBar` (`src/components/CategoryBar.tsx`)
-- `ProductCard` (`src/components/ProductCard.tsx`)
-- `ProductSpotlightModal` (`src/components/ProductSpotlightModal.tsx`)
-- `CartDrawer` (`src/components/CartDrawer.tsx`)
+- **Navbar flotante (`src/components/Navbar.tsx`)**: Píldora luminosa con isotipo `BrandLogo`, 4 rutas (`Inicio`, `Catálogo`, `Ofertas`, `Vitrina`), buscador (`/`), tema (`T`), acceso rápido a WhatsApp y botón `Bolsa` (`B`) con contador tabular.
+- **Portada (`src/components/HomeShowcaseClient.tsx`)**: Hero luminoso 5/7 con vitrina destacada de 4 productos, categorías elevadas, grilla filtrable con `useTransition`, combos en banda cálida (`−10%`), guía en 3 pasos y bloque de envíos Shalom.
+- **Thumb-Zone Móvil (`src/components/StickyOrderBar.tsx` + `src/components/ui/AdaptiveSheet.tsx`)**: Barra fija inferior en móvil (`md:hidden`) con subtotal, estado de envío Shalom (`S/ 8.00` XXS) y botón `Ver bolsa`, más hojas inferiores arrastrables en móvil que mutan a drawer/modal en tablet/desktop.
 
 ## Do's and Don'ts
 
-- **Sí:** Animar solo `transform` y `opacity`, respetar `prefers-reduced-motion` y condicionar efectos hover a `(hover: hover) and (pointer: fine)`.
-- **No:** Agregar eyebrow kickers sobre titulares, animar `width`/`height`/`blur`, ni usar textos en gradiente o emojis como iconos.
+- **Sí:** Usar tokens CSS semánticos (`var(--surface-tint)`, `var(--color-cta-primary)`, `var(--badge-discount-bg)`), cifras `tabular-nums`, atajos silenciosos vía `useHotkeys` + `ShortcutTooltip` y contraste WCAG AA.
+- **No:** Agregar eyebrow kickers sobre titulares, usar texto en gradiente, ni quemar colores hex/RGB inline en componentes TSX.

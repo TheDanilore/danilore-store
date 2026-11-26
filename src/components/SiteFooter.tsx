@@ -1,18 +1,20 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function SiteFooter() {
   return (
     <footer
       data-surface="obsidian"
-      className="safe-bottom-pad border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] pt-10 pb-10 text-xs text-[var(--text-muted-on-dark)]"
+      className="safe-bottom-pad border-t border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] pt-10 pb-24 text-xs text-[var(--text-muted-on-dark)] md:pb-10"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center font-display text-sm font-semibold text-[var(--text-on-dark)] hover:opacity-80"
+            className="inline-flex min-h-11 items-center gap-2.5 font-display text-sm font-semibold text-[var(--text-on-dark)] hover:opacity-85"
           >
-            Danilore Store · Perú
+            <BrandLogo size={30} />
+            <span>Danilore Store · Perú</span>
           </Link>
           <p className="text-[var(--text-muted-on-dark)]">
             Joyería · Regalos · Juegos · Tech · S/ PEN

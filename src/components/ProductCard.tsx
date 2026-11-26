@@ -130,7 +130,7 @@ export function ProductCard({
         delay: Math.min(index * 0.035, 0.18),
         ease: EASE_OUT_EXPO,
       }}
-      className="group flex h-full flex-col"
+      className="group flex h-full flex-col rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-cta-primary)]/45"
     >
       {/* Image frame + clickable En bolsa sibling (never nested buttons) */}
       <div className="relative">
@@ -145,7 +145,7 @@ export function ProductCard({
               prefersReducedMotion ? undefined : `card-frame-${product.id}`
             }
             transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
-            className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+            className="relative aspect-square overflow-hidden rounded-[calc(var(--radius-card)-0.25rem)] border border-[var(--border-subtle)] bg-[var(--surface-tint)]"
           >
             <Image
               src={primarySrc}
@@ -309,7 +309,7 @@ export function ProductCard({
               <button
                 type="button"
                 onClick={openDrawer}
-                className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[var(--color-cta-primary)] px-4 text-xs font-semibold text-[var(--color-cta-primary-ink)] lg:min-h-11"
+                className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[var(--color-whatsapp)] px-4 text-xs font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)] lg:min-h-11"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ver bolsa</span>
@@ -317,7 +317,7 @@ export function ProductCard({
               <button
                 type="button"
                 onClick={handleUndoLastAdd}
-                className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-strong)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-current/5 lg:min-h-11"
+                className="inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-strong)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-tint)] lg:min-h-11"
               >
                 Deshacer
               </button>
@@ -341,7 +341,7 @@ export function ProductCard({
                 className={`inline-flex min-h-12 w-full touch-manipulation items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 lg:min-h-11 ${
                   isOutOfStock || isAtStockLimit
                     ? "cursor-not-allowed border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 text-[var(--text-secondary)]"
-                    : "cursor-pointer bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)] hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)]"
+                    : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
                 }`}
               >
                 {isAtStockLimit ? (
