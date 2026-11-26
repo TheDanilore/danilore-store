@@ -41,6 +41,23 @@ export interface CatalogInitialFilters {
   orden?: string;
   stock?: string;
   oferta?: string;
+  precio?: string;
+}
+
+type PriceRange = "all" | "under-35" | "35-60" | "over-60";
+
+const PRICE_RANGE_OPTIONS: readonly { id: PriceRange; label: string }[] = [
+  { id: "all", label: "Todos" },
+  { id: "under-35", label: "Menos de S/ 35" },
+  { id: "35-60", label: "S/ 35 – S/ 60" },
+  { id: "over-60", label: "Más de S/ 60" },
+];
+
+function matchesPriceRange(priceCents: number, range: PriceRange): boolean {
+  if (range === "under-35") return priceCents < 3500;
+  if (range === "35-60") return priceCents >= 3500 && priceCents <= 6000;
+  if (range === "over-60") return priceCents > 6000;
+  return true;
 }
 
 interface CatalogClientProps {
@@ -50,6 +67,7 @@ interface CatalogClientProps {
 }
 
 const VALID_SORTS: SortOption[] = ["featured", "price-asc", "price-desc"];
+const VALID_PRICE_RANGES: PriceRange[] = ["all", "under-35", "35-60", "over-60"];
 
 export function CatalogClient({
   categories,
@@ -69,6 +87,11 @@ export function CatalogClient({
       ? (raw as SortOption)
       : "featured";
 
+  const resolvePriceRange = (raw?: string): PriceRange =>
+    raw && VALID_PRICE_RANGES.includes(raw as PriceRange)
+      ? (raw as PriceRange)
+      : "all";
+
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(() =>
     resolveCategory(initialFilters?.categoria)
   );
@@ -81,6 +104,9 @@ export function CatalogClient({
   );
   const [onlyDiscounted, setOnlyDiscounted] = useState(
     () => initialFilters?.oferta === "1"
+  );
+  const [priceRange, setPriceRange] = useState<PriceRange>(() =>
+    resolvePriceRange(initialFilters?.precio)
   );
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
@@ -116,6 +142,7 @@ export function CatalogClient({
     if (sortBy !== "featured") params.set("orden", sortBy);
     if (onlyInStock) params.set("stock", "1");
     if (onlyDiscounted) params.set("oferta", "1");
+    if (priceRange !== "all") params.set("precio", priceRange);
 
     const nextSearch = params.toString();
     const nextUrl = `${window.location.pathname}${
@@ -125,7 +152,7 @@ export function CatalogClient({
     if (nextUrl !== currentUrl) {
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [activeCategory, searchQuery, sortBy, onlyInStock, onlyDiscounted]);
+  }, [activeCategory, searchQuery, sortBy, onlyInStock, onlyDiscounted, priceRange]);
 
   const countsBySlug = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -137,6 +164,7 @@ export function CatalogClient({
       ) {
         return false;
       }
+      if (!matchesPriceRange(p.price_cents, priceRange)) return false;
       if (!normalizedQuery) return true;
       return (
         p.name.toLowerCase().includes(normalizedQuery) ||
@@ -152,7 +180,14 @@ export function CatalogClient({
       counts[p.category.slug] = (counts[p.category.slug] ?? 0) + 1;
     }
     return counts as Record<CategoryFilter, number>;
-  }, [categories, products, searchQuery, onlyInStock, onlyDiscounted]);
+  }, [
+    categories,
+    products,
+    searchQuery,
+    onlyInStock,
+    onlyDiscounted,
+    priceRange,
+  ]);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -168,6 +203,9 @@ export function CatalogClient({
         onlyDiscounted &&
         !(p.compare_at_cents && p.compare_at_cents > p.price_cents)
       ) {
+        return false;
+      }
+      if (!matchesPriceRange(p.price_cents, priceRange)) {
         return false;
       }
       if (!normalizedQuery) return true;
@@ -194,6 +232,7 @@ export function CatalogClient({
     searchQuery,
     onlyInStock,
     onlyDiscounted,
+    priceRange,
   ]);
 
   const activeCategoryName = useMemo(() => {
@@ -208,6 +247,7 @@ export function CatalogClient({
     (activeCategory !== "all" ? 1 : 0) +
     (onlyInStock ? 1 : 0) +
     (onlyDiscounted ? 1 : 0) +
+    (priceRange !== "all" ? 1 : 0) +
     (sortBy !== "featured" ? 1 : 0);
 
   const handleSelectCategory = (cat: CategoryFilter) => {
@@ -222,6 +262,7 @@ export function CatalogClient({
       setSortBy("featured");
       setOnlyInStock(false);
       setOnlyDiscounted(false);
+      setPriceRange("all");
       setSearchQuery("");
     });
   };
@@ -239,35 +280,32 @@ export function CatalogClient({
       <Navbar searchQuery={searchQuery} onChangeSearch={setSearchQuery} />
 
       <main>
-        {/* Focused Obsidian Catalog Header (compact so product row 1 shines above the fold at 100%) */}
-        <section
-          data-surface="obsidian"
-          className="bg-[var(--surface-obsidian)] pt-22 pb-6 text-[var(--text-on-dark)] sm:pb-8 md:pt-24 lg:pb-8"
-        >
+        {/* Light-first Catalog Header */}
+        <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-tint)] pt-22 pb-6 text-[var(--text-primary)] sm:pb-8 md:pt-24 lg:pb-8">
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <nav
               aria-label="Ruta de navegación"
-              className="mb-2.5 flex items-center gap-2 text-xs text-[var(--text-muted-on-dark)]"
+              className="mb-2.5 flex items-center gap-2 text-xs text-[var(--text-muted)]"
             >
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center gap-1.5 text-[var(--text-on-dark)] hover:opacity-80"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[var(--text-primary)] hover:text-[var(--text-accent)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Inicio</span>
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[var(--text-accent-on-dark)]">
+              <span className="font-medium text-[var(--text-accent)]">
                 {activeCategoryName}
               </span>
             </nav>
 
             <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
               <div>
-                <h1 className="font-display text-3xl leading-[0.96] font-bold tracking-[-0.04em] text-[var(--text-on-dark)] sm:text-5xl">
+                <h1 className="font-display text-3xl leading-[0.96] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl">
                   {activeCategoryName}.
                 </h1>
-                <p className="mt-2.5 max-w-xl text-sm text-[var(--text-secondary-on-dark)]">
+                <p className="mt-2.5 max-w-xl text-sm text-[var(--text-secondary)]">
                   Joyería en acero, regalos para pareja, juegos y tecnología en
                   stock real con envío Shalom a todo el Perú.
                 </p>
@@ -275,9 +313,9 @@ export function CatalogClient({
 
               {/* Inline Catalog Search Filter */}
               <div className="w-full md:max-w-xs">
-                <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-on-dark)] bg-white/[0.06] px-4 focus-within:ring-2 focus-within:ring-[var(--color-cta-primary)]">
+                <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 focus-within:ring-2 focus-within:ring-[var(--color-cta-primary)]">
                   <Search
-                    className="h-4 w-4 shrink-0 text-[var(--text-muted-on-dark)]"
+                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
                     aria-hidden="true"
                   />
                   <input
@@ -286,14 +324,14 @@ export function CatalogClient({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar en catálogo..."
                     aria-label="Buscar productos en catálogo"
-                    className="search-input-clean min-h-12 w-full bg-transparent text-base text-[var(--text-on-dark)] placeholder:text-[var(--text-muted-on-dark)] sm:text-sm lg:min-h-11"
+                    className="search-input-clean min-h-12 w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:text-sm lg:min-h-11"
                   />
                   {searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Limpiar filtro de texto"
-                      className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                      className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -317,8 +355,8 @@ export function CatalogClient({
                 onClick={() => handleSelectCategory("all")}
                 className={`min-h-12 shrink-0 cursor-pointer touch-manipulation rounded-xl px-4 text-xs font-semibold transition-colors ${
                   activeCategory === "all"
-                    ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
-                    : "border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 text-[var(--text-primary)]"
+                    ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)]"
                 }`}
               >
                 Todos ({countsBySlug.all ?? 0})
@@ -333,8 +371,8 @@ export function CatalogClient({
                     onClick={() => handleSelectCategory(cat.slug)}
                     className={`min-h-12 shrink-0 cursor-pointer touch-manipulation rounded-xl px-4 text-xs font-semibold transition-colors ${
                       isActive
-                        ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
-                        : "border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 text-[var(--text-primary)]"
+                        ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                        : "border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)]"
                     }`}
                   >
                     {cat.name} ({countsBySlug[cat.slug] ?? 0})
@@ -386,6 +424,7 @@ export function CatalogClient({
               countsBySlug={countsBySlug}
               onlyInStock={onlyInStock}
               onlyDiscounted={onlyDiscounted}
+              priceRange={priceRange}
               sortBy={sortBy}
               activeFiltersCount={activeFiltersCount}
               onSelectCategory={handleSelectCategory}
@@ -394,6 +433,9 @@ export function CatalogClient({
               }
               onToggleDiscounted={() =>
                 startTransition(() => setOnlyDiscounted((v) => !v))
+              }
+              onSelectPriceRange={(range) =>
+                startTransition(() => setPriceRange(range))
               }
               onChangeSort={(s) => startTransition(() => setSortBy(s))}
               onReset={handleResetFilters}
@@ -416,7 +458,7 @@ export function CatalogClient({
 
               <label
                 htmlFor="desktop-catalog-sort"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)]/75 px-4 text-xs font-medium text-[var(--text-primary)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[var(--color-cta-primary)]"
               >
                 <ArrowUpDown
                   className="h-3.5 w-3.5 text-[var(--text-secondary)]"
@@ -533,6 +575,7 @@ export function CatalogClient({
               countsBySlug={countsBySlug}
               onlyInStock={onlyInStock}
               onlyDiscounted={onlyDiscounted}
+              priceRange={priceRange}
               sortBy={sortBy}
               activeFiltersCount={activeFiltersCount}
               onSelectCategory={handleSelectCategory}
@@ -541,6 +584,9 @@ export function CatalogClient({
               }
               onToggleDiscounted={() =>
                 startTransition(() => setOnlyDiscounted((v) => !v))
+              }
+              onSelectPriceRange={(range) =>
+                startTransition(() => setPriceRange(range))
               }
               onChangeSort={(s) => startTransition(() => setSortBy(s))}
               onReset={handleResetFilters}
@@ -581,11 +627,13 @@ interface CatalogFiltersPanelProps {
   countsBySlug: Record<CategoryFilter, number>;
   onlyInStock: boolean;
   onlyDiscounted: boolean;
+  priceRange: PriceRange;
   sortBy: SortOption;
   activeFiltersCount: number;
   onSelectCategory: (cat: CategoryFilter) => void;
   onToggleInStock: () => void;
   onToggleDiscounted: () => void;
+  onSelectPriceRange: (range: PriceRange) => void;
   onChangeSort: (sort: SortOption) => void;
   onReset: () => void;
   showSortInPanel?: boolean;
@@ -597,11 +645,13 @@ function CatalogFiltersPanel({
   countsBySlug,
   onlyInStock,
   onlyDiscounted,
+  priceRange,
   sortBy,
   activeFiltersCount,
   onSelectCategory,
   onToggleInStock,
   onToggleDiscounted,
+  onSelectPriceRange,
   onChangeSort,
   onReset,
   showSortInPanel = false,
@@ -639,7 +689,7 @@ function CatalogFiltersPanel({
               onClick={() => onSelectCategory(item.slug)}
               className={`flex min-h-11 w-full cursor-pointer touch-manipulation items-center justify-between rounded-xl px-3.5 text-xs font-semibold transition-colors ${
                 isActive
-                  ? "bg-[var(--color-cta-dark)] text-[var(--color-cta-dark-ink)]"
+                  ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
                   : "text-[var(--text-primary)] hover:bg-current/5"
               }`}
             >
@@ -686,6 +736,33 @@ function CatalogFiltersPanel({
           <span>En oferta (−%)</span>
           <span>{onlyDiscounted ? "Activo" : "Off"}</span>
         </button>
+      </div>
+
+      <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+        <span className="block text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+          Rango de precio
+        </span>
+
+        <div className="grid grid-cols-2 gap-1.5">
+          {PRICE_RANGE_OPTIONS.map((option) => {
+            const isSelected = priceRange === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSelectPriceRange(option.id)}
+                className={`min-h-11 cursor-pointer touch-manipulation rounded-xl border px-2.5 text-center text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? "border-[var(--color-cta-primary)] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {showSortInPanel ? (

@@ -323,7 +323,6 @@ export function VitrineInspectSheet({
                       selectedVariantId={activeVariant?.id ?? null}
                       badge={zoomedProduct.badge}
                       isPrimaryAboveFold={false}
-                      showShelfLine={false}
                       sizes="(max-width: 768px) 92vw, 460px"
                     />
                     <div

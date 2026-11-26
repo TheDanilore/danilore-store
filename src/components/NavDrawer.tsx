@@ -40,7 +40,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
     {
       href: "/catalogo",
       label: "Catálogo completo",
-      hint: "Filtrar por categoría y precio",
+      hint: "Filtrar por categoría, precio y stock",
       active: pathname === "/catalogo",
     },
     {
@@ -50,10 +50,10 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
       active: false,
     },
     {
-      href: "/vitrina",
-      label: "Vitrina",
-      hint: "Exhibición rápida de destacados",
-      active: pathname === "/vitrina",
+      href: "/#combos",
+      label: "Combos (−10%)",
+      hint: "Packs de 3 productos con ahorro",
+      active: false,
     },
   ];
 
@@ -77,7 +77,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
             className="fixed inset-0 bg-[var(--surface-scrim)] backdrop-blur-[2px]"
           />
 
-          {/* Left Slide-Over Navigation Drawer */}
+          {/* Light-First Slide-Over Navigation Drawer */}
           <motion.aside
             ref={drawerRef}
             initial={prefersReducedMotion ? { opacity: 0 } : { x: "-100%" }}
@@ -87,21 +87,21 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
               duration: prefersReducedMotion ? 0 : 0.28,
               ease: EASE_OUT_EXPO,
             }}
-            className="safe-bottom-pad relative z-10 flex h-dvh w-[min(86vw,22rem)] flex-col justify-between overflow-y-auto overscroll-contain border-r border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] text-[var(--text-on-dark)] shadow-[20px_0_60px_rgba(0,0,0,0.45)]"
+            className="safe-bottom-pad relative z-10 flex h-dvh w-[min(86vw,22rem)] flex-col justify-between overflow-y-auto overscroll-contain border-r border-[var(--border-subtle)] bg-[var(--surface-page)] text-[var(--text-primary)] shadow-[20px_0_60px_rgba(13,59,52,0.18)]"
           >
             <div>
               {/* Drawer Header */}
-              <div className="flex items-center justify-between border-b border-[var(--border-on-dark)] px-5 py-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-tint)] px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <BrandLogo size={32} />
                   <div>
                     <h2
                       id="mobile-nav-title"
-                      className="font-display text-base font-bold tracking-tight text-[var(--text-on-dark)]"
+                      className="font-display text-base font-bold tracking-tight text-[var(--text-primary)]"
                     >
                       Danilore Store
                     </h2>
-                    <p className="text-xs text-[var(--text-muted-on-dark)]">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       Tienda Online · Envíos a todo el Perú
                     </p>
                   </div>
@@ -111,7 +111,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Cerrar menú"
-                  className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-on-dark)] bg-white/5 text-[var(--text-on-dark)] transition-colors hover:bg-[var(--text-on-dark)] hover:text-[var(--surface-obsidian)]"
+                  className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -119,7 +119,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
 
               {/* Primary Navigation */}
               <nav aria-label="Menú principal" className="px-4 py-4">
-                <p className="px-2 pb-2 text-xs font-semibold tracking-wider text-[var(--text-muted-on-dark)] uppercase">
+                <p className="px-2 pb-2 text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
                   Explorar
                 </p>
                 <ul className="space-y-1.5">
@@ -127,14 +127,12 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        onClick={() => {
-                          onClose();
-                        }}
+                        onClick={onClose}
                         aria-current={item.active ? "page" : undefined}
-                        className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 transition-colors ${
+                        className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
                           item.active
-                            ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                            : "bg-white/[0.03] text-[var(--text-on-dark)] hover:bg-white/[0.08]"
+                            ? "border-[var(--color-cta-primary)] bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                            : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--color-cta-primary)]"
                         }`}
                       >
                         <div>
@@ -144,8 +142,8 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                           <span
                             className={`block text-xs ${
                               item.active
-                                ? "text-[var(--color-cta-primary-ink)]/80"
-                                : "text-[var(--text-muted-on-dark)]"
+                                ? "text-[var(--color-cta-primary-ink)]/85"
+                                : "text-[var(--text-secondary)]"
                             }`}
                           >
                             {item.hint}
@@ -160,8 +158,8 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
 
               {/* Category Shortcuts */}
               {categories.length > 0 ? (
-                <div className="border-t border-[var(--border-on-dark)] px-4 py-4">
-                  <p className="px-2 pb-2.5 text-xs font-semibold tracking-wider text-[var(--text-muted-on-dark)] uppercase">
+                <div className="border-t border-[var(--border-subtle)] px-4 py-4">
+                  <p className="px-2 pb-2.5 text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
                     Categorías
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -170,11 +168,11 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                         key={cat.id}
                         href={`/catalogo?categoria=${cat.slug}`}
                         onClick={onClose}
-                        className="inline-flex min-h-12 items-center justify-between rounded-xl border border-[var(--border-on-dark)] bg-white/[0.04] px-3.5 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)]"
+                        className="inline-flex min-h-12 items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                       >
-                        <span>{cat.name}</span>
+                        <span className="truncate">{cat.name}</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--text-accent-accessible)]"
                           aria-hidden="true"
                         />
                       </Link>
@@ -185,11 +183,11 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
             </div>
 
             {/* Footer Support & Theme Switcher */}
-            <div className="border-t border-[var(--border-on-dark)] px-4 py-4">
+            <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-tint)]/55 px-4 py-4">
               <div
                 role="group"
                 aria-label="Apariencia de color"
-                className="mb-3.5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-on-dark)] bg-white/[0.04] p-1"
+                className="mb-3.5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-1"
               >
                 <button
                   type="button"
@@ -197,8 +195,8 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                   aria-pressed={theme === "light"}
                   className={`inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${
                     theme === "light"
-                      ? "bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
-                      : "text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                      ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Sun className="h-3.5 w-3.5" aria-hidden="true" />
@@ -211,7 +209,7 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                   className={`inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors ${
                     theme === "dark"
                       ? "bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-                      : "text-[var(--text-muted-on-dark)] hover:text-[var(--text-on-dark)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -219,18 +217,18 @@ export function NavDrawer({ isOpen, onClose }: NavDrawerProps) {
                 </button>
               </div>
 
-              <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-[var(--text-muted-on-dark)]">
+              <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-[var(--text-secondary)]">
                 <Link
                   href="/cambios-y-devoluciones"
                   onClick={onClose}
-                  className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+                  className="inline-flex min-h-11 items-center hover:text-[var(--text-primary)]"
                 >
                   Cambios (7 días)
                 </Link>
                 <Link
                   href="/preguntas-frecuentes"
                   onClick={onClose}
-                  className="inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)]"
+                  className="inline-flex min-h-11 items-center hover:text-[var(--text-primary)]"
                 >
                   Preguntas frecuentes
                 </Link>

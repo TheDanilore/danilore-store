@@ -3,7 +3,7 @@
 import { Menu, MessageCircle, Moon, Search, ShoppingBag, Sun } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
@@ -32,6 +32,83 @@ interface NavbarProps {
 }
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+
+function DesktopNavLinks({
+  pathname,
+  isLight,
+  ofertaParam,
+}: {
+  pathname: string;
+  isLight: boolean;
+  ofertaParam: string | null;
+}) {
+  const isOffersActive = pathname === "/catalogo" && ofertaParam === "1";
+  const isCatalogActive = pathname === "/catalogo" && !isOffersActive;
+
+  const navItems = [
+    {
+      href: "/",
+      label: "Inicio",
+      active: pathname === "/",
+    },
+    {
+      href: "/catalogo",
+      label: "Catálogo",
+      active: isCatalogActive,
+    },
+    {
+      href: "/catalogo?oferta=1",
+      label: "Ofertas",
+      active: isOffersActive,
+    },
+    {
+      href: "/#combos",
+      label: "Combos",
+      active: false,
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className="hidden items-center gap-1 pl-1 text-sm md:flex"
+    >
+      {navItems.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={item.active ? "page" : undefined}
+          className={`inline-flex min-h-10 items-center rounded-full px-3.5 font-medium whitespace-nowrap transition-colors duration-200 ${
+            item.active
+              ? "bg-[var(--color-cta-primary)] font-semibold text-[var(--color-cta-primary-ink)]"
+              : isLight
+                ? "text-[var(--text-secondary)] hover:bg-[var(--surface-tint)] hover:text-[var(--text-primary)]"
+                : "text-[var(--text-muted-on-dark)] hover:bg-white/10 hover:text-[var(--text-on-dark)]"
+          }`}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function DesktopNavLinksWithParams({
+  pathname,
+  isLight,
+}: {
+  pathname: string;
+  isLight: boolean;
+}) {
+  const searchParams = useSearchParams();
+  return (
+    <DesktopNavLinks
+      pathname={pathname}
+      isLight={isLight}
+      ofertaParam={searchParams.get("oferta")}
+    />
+  );
+}
 
 export function Navbar({
   searchQuery,
@@ -122,7 +199,7 @@ export function Navbar({
     }
   };
 
-  // Silent keyboard shortcuts (never rendered visibly on buttons/inputs)
+  // Silent keyboard shortcuts (revealed exclusively in ShortcutTooltip on hover/focus)
   useHotkeys([
     {
       key: "/",
@@ -149,34 +226,11 @@ export function Navbar({
     },
   ]);
 
-  const countLabel = totalCount === 1 ? "1 producto" : `${totalCount} productos`;
+  const countLabel =
+    totalCount === 1 ? "1 producto" : `${totalCount} productos`;
 
-  const navItems = [
-    {
-      href: "/",
-      label: "Inicio",
-      active: pathname === "/",
-    },
-    {
-      href: "/catalogo",
-      label: "Catálogo",
-      active: pathname === "/catalogo",
-    },
-    {
-      href: "/catalogo?oferta=1",
-      label: "Ofertas",
-      active: false,
-    },
-    {
-      href: "/vitrina",
-      label: "Vitrina",
-      active: pathname === "/vitrina",
-    },
-  ];
-
-  const defaultTone: "dark" | "light" = pathname === "/" ? "light" : "dark";
   const isScrolled = scrollState?.scrolled ?? false;
-  const activeTone = scrollState?.tone ?? defaultTone;
+  const activeTone = scrollState?.tone ?? "light";
   const isLight = activeTone === "light";
 
   const surfaceClass = isLight
@@ -191,20 +245,21 @@ export function Navbar({
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <div
+          data-surface={isLight ? undefined : "obsidian"}
           className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border px-2 py-1.5 transition-[background-color,border-color,box-shadow] duration-200 sm:px-3 ${surfaceClass} ${
             isScrolled
-              ? "shadow-[0_18px_44px_rgba(14,31,64,0.22)]"
-              : "shadow-[0_12px_32px_rgba(14,31,64,0.12)]"
+              ? "shadow-[0_14px_34px_rgba(13,59,52,0.16)]"
+              : "shadow-[0_10px_28px_rgba(13,59,52,0.09)]"
           }`}
         >
           {/* Left Cluster: Mobile Menu + Brand + Desktop Nav */}
-          <div className="flex min-w-0 items-center gap-1 sm:gap-3 md:gap-5">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3 md:gap-4">
             <button
               type="button"
               onClick={openMenu}
               aria-label="Abrir menú de navegación"
               aria-expanded={isMenuOpen}
-              className="inline-flex h-12 w-12 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors hover:bg-current/10 md:hidden lg:h-11 lg:w-11"
+              className="inline-flex h-12 w-12 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-tint)] md:hidden lg:h-11 lg:w-11"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -217,31 +272,21 @@ export function Navbar({
               <span className="truncate">Danilore Store</span>
             </Link>
 
-            <nav
-              aria-label="Navegación principal"
-              className="hidden items-center gap-1 pl-1 text-sm md:flex"
+            <Suspense
+              fallback={
+                <DesktopNavLinks
+                  pathname={pathname}
+                  isLight={isLight}
+                  ofertaParam={null}
+                />
+              }
             >
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={item.active ? "page" : undefined}
-                  className={`inline-flex min-h-10 items-center rounded-full px-3.5 font-medium whitespace-nowrap transition-colors duration-200 ${
-                    item.active
-                      ? "bg-[var(--color-cta-primary)] font-semibold text-[var(--color-cta-primary-ink)]"
-                      : isLight
-                        ? "text-[var(--text-secondary)] hover:bg-[var(--surface-tint)] hover:text-[var(--text-primary)]"
-                        : "text-[var(--text-muted-on-dark)] hover:bg-white/10 hover:text-[var(--text-on-dark)]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+              <DesktopNavLinksWithParams pathname={pathname} isLight={isLight} />
+            </Suspense>
           </div>
 
           {/* Right Cluster: Search + Theme Toggle (sm+) + WhatsApp (md+) + Bag */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <ShortcutTooltip label="Buscar productos" shortcut="/">
               <motion.button
                 type="button"
@@ -252,8 +297,8 @@ export function Navbar({
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                 className={`inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors lg:h-11 lg:w-auto lg:gap-2 lg:border lg:px-4 ${
                   isLight
-                    ? "hover:bg-[var(--surface-tint)] lg:border-[var(--border-subtle)] lg:bg-[var(--surface-tint)]/70"
-                    : "hover:bg-white/10 lg:border-white/15 lg:bg-white/[0.05]"
+                    ? "hover:bg-[var(--surface-tint)] lg:border-[var(--border-subtle)] lg:bg-[var(--surface-tint)]/75"
+                    : "hover:bg-white/10 lg:border-white/20 lg:bg-white/[0.06]"
                 }`}
               >
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -321,7 +366,7 @@ export function Navbar({
               >
                 <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Bolsa</span>
-                <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--text-accent-on-dark)] px-1.5 text-xs font-bold text-[var(--surface-obsidian)] tabular-nums">
+                <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--surface-badge-count)] px-1.5 text-xs font-bold text-[var(--color-cta-primary-ink)] tabular-nums">
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.span
                       key={totalCount}

@@ -566,7 +566,7 @@ function CartDrawerContent({
                     ? `Escala a ${shipping.tierLabel} · ${formatPEN(shipping.shippingCents)}`
                     : "Supera Paquete L (10 kg) · Cotizar por WhatsApp"}
               </p>
-              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
                 {shipping.xxsStatusSummary}
                 {!shipping.fitsInXXS && shipping.maxWeightGrams
                   ? ` · Peso est. ${formatWeightLabel(shipping.totalWeightGrams)} / ${formatWeightLabel(shipping.maxWeightGrams)}`
@@ -720,7 +720,7 @@ function CartDrawerContent({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] py-3 text-sm font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
+            className="mt-2.5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-whatsapp)] py-3 text-sm font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)] lg:min-h-11"
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Confirmar pedido por WhatsApp</span>

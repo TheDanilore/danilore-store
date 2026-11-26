@@ -8,6 +8,7 @@ interface PriceTagProps {
   size?: "sm" | "md" | "lg";
   tone?: "light" | "dark";
   align?: "left" | "right";
+  showDiscountBadge?: boolean;
 }
 
 /**
@@ -19,6 +20,7 @@ export function PriceTag({
   size = "md",
   tone = "light",
   align = "left",
+  showDiscountBadge = true,
 }: PriceTagProps) {
   const hasDiscount = Boolean(compareAtCents && compareAtCents > priceCents);
   const discountPct = hasDiscount
@@ -59,16 +61,18 @@ export function PriceTag({
           <span className={`text-xs line-through ${inkMuted}`}>
             {formatPEN(compareAtCents!)}
           </span>
-          <span
-            aria-label={`${discountPct}% de descuento`}
-            className={`rounded-md px-1.5 py-0.5 text-xs font-semibold tracking-wide ${
-              tone === "dark"
-                ? "bg-[var(--text-accent-on-dark)] text-[var(--surface-obsidian)]"
-                : "bg-[var(--badge-discount-bg)] text-[var(--badge-discount-text)]"
-            }`}
-          >
-            −{discountPct}%
-          </span>
+          {showDiscountBadge ? (
+            <span
+              aria-label={`${discountPct}% de descuento`}
+              className={`rounded-md px-1.5 py-0.5 text-xs font-semibold tracking-wide ${
+                tone === "dark"
+                  ? "bg-[var(--text-accent-on-dark)] text-[var(--surface-obsidian)]"
+                  : "bg-[var(--badge-discount-bg)] text-[var(--badge-discount-text)]"
+              }`}
+            >
+              −{discountPct}%
+            </span>
+          ) : null}
         </span>
       ) : null}
     </div>

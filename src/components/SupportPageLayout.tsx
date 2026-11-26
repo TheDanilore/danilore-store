@@ -41,24 +41,21 @@ export function SupportPageLayout({
       <Navbar />
 
       <main className="flex-1">
-        <section
-          data-surface="obsidian"
-          className="bg-[var(--surface-obsidian)] pt-22 pb-8 text-[var(--text-on-dark)] sm:pb-10 md:pt-24"
-        >
+        <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-tint)] pt-22 pb-8 text-[var(--text-primary)] sm:pb-10 md:pt-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <nav
               aria-label="Ruta de navegación"
-              className="mb-3 flex items-center gap-2 text-xs text-[var(--text-muted-on-dark)]"
+              className="mb-3 flex items-center gap-2 text-xs text-[var(--text-muted)]"
             >
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center gap-1.5 text-[var(--text-on-dark)] hover:opacity-80"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[var(--text-primary)] hover:text-[var(--text-accent)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Inicio</span>
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-[var(--text-accent-on-dark)]">
+              <span className="font-medium text-[var(--text-accent)]">
                 {breadcrumbLabel}
               </span>
             </nav>
@@ -66,7 +63,7 @@ export function SupportPageLayout({
             <h1 className="max-w-3xl font-display text-3xl leading-[0.96] font-bold tracking-[-0.04em] sm:text-5xl">
               {title}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary-on-dark)] sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               {subtitle}
             </p>
           </div>
@@ -101,7 +98,7 @@ export function SupportPageLayout({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-whatsapp)] px-5 text-xs font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)] lg:min-h-11"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Consultar por WhatsApp</span>
@@ -109,7 +106,7 @@ export function SupportPageLayout({
 
                 <Link
                   href="/catalogo"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-cta-dark)] px-5 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:opacity-90 lg:min-h-11"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-cta-primary)] px-5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
                 >
                   Explorar catálogo
                 </Link>

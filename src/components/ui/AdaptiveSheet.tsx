@@ -105,7 +105,7 @@ export function AdaptiveSheet({
     ? "w-full max-h-[90dvh] rounded-t-2xl border-t border-[var(--border-subtle)] shadow-[0_-18px_50px_rgba(0,0,0,0.28)]"
     : desktopMode === "drawer"
       ? `h-dvh w-full ${maxWidthClass} shadow-[-20px_0_60px_rgba(0,0,0,0.28)]`
-      : `w-full ${maxWidthClass} max-h-[90dvh] rounded-3xl border border-[var(--border-on-dark)] shadow-[0_32px_90px_rgba(0,0,0,0.55)]`;
+      : `w-full ${maxWidthClass} max-h-[90dvh] rounded-3xl border border-[var(--border-subtle)] shadow-[0_32px_90px_rgba(0,0,0,0.42)]`;
 
   const startBottomSheetDrag =
     isBottomSheet && !prefersReducedMotion

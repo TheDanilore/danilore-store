@@ -22,7 +22,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     searchParams,
   ]);
 
-  const filterKey = `${resolvedParams.categoria ?? ""}|${resolvedParams.q ?? ""}|${resolvedParams.orden ?? ""}|${resolvedParams.stock ?? ""}|${resolvedParams.oferta ?? ""}`;
+  const filterKey = `${resolvedParams.categoria ?? ""}|${resolvedParams.q ?? ""}|${resolvedParams.orden ?? ""}|${resolvedParams.stock ?? ""}|${resolvedParams.oferta ?? ""}|${resolvedParams.precio ?? ""}`;
 
   return (
     <CatalogClient

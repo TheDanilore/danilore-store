@@ -186,20 +186,20 @@ export function ProductGrid({
                   <div className="flex flex-col justify-between gap-5 md:col-span-7 lg:col-span-8">
                     <div>
                       <h3 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                        Explora en Vitrina o arma tu Combo.
+                        Explora el catálogo o arma tu Combo.
                       </h3>
                       <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                        Revisa nuestros productos destacados en vitrina o combina
-                        3 piezas seleccionadas con 10% de ahorro automático.
+                        Revisa todas las categorías disponibles o combina 3
+                        piezas seleccionadas con 10% de ahorro automático.
                       </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Link
-                        href="/vitrina"
-                        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-dark)] px-5 py-2.5 text-xs font-semibold text-[var(--color-cta-dark-ink)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:min-h-11"
+                        href="/catalogo"
+                        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-cta-primary)] px-5 py-2.5 text-xs font-semibold text-[var(--color-cta-primary-ink)] transition-colors hover:bg-[var(--color-cta-primary-hover)] lg:min-h-11"
                       >
-                        Ver Vitrina
+                        Explorar catálogo
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                       <Link

@@ -15,12 +15,16 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ProductGallery } from "@/components/ProductGallery";
-import { AdaptiveSheet } from "@/components/ui/AdaptiveSheet";
+import {
+  AdaptiveSheet,
+  useSheetHeaderDrag,
+} from "@/components/ui/AdaptiveSheet";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { ShortcutTooltip } from "@/components/ui/ShortcutTooltip";
 import { SizeGuideBox } from "@/components/ui/SizeGuideBox";
 import { VariantSelector } from "@/components/ui/VariantSelector";
 import { useCart } from "@/context/cart-context";
+import { useHotkeys } from "@/hooks/use-hotkeys";
 import { formatPEN } from "@/lib/format";
 import type { ProductVariantRow, ProductWithDetails } from "@/types/database";
 
@@ -46,6 +50,7 @@ function SpotlightSheetContent({
   useSharedLayout,
   onClose,
 }: SpotlightSheetProps) {
+  const startSheetDrag = useSheetHeaderDrag();
   const { items, totalCount, addItem, openDrawer } = useCart();
   const addTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -137,18 +142,35 @@ function SpotlightSheetContent({
     openDrawer();
   };
 
+  useHotkeys([
+    {
+      key: "a",
+      enabled: !isOutOfStock && !isAtStockLimit,
+      handler: () => {
+        if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+        handleAdd();
+      },
+    },
+  ]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
       </div>
 
-      {/* Header */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-on-dark)] bg-[var(--surface-obsidian)] px-4 py-3 sm:px-6 sm:py-3.5">
+      {/* Header (draggable on mobile bottom sheet) */}
+      <div
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest("button, a")) return;
+          startSheetDrag?.(e);
+        }}
+        className="flex shrink-0 touch-pan-y items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface-tint)] px-4 py-3 sm:px-6 sm:py-3.5"
+      >
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 lg:h-11"
+          className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] lg:h-11"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{useSharedLayout ? "Volver al catálogo" : "Volver"}</span>
@@ -158,15 +180,15 @@ function SpotlightSheetContent({
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-[var(--border-on-dark)] bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 lg:h-11"
+            className="inline-flex h-12 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] lg:h-11"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[var(--text-accent)]" aria-hidden="true" />
                 <span>Copiado</span>
               </>
             ) : copyError ? (
-              <span role="alert" className="text-[var(--text-accent-on-dark)]">
+              <span role="alert" className="text-[var(--text-accent)]">
                 No se pudo copiar
               </span>
             ) : (
@@ -183,7 +205,7 @@ function SpotlightSheetContent({
               type="button"
               onClick={onClose}
               aria-label="Cerrar vista rápida"
-              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-on-dark)] bg-white/5 text-[var(--text-on-dark)] transition-colors hover:bg-[var(--text-on-dark)] hover:text-[var(--surface-obsidian)] lg:h-11 lg:w-11"
+              className="inline-flex h-12 w-12 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)] transition-colors hover:bg-[var(--color-cta-primary)] hover:text-[var(--color-cta-primary-ink)] lg:h-11 lg:w-11"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -197,7 +219,7 @@ function SpotlightSheetContent({
           {/* Left Sticky Column: Title + Gallery */}
           <div className="flex flex-col gap-4 md:sticky md:top-0 md:col-span-6">
             <div>
-              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider text-[var(--text-accent-on-dark)] uppercase">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider text-[var(--text-accent)] uppercase">
                 <span>{product.category.name}</span>
                 <span aria-hidden="true">·</span>
                 <span>{product.origin}</span>
@@ -205,7 +227,7 @@ function SpotlightSheetContent({
                   <button
                     type="button"
                     onClick={handleGoToBag}
-                    className="inline-flex cursor-pointer items-center rounded-md bg-[var(--text-on-dark)] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[var(--surface-obsidian)] normal-case tabular-nums hover:opacity-90"
+                    className="inline-flex cursor-pointer items-center rounded-full bg-[var(--color-cta-primary)] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-[var(--color-cta-primary-ink)] normal-case tabular-nums hover:opacity-90"
                   >
                     En tu bolsa · {inBagForVariant}
                   </button>
@@ -214,7 +236,7 @@ function SpotlightSheetContent({
 
               <h2
                 id="spotlight-title"
-                className="mt-2 font-display text-2xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-on-dark)] sm:text-4xl"
+                className="mt-2 font-display text-2xl leading-[0.98] font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl"
               >
                 {product.name}
               </h2>
@@ -223,52 +245,54 @@ function SpotlightSheetContent({
             <ProductGallery
               gallery={product.gallery}
               selectedVariantId={selectedVariant?.id ?? null}
+              productName={product.name}
               layoutId={useSharedLayout ? `card-frame-${product.id}` : undefined}
               sizes="(max-width: 768px) 92vw, 480px"
+              tone="light"
             />
           </div>
 
           {/* Right Spec & Variant Column */}
-          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-white/12 bg-[var(--surface-obsidian-elevated)] p-5 sm:p-6 md:col-span-6">
+          <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-card)] sm:p-6 md:col-span-6">
             <div>
-              <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4">
-                <span className="text-xs font-medium tracking-wide text-[var(--text-muted-on-dark)] uppercase">
+              <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+                <span className="text-xs font-medium tracking-wide text-[var(--text-secondary)] uppercase">
                   Precio unitario
                 </span>
                 <PriceTag
                   priceCents={product.price_cents}
                   compareAtCents={product.compare_at_cents}
                   size="lg"
-                  tone="dark"
+                  tone="light"
                   align="right"
                 />
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary-on-dark)]">
+              <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {product.description}
               </p>
 
-              <dl className="mt-5 space-y-3 border-y border-white/10 py-4 text-xs">
+              <dl className="mt-5 space-y-3 border-y border-[var(--border-subtle)] py-4 text-xs">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-muted-on-dark)]">Material</dt>
-                  <dd className="text-right font-medium text-[var(--text-on-dark)]">
+                  <dt className="text-[var(--text-muted)]">Material</dt>
+                  <dd className="text-right font-medium text-[var(--text-primary)]">
                     {product.material}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-muted-on-dark)]">SKU</dt>
-                  <dd className="font-medium text-[var(--text-on-dark)] tabular-nums">
+                  <dt className="text-[var(--text-muted)]">SKU</dt>
+                  <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                     {selectedVariant?.sku ?? "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-muted-on-dark)]">Disponibilidad</dt>
-                  <dd className="inline-flex items-center gap-1.5 font-medium text-[var(--text-on-dark)] tabular-nums">
+                  <dt className="text-[var(--text-muted)]">Disponibilidad</dt>
+                  <dd className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] tabular-nums">
                     <Package
-                      className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
+                      className="h-3.5 w-3.5 text-[var(--text-accent)]"
                       aria-hidden="true"
                     />
-                    <span className={isLowStock ? "text-[var(--text-accent-on-dark)]" : undefined}>
+                    <span className={isLowStock ? "text-[var(--text-accent)]" : undefined}>
                       {isOutOfStock
                         ? "Agotado temporalmente"
                         : isLowStock && selectedVariant
@@ -281,9 +305,9 @@ function SpotlightSheetContent({
 
               {/* Variant Selector */}
               <div className="mt-5">
-                <p className="mb-3 text-xs font-medium text-[var(--text-muted-on-dark)]">
+                <p className="mb-3 text-xs font-medium text-[var(--text-secondary)]">
                   Variante:{" "}
-                  <span className="font-semibold text-[var(--text-on-dark)]">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {selectedVariant?.label} · {selectedVariant?.color_name}
                   </span>
                 </p>
@@ -291,10 +315,10 @@ function SpotlightSheetContent({
                   variants={product.variants}
                   selectedVariant={selectedVariant}
                   onSelect={setSelectedVariant}
-                  tone="dark"
+                  tone="light"
                   productName={product.name}
                 />
-                <SizeGuideBox product={product} tone="dark" />
+                <SizeGuideBox product={product} tone="light" />
               </div>
             </div>
 
@@ -304,7 +328,7 @@ function SpotlightSheetContent({
                 <button
                   type="button"
                   onClick={() => setSelectedVariant(fallbackAvailableVariant)}
-                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-3.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:border-[var(--color-cta-primary)]"
+                  className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] py-3.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-cta-primary)]"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -318,43 +342,46 @@ function SpotlightSheetContent({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/8 py-3.5 text-sm font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/15"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-whatsapp)] py-3.5 text-sm font-semibold text-[var(--color-whatsapp-ink)] transition-colors hover:bg-[var(--color-whatsapp-hover)]"
                 >
                   <span>Notificarme por WhatsApp cuando vuelva</span>
                 </a>
               ) : (
-                <motion.button
-                  type="button"
-                  disabled={isOutOfStock || isAtStockLimit}
-                  onClick={handleAdd}
-                  whileTap={
-                    isOutOfStock || isAtStockLimit ? undefined : { scale: 0.97 }
-                  }
-                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${
-                    isOutOfStock || isAtStockLimit
-                      ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
-                      : added
-                        ? "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
-                        : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
-                  }`}
-                >
-                  {isAtStockLimit ? (
-                    <span>Stock máximo en bolsa ({selectedVariant?.stock})</span>
-                  ) : added ? (
-                    <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Agregado a tu bolsa</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      <span>
-                        Agregar a la bolsa · {formatPEN(product.price_cents)}
-                      </span>
-                    </>
-                  )}
-                </motion.button>
+                <ShortcutTooltip label="Agregar a la bolsa" shortcut="A">
+                  <ShortcutTooltip label="Agregar a la bolsa" shortcut="A">
+                    <motion.button
+                      type="button"
+                      disabled={isOutOfStock || isAtStockLimit}
+                      onClick={handleAdd}
+                      whileTap={
+                        isOutOfStock || isAtStockLimit ? undefined : { scale: 0.97 }
+                      }
+                      transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                      className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-semibold transition-colors duration-200 ${isOutOfStock || isAtStockLimit
+                          ? "cursor-not-allowed bg-[var(--surface-card)] text-[var(--text-muted)]"
+                          : added
+                            ? "cursor-pointer bg-[var(--surface-obsidian)] text-[var(--text-on-dark)]"
+                            : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)] hover:bg-[var(--color-cta-primary-hover)]"
+                        }`}
+                    >
+                      {isAtStockLimit ? (
+                        <span>Stock máximo en bolsa ({selectedVariant?.stock})</span>
+                      ) : added ? (
+                        <>
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <span>Agregado a tu bolsa</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            Agregar a la bolsa · {formatPEN(product.price_cents)}
+                          </span>
+                        </>
+                      )}
+                    </motion.button>
+                  </ShortcutTooltip>
+                </ShortcutTooltip>
               )}
 
               <div className="flex flex-wrap gap-2">
@@ -362,7 +389,7 @@ function SpotlightSheetContent({
                   <button
                     type="button"
                     onClick={handleGoToBag}
-                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12 tabular-nums"
+                    className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-tint)] tabular-nums"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ver bolsa ({totalCount})</span>
@@ -372,11 +399,11 @@ function SpotlightSheetContent({
                 <Link
                   href={detailHref}
                   onClick={onClose}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:bg-white/12"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-tint)]"
                 >
                   <span>Ver ficha completa</span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
+                    className="h-3.5 w-3.5 text-[var(--text-accent)]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -389,7 +416,7 @@ function SpotlightSheetContent({
                 <button
                   type="button"
                   onClick={handleGoToBag}
-                  className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)] tabular-nums"
+                  className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)] tabular-nums"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ver bolsa ({totalCount})</span>
@@ -398,11 +425,11 @@ function SpotlightSheetContent({
               <Link
                 href={detailHref}
                 onClick={onClose}
-                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/5 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)]"
               >
                 <span>Ver ficha completa</span>
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 text-[var(--text-accent-on-dark)]"
+                  className="h-3.5 w-3.5 text-[var(--text-accent)]"
                   aria-hidden="true"
                 />
               </Link>
@@ -412,13 +439,13 @@ function SpotlightSheetContent({
       </div>
 
       {/* Mobile Sticky Thumb-Zone Checkout Bar */}
-      <div className="safe-bottom-pad shrink-0 border-t border-white/12 bg-[var(--surface-obsidian)]/96 px-4 pt-3 md:hidden">
+      <div className="safe-bottom-pad shrink-0 border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]/96 px-4 pt-3 backdrop-blur-md md:hidden">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-[var(--text-muted-on-dark)]">
+            <p className="truncate text-xs text-[var(--text-secondary)]">
               {selectedVariant?.label ?? "Única"}
             </p>
-            <p className="font-display text-base font-bold text-[var(--text-on-dark)] tabular-nums">
+            <p className="font-display text-base font-bold text-[var(--text-primary)] tabular-nums">
               {formatPEN(product.price_cents)}
             </p>
           </div>
@@ -427,7 +454,7 @@ function SpotlightSheetContent({
             <button
               type="button"
               onClick={() => setSelectedVariant(fallbackAvailableVariant)}
-              className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
+              className="inline-flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--text-primary)]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Usar {fallbackAvailableVariant.label}</span>
@@ -439,7 +466,7 @@ function SpotlightSheetContent({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-[var(--text-on-dark)]"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--color-whatsapp)] px-4 text-xs font-semibold text-[var(--color-whatsapp-ink)]"
             >
               <span>Avísame por WhatsApp</span>
             </a>
@@ -448,13 +475,12 @@ function SpotlightSheetContent({
               type="button"
               disabled={isOutOfStock || isAtStockLimit}
               onClick={handleAdd}
-              className={`inline-flex min-h-12 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
-                isOutOfStock || isAtStockLimit
-                  ? "cursor-not-allowed bg-white/10 text-[var(--text-muted-on-dark)]"
+              className={`inline-flex min-h-12 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${isOutOfStock || isAtStockLimit
+                  ? "cursor-not-allowed bg-[var(--surface-card)] text-[var(--text-muted)]"
                   : added
-                    ? "cursor-pointer bg-[var(--text-on-dark)] text-[var(--surface-obsidian)]"
+                    ? "cursor-pointer bg-[var(--surface-obsidian)] text-[var(--text-on-dark)]"
                     : "cursor-pointer bg-[var(--color-cta-primary)] text-[var(--color-cta-primary-ink)]"
-              }`}
+                }`}
             >
               {isOutOfStock ? (
                 <span>Agotado</span>
@@ -492,7 +518,7 @@ export function ProductSpotlightModal({
       desktopMode="modal"
       maxWidthClass="max-w-5xl"
       ariaLabelledBy="spotlight-title"
-      surfaceClassName="bg-[var(--surface-obsidian)] text-[var(--text-on-dark)]"
+      surfaceClassName="bg-[var(--surface-page)] text-[var(--text-primary)]"
       zIndexClass="z-50"
     >
       {product ? (

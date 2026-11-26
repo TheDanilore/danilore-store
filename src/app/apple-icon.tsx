@@ -17,7 +17,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#1B4FD8",
+          background: "#1D4ED8",
           borderRadius: 42,
         }}
       >
@@ -30,20 +30,20 @@ export default function AppleIcon() {
         >
           <path
             d="M14 10.5C14 8.84 15.34 7.5 17 7.5H19C20.66 7.5 22 8.84 22 10.5"
-            stroke="#F8FAFC"
+            stroke="#FFFFFF"
             strokeWidth="2.1"
             strokeLinecap="round"
             opacity="0.9"
           />
           <path
             d="M11 11.5H17.8C22.4 11.5 25.5 14.4 25.5 19C25.5 23.6 22.4 26.5 17.8 26.5H11V11.5Z"
-            stroke="#F8FAFC"
+            stroke="#FFFFFF"
             strokeWidth="2.75"
             strokeLinejoin="round"
           />
           <path
             d="M17.5 15.2L18.45 17.85L21.1 18.8L18.45 19.75L17.5 22.4L16.55 19.75L13.9 18.8L16.55 17.85L17.5 15.2Z"
-            fill="#FBBF24"
+            fill="#93C5FD"
           />
         </svg>
       </div>

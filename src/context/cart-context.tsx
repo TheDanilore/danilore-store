@@ -117,7 +117,8 @@ interface CartContextValue {
   addItem: (
     product: ProductWithDetails,
     variant?: ProductVariantRow,
-    openBag?: boolean
+    openBag?: boolean,
+    quantity?: number
   ) => AddItemResult;
   addBundle: (
     products: ProductWithDetails[],
@@ -232,7 +233,8 @@ export function CartProvider({
     (
       product: ProductWithDetails,
       variant?: ProductVariantRow,
-      openBag = false
+      openBag = false,
+      quantity = 1
     ): AddItemResult => {
       const targetVariant = variant ?? resolveDefaultVariant(product);
       if (!targetVariant || targetVariant.stock <= 0) {
@@ -248,6 +250,8 @@ export function CartProvider({
         return { added: false, atLimit: true };
       }
 
+      const delta = Math.max(1, Math.min(quantity, maxStock - currentQty));
+
       writeCartSnapshot((prev) => {
         const idx = prev.items.findIndex(
           (i) => i.variant.id === targetVariant.id
@@ -257,7 +261,7 @@ export function CartProvider({
           const existing = nextItems[idx];
           nextItems[idx] = {
             ...existing,
-            quantity: Math.min(existing.quantity + 1, maxStock),
+            quantity: Math.min(existing.quantity + delta, maxStock),
           };
           return { ...prev, items: nextItems };
         }
@@ -265,7 +269,7 @@ export function CartProvider({
           ...prev,
           items: [
             ...prev.items,
-            { product, variant: targetVariant, quantity: 1 },
+            { product, variant: targetVariant, quantity: delta },
           ],
         };
       });
@@ -275,7 +279,7 @@ export function CartProvider({
         setHasOpenedDrawer(true);
         setIsDrawerOpen(true);
       }
-      return { added: true, atLimit: currentQty + 1 >= maxStock };
+      return { added: true, atLimit: currentQty + delta >= maxStock };
     },
     []
   );
